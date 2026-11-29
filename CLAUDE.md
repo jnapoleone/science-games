@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Study games for Sebastian's Grade 9 Science course (Ontario SNC1W). It is a static site served by GitHub Pages from `main`. There is no build step, package manager, linter or test suite. Each game is one self-contained `index.html`: its CSS, JS and question data are all inline. The only external resources are Google Fonts and the progress-sheet endpoint.
+
+| Path | Game | Style |
+| --- | --- | --- |
+| `index.html` | Home page: game cards plus a "For parents · Progress sheet" link | Light "sky obby" |
+| `chemistry/` | Chemistry Obby, Unit 1. Stage map, lava/hearts, stages unlock in order | Light "sky obby" |
+| `electricity/` | Electricity Swipe, Unit 3. Vertical swipe feed, day-by-day `PLAN` | Dark "swipe" |
+| `biology/` | Biology Swipe, Unit 4 (Sustainable Ecosystems). `DECKS` per lesson, `WORDS` glossary | Dark "swipe" |
+
+When a game's content changes, also update its card text on the home page (unit, lesson count, number of checks).
+
+## Where content comes from
+
+The parent keeps source material in Google Drive under **Sebastian › Grade 9 Science › Unit N** (teacher PDFs, scans, review sheets). Sometimes they upload a finished `index.html` there. "Update the game with the latest" means pulling the newest uploaded file from that folder with the Google Drive connector and dropping it into the matching game folder. Keep the repo-only additions it may lack: the back link to `../`, and Parent mode and sync if missing.
+
+## Progress tracking (shared across games)
+
+All three games post events to the private Google Sheet **"Sebastian Science progress"** through one Apps Script web app (`SYNC_URL`, which is the same in every game). Its columns match the parent's English and Geography trackers: `received_at, at, device, app, kind, item, result, value, event_id`.
+
+- **Events.** Each game has a `SYNC` object, and `SYNC.log(kind, item, result, value)` queues an event. `app` is `biology`, `chemistry` or `electricity`. The kinds are `open`, `start`, `answer` (result `right`/`wrong`, value `first`/`second`) and `finish` (value like `7of10`).
+- **Backfill.** On first load after sync was added, `SYNC.backfill()` sends one-time `past_topic`, `past_deck`, `past_miss` and `past_sessions` rows built from existing on-device progress.
+- **Shared localStorage.** The games share an origin, so these keys are shared: `scienceDevice` (per-browser device id), `scienceSyncQueue` (one queue for all games), `scienceSyncLast`, and `scienceSyncBackfill.<app>`. Each game's own progress lives under its own key: `chemObby.v1`, `electricitySwipe.v1`, `biologySwipe.v2`.
+- **Sending.** Events are sent with `fetch(..., {mode:'no-cors'})`, so a response can never confirm delivery. "Last sent" in the parents panel does not prove rows landed; only the sheet does.
+- **The Apps Script source is not in this repo**, so it can't be read or changed here.
+
+## Parent mode (all three games)
+
+A `PM` object lets a parent browse and test without recording anything. The switch is in each game's parents area: Biology/Electricity under "Progress (for parents)", Chemistry on the REPORT screen.
+
+- **Turning it on** writes `<game>.parentUntil` with a 30-minute idle expiry, refreshed on user input.
+- **While it's on**, `save()` and `SYNC.log()`/`backfill()` return early, and a yellow `#pmbadge` pill shows on screen. In Chemistry, `unlocked()` also returns true for every stage.
+- **Answering doesn't end it.** This is deliberate, and it differs from the English/Geography games, where answering switches Parent mode off.
+- **Turning it off** reloads the page in Chemistry and Electricity. Biology reloads `S` from storage instead. Either way his real progress is restored.
+
+Any new game should include both `PM` and `SYNC`. Guard every persistence write with `PM.on()`.
+
+## Running and checking changes
+
+Serve the repo root over HTTP, because the games use relative links like `../`:
+
+```bash
+python3 -m http.server 8765
+```
+
+Playwright and Chromium are preinstalled for headless checks. This sandbox blocks `script.google.com`, so test sync by intercepting the request and reading the batch:
+
+```js
+await page.route('**/script.google.com/**', r => { events.push(...JSON.parse(r.request().postData()).events); r.fulfill({status: 200}); });
+```
+
+To test backfill, seed the game's localStorage key before the first load with `addInitScript`. Otherwise the one-time backfill flag is set on an empty load.
+
+## Related repos
+
+`jnapoleone/english-games` and `jnapoleone/geography-games` are public sibling sites built the same way. English keeps its sync in a shared `sync.js`, and its Apps Script source is in `sync/Code.gs`. They are useful references for how the parent expects tracking and Parent mode to look.
+
+## Workflow
+
+The live site deploys from `main`. After a change is pushed to the working branch, the parent normally wants it merged straight to `main` (fast-forward) so Sebastian sees it.
