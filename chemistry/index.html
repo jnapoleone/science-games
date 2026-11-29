@@ -400,6 +400,47 @@ const STAGES = [
    ex:"From the answer key: in a heterogeneous mixture the different phases are evident."},
   {id:"x9",q:"Which defines an ionic bond?",a:"The attraction between oppositely charged ions",w:["Two atoms sharing electrons","Two metals melting together","Protons moving between atoms"],
    ex:"From the answer key: the electrostatic attraction between a cation and an anion."}
+  ]},
+/* ---------- BONUS: classic Unit 1 test traps (not from Sebastian's notes: none were scanned for Chemistry) ---------- */
+{ id:"traps", name:"Common Mistakes", badge:"Trap Dodger", bonus:true,
+  power:{title:"Classic Unit 1 Traps", pts:[
+    "These are the mistakes students make most on Unit 1 tests. Spot the trap, keep the marks.",
+    "<b>Naming:</b> metal in the formula → ionic → <b>no prefixes</b>. Only non-metals → prefixes, but <b>never mono on the first element</b> (CO = carbon monoxide).",
+    "<b>Criss-cross</b>, then <b>reduce</b> (Ca₂O₂ → CaO), and <b>never write a 1</b> (NaCl, not Na₁Cl₁).",
+    "<b>Neutrons</b> = <b>rounded</b> atomic mass − atomic number. <b>Ions</b>: protons never change, only electrons. Gain electrons → negative.",
+    "<b>Dissolving and boiling are physical</b>: no new substance. Bubbles from boiling are still water.",
+    "<b>O₂ is an element</b>: one kind of atom, even though it's a molecule."]},
+  qs:[
+  {id:"cm1",q:"What is the name of CO?",a:"Carbon monoxide",w:["Monocarbon monoxide","Carbon oxide","Carbon dioxide"],
+   ex:"Molecular, so use prefixes, but never put mono on the first element. One oxygen = monoxide."},
+  {id:"cm2",q:"What is the name of MgCl₂?",a:"Magnesium chloride",w:["Magnesium dichloride","Monomagnesium dichloride","Magnesium chlorine"],
+   ex:"Mg is a metal, so it's ionic: no prefixes. The non-metal ends in -ide."},
+  {id:"cm3",q:"Ca²⁺ and O²⁻ combine. What is the formula?",a:"CaO",w:["Ca₂O₂","CaO₂","Ca₂O"],
+   ex:"Criss-cross gives Ca₂O₂. Always reduce: CaO. The charges already balance (+2 and −2)."},
+  {id:"cm4",q:"Na⁺ and Cl⁻ combine. What is the formula?",a:"NaCl",w:["Na₁Cl₁","NaCl₂","Na₂Cl"],
+   ex:"Never write a 1 as a subscript. One of each = NaCl."},
+  {id:"cm5",q:"Al³⁺ and O²⁻ combine. What is the formula?",a:"Al₂O₃",w:["Al₃O₂","AlO","Al₂O₂"],
+   ex:"Criss-cross the charge numbers: Al gets O's 2, O gets Al's 3 → Al₂O₃. Check: 2 × (+3) = +6 and 3 × (−2) = −6."},
+  {id:"cm6",q:"What is the name of K₂S?",a:"Potassium sulfide",w:["Potassium sulfur","Dipotassium sulfide","Potassium sulfate"],
+   ex:"Ionic (K is a metal): no prefixes, and the non-metal changes its ending to -ide: sulfur → sulfide."},
+  {id:"cm7",q:"Chlorine has atomic number 17 and atomic mass 35.45. How many neutrons?",a:"18",w:["18.45","35","17"],
+   ex:"Round the mass first: 35.45 → 35. Then 35 − 17 = 18. Neutrons are always a whole number."},
+  {id:"cm8",q:"Mg²⁺ (atomic number 12) has how many protons and electrons?",a:"12 protons, 10 electrons",w:["10 protons, 10 electrons","12 protons, 14 electrons","14 protons, 12 electrons"],
+   ex:"Protons never change: 12. A 2+ charge means it LOST 2 electrons: 12 − 2 = 10. Check: 12 − 10 = +2."},
+  {id:"cm9",q:"An atom gains 2 electrons. What does it become?",a:"A 2− anion",w:["A 2+ cation","A 2+ anion","A 2− cation"],
+   ex:"Electrons are negative, so gaining them makes the atom negative. Negative ion = anion."},
+  {id:"cm10",sc:"You stir sugar into tea and it disappears.",q:"What kind of change is this?",a:"Physical: no new substance forms",w:["Chemical: the sugar is gone","Chemical: it can't be undone","Neither"],
+   ex:"The sugar is still there, just dissolved (taste it!). Dissolving is physical."},
+  {id:"cm11",sc:"A pot of water boils and makes lots of bubbles.",q:"Are the bubbles evidence of a chemical change?",a:"No: the bubbles are water vapour, so boiling is physical",w:["Yes: bubbles always mean a new gas","Yes: heat was added","Yes: it's hard to reverse"],
+   ex:"Gas bubbles only count as evidence when a NEW gas forms. Boiling water is still water: a change of state."},
+  {id:"cm12",q:"Is O₂ an element or a compound?",a:"An element: it has only one kind of atom",w:["A compound: it has two atoms","A compound: it's a molecule","A mixture"],
+   ex:"A compound needs two or more DIFFERENT elements. O₂ is two oxygen atoms, still only oxygen."},
+  {id:"cm13",q:"Calcium has 20 electrons. How do they fill the shells?",a:"2, 8, 8, 2",w:["2, 8, 10","2, 18","8, 8, 4"],
+   ex:"Fill 2, 8, 8, then the rest (2) goes in a 4th shell, just like the class note for K and Ca."},
+  {id:"cm14",q:"An element in period 3 has how many electron shells?",a:"3",w:["8","1","It depends on the group"],
+   ex:"Period number = number of shells. Group (column) tells you the valence electrons, not the shells."},
+  {id:"cm15",q:"In a molecular (covalent) compound, what happens to the electrons?",a:"They are shared between non-metals",w:["They are transferred from a metal to a non-metal","Both atoms lose them","They turn into protons"],
+   ex:"Shared = molecular (non-metals only). Transferred = ionic (metal + non-metal)."}
   ]}
 ];
 
@@ -473,7 +514,7 @@ const app=$("#app");
 let view="map", run=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const unlocked=i=>PM.on()||i===0||!!(S.stages[STAGES[i-1].id]&&S.stages[STAGES[i-1].id].best>0);
+const unlocked=i=>PM.on()||i===0||!!STAGES[i].bonus||!!(S.stages[STAGES[i-1].id]&&S.stages[STAGES[i-1].id].best>0);
 const starsHTML=(n,max=3)=>Array.from({length:max},(_,i)=>`<i class="star ${i<n?"on":""}"></i>`).join("");
 const heartsHTML=(n,max=3)=>Array.from({length:max},(_,i)=>`<i class="heart ${i<n?"":"gone"}"></i>`).join("");
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
@@ -495,7 +536,7 @@ function mapView(){
   <div class="map">${STAGES.map((s,i)=>{
      const st=S.stages[s.id]; const lock=!unlocked(i);
      return `<button class="plat ${s.boss?"boss":""} ${lock?"locked":""}" data-i="${i}" ${lock?'aria-disabled="true"':""}>
-       <span class="block">${s.boss?"!":i+1}</span>
+       <span class="block">${s.boss?"!":s.bonus?"★":i+1}</span>
        <span class="meta"><b>${esc(s.name)}</b><span>${lock?"Locked: clear the stage below":`${s.qs.length} questions${st?` · best ${st.bestScore}/${s.qs.length}`:""}`}</span></span>
        <span class="stars">${starsHTML(st?st.best:0)}</span></button>`}).join("")}</div>
   <div class="lavabar">START · THE FLOOR IS LAVA</div>
@@ -515,7 +556,7 @@ function startStage(i){
 function powerView(){
   const st=run.stage;
   app.innerHTML = hud() + `<div class="run">
-   <div class="stagehead">STAGE ${st.boss?"BOSS":run.i+1} · ${esc(st.name).toUpperCase()}</div>
+   <div class="stagehead">${st.boss?"STAGE BOSS":st.bonus?"BONUS STAGE":"STAGE "+(run.i+1)} · ${esc(st.name).toUpperCase()}</div>
    <div class="card powerup"><span class="tag">POWER-UP · READ THIS FIRST</span><h3>${esc(st.power.title)}</h3><ul>${st.power.pts.map(p=>`<li>${p}</li>`).join("")}</ul></div>
    <p style="margin:0;color:#fff;font-weight:900;text-shadow:0 2px 0 var(--ink);text-align:center">${run.max} hearts · ${run.qs.length} jumps · 3 in a row = double coins</p>
    <button class="big" id="go">START RUN</button>
@@ -530,7 +571,7 @@ function qView(){
   if(!q._c) q._c=shuffle([q.a,...q.w]);
   const pct=Math.round(run.k/run.qs.length*100);
   app.innerHTML = hud(`<div class="chip"><span class="hearts">${heartsHTML(run.hearts,run.max)}</span></div>`) + `<div class="run">
-    <div class="stagehead">STAGE ${st.boss?"BOSS":run.i+1} · JUMP ${run.k+1} OF ${run.qs.length}</div>
+    <div class="stagehead">${st.boss?"STAGE BOSS":st.bonus?"BONUS STAGE":"STAGE "+(run.i+1)} · JUMP ${run.k+1} OF ${run.qs.length}</div>
     <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
     <div class="card" id="qc">${q.sc?`<p class="scene">${esc(q.sc)}</p>`:""}<h3>${esc(q.q)}</h3></div>
     ${run.streak>=3?`<span class="streak">STREAK ×${run.streak} · DOUBLE COINS</span>`:""}
