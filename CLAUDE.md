@@ -13,6 +13,8 @@ Study games for Sebastian's Grade 9 Science course (Ontario SNC1W). It is a stat
 | `electricity/` | Electricity Swipe, Unit 3. Vertical swipe feed, day-by-day `PLAN` | Periodic table, light/dark (gold) |
 | `biology/` | Biology Swipe, Unit 4 (Sustainable Ecosystems). `DECKS` per lesson, `WORDS` glossary | Periodic table, light/dark (green) |
 
+**Exam plan** (home page `PLAN` script): day-by-day decks for the Dec 14–17 exams (Science's exact day not yet announced), done by Sun Dec 13. Links use deep links (`biology/#id`, `electricity/#id` incl. `#missed`, `chemistry/#stageid`, which opens only if unlocked). A day ticks off when each deck was finished on that device after Nov 29, read from the finish times the games save: `chemObby.v1 stages[id].won`, `electricitySwipe.v1 decks[k].fin`, `biologySwipe.v2 decks[id].fin` (boss: `boss.last`). Update it when the Science date is known.
+
 When a game's content changes, also update its tile on the home page (subtitle and the question count in the top-right "mass" slot).
 
 **Theme:** every page uses CSS colour tokens with a dark set under `@media (prefers-color-scheme:dark)` and `:root[data-theme="dark"]`. The ☀/☾ button (`[data-themebtn]`, `toggleTheme()`) saves `scienceTheme` in localStorage, shared across the site. Each game keeps its subject colour from the home tiles: Chemistry orange, Electricity gold (`--accent` for text, `--fill` for solid fills, since gold text on white is hard to read), Biology green (`--lime`, kept as the variable name). The user asked for science themes, explicitly not Minecraft-style blocks.

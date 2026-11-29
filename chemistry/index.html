@@ -634,7 +634,7 @@ function finish(cleared){
   rec.attempts++;
   let stars=0;
   if(cleared){rec.clears++; stars = run.hearts===run.max?3:(run.hearts>=run.max-1&&run.max>2?2:1); if(stars>rec.best)rec.best=stars; if(run.correct>rec.bestScore)rec.bestScore=run.correct}
-  rec.last=Date.now(); S.stages[st.id]=rec;
+  rec.last=Date.now(); if(cleared)rec.won=Date.now(); S.stages[st.id]=rec;
   const entry={at:new Date().toISOString(),stage:st.id,stageName:st.name,correct:run.correct,total:run.qs.length,cleared,stars,missed:run.missed.slice()};
   S.log.unshift(entry); S.log=S.log.slice(0,60); save();
   if(DB){DB.collection("runs").add(entry).catch(()=>{})}
@@ -679,6 +679,9 @@ async function reportView(){
 
 SYNC.log("open");SYNC.backfill();
 render();
+/* #stageid opens that stage directly (used by the home page exam plan); locked stages stay on the map. */
+function openFromHash(){const id=location.hash.slice(1);const i=STAGES.findIndex(s=>s.id===id);if(i<0)return;if(unlocked(i))startStage(i);else{view="map";render();toast("LOCKED")}}
+openFromHash();window.addEventListener("hashchange",openFromHash);
 SYNC.flush();
 </script>
 

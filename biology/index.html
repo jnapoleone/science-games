@@ -535,6 +535,7 @@ function renderCard(c){
     el.querySelectorAll('.opts button').forEach(b=>b.onclick=e=>{e.stopPropagation();answer(c,+b.dataset.i,el)});
   }else{ // end
     SYNC.log('finish',cur,'',sess.firstRight+'of'+sess.total);
+    if(DECK[cur]){st(cur).fin=Date.now();save()} // read by the home page exam plan
     el.innerHTML=endHTML();
     el.querySelectorAll('[data-deck]').forEach(b=>b.onclick=e=>{e.stopPropagation();startDeck(b.dataset.deck)});
     const sb=el.querySelector('[data-sheet]');if(sb)sb.onclick=e=>{e.stopPropagation();openSheet()};
