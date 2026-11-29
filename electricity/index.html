@@ -555,6 +555,55 @@ const STAGES = [
   ]},
 
 /* ---------- BOSS ---------- */
+/* ---------- FIX MY NOTES: from Sebastian's own working in the Unit 3 class text (Drive: Unit 3 › Scan Nov 11) ---------- */
+{ id:"fixnotes", name:"Fix My Notes", badge:"Note Fixer", lesson:"✎",
+  power:{title:"Six things to fix from your notes", pts:["Most of your working is right: about 25 calculations check out. These six need fixing before the test."]},
+  notes:[
+   {h:"AC or DC?",q:["fn1","fn2"],b:`<p><b>You wrote</b> (3.4, Example 1): d) digital watch → <s>AC</s>.</p><p><b>Correct:</b> <b>DC</b>. A watch runs on a battery, and cells and batteries give <b>direct current</b>. Things plugged into a wall outlet use <b>AC</b>.</p>`},
+   {h:"Series + parallel together",q:["fn3","fn4","fn5"],b:`<p><b>You tried</b> (3.7, Example 3): <s>1/R = 1/5 + 1/4 + 1/2</s> and <s>5 + 4 + 2 = 11 Ω</s> before getting 6.33 Ω.</p><p><b>The method:</b> shrink the parallel group to one resistor <b>first</b>, then add the series one.</p><div class="ex"><b>5 Ω in series with (4 Ω ∥ 2 Ω)</b>1/R = 1/4 + 1/2 = 3/4 → R = 1.33 Ω. Then 1.33 + 5 = <b class="k">6.33 Ω</b>.</div>`},
+   {h:"Watch the decimal",q:["fn6","fn7"],b:`<p><b>You wrote</b> (3.8, Example 2): 12 V across 110 Ω → <s>11 A</s>.</p><p><b>Correct:</b> I = V ÷ R = 12 ÷ 110 = <b>0.11 A</b>.</p><p>Sense check: a <b>big</b> resistance on a <b>small</b> voltage gives a <b>small</b> current.</p>`},
+   {h:"Solar isn't the reliable one",q:["fn8","fn9","fn10"],b:`<p><b>You wrote</b> (3.10, Example 1): "Solar because it is <s>reliable and the cheapest</s> option."</p><p><b>Class text:</b> renewables are currently <b>less reliable and more expensive</b>. Solar is only 10–20% efficient, panels are expensive to make and maintain, and there's no power at night.</p><p>The question also wanted <b>three things</b>: a reason it's good, one drawback, and how to reduce it.</p>`},
+   {h:"Why wires get warm",q:["fn11","fn12"],b:`<p><b>You wrote</b> (3.7 homework, Q8): "they <s>move faster n faster</s>."</p><p><b>Correct:</b> electrons <b>bump into atoms</b> in the wire. Each bump passes energy to the atoms, which shows up as <b>heat</b>. Long, thin wires mean more bumps: more resistance, more heat.</p>`},
+   {h:"Parallel = more paths",q:["fn13","fn14"],b:`<p><b>You wrote</b> (3.7 homework, Q7): "more resistors makes a <s>long journey</s>… less resistance."</p><p>A longer journey is the <b>series</b> idea, and it gives <b>more</b> resistance.</p><p>In <b>parallel</b>, each new resistor is <b>another path</b> (another turnstile open), so the total goes <b>down</b>, always below the smallest resistor.</p>`},
+   {h:"You left these blank",q:["fn15"],b:`<p>Two questions in your notes have no answer yet:</p><ul><li>3.8 Example 4: which V–I graph shows the higher resistance?</li><li>3.7 homework 6b: why is 4 Ω ∥ 12 Ω = 3 Ω smaller than 4 Ω?</li></ul><p>The second one is in the card before. Here's the first.</p>`}
+  ],
+  qs:[
+  {id:"fn1",q:"A digital watch runs on a small battery. Which kind of current does it use?",a:"DC",w:["AC","Both AC and DC","Neither"],
+   ex:"Cells and batteries give direct current (DC). Wall outlets give AC."},
+  {id:"fn2",q:"Which of these uses AC?",a:"A microwave plugged into the wall",w:["A digital watch","A tablet running on its battery","A flashlight"],
+   ex:"Plugged into a wall outlet = AC. Running on a battery = DC."},
+  {id:"fn3",q:"A 5 Ω lamp is in series with a 4 Ω and a 2 Ω lamp that are in parallel. What is the equivalent resistance?",a:"6.33 Ω",w:["11 Ω","1.05 Ω","3 Ω"],
+   work:"Parallel pair: 1/R = 1/4 + 1/2 = 3/4, so R = 1.33 Ω. Series: 1.33 + 5 = 6.33 Ω.",
+   ex:"11 Ω treats all three as series; 1.05 Ω treats all three as parallel. Do the parallel pair first."},
+  {id:"fn4",q:"A 3 Ω resistor is in series with two 6 Ω resistors that are in parallel. What is the total resistance?",a:"6 Ω",w:["15 Ω","1.5 Ω","3 Ω"],
+   work:"Parallel pair: 1/R = 1/6 + 1/6 = 2/6, so R = 3 Ω. Series: 3 + 3 = 6 Ω.",
+   ex:"Shrink the parallel group to one resistor, then add the series resistor."},
+  {id:"fn5",q:"What's the FIRST step for a circuit with series and parallel parts together?",a:"Work out the parallel group as one resistance",w:["Add up every resistor","Put every resistor into 1/R = 1/R₁ + 1/R₂ + …","Multiply all the resistors together"],
+   ex:"Parallel group first, then add the series resistors to it."},
+  {id:"fn6",q:"A 110 Ω resistor is connected to 12 V. What is the current?",a:"0.11 A",w:["11 A","9.2 A","1320 A"],
+   work:"I = V ÷ R = 12 V ÷ 110 Ω = 0.11 A",
+   ex:"11 A has the decimal in the wrong place. Big resistance, small voltage → small current."},
+  {id:"fn7",q:"A 9.0 V battery is connected to a 30 Ω resistor. What is the current?",a:"0.30 A",w:["3.0 A","270 A","0.03 A"],
+   work:"I = V ÷ R = 9.0 V ÷ 30 Ω = 0.30 A",
+   ex:"Check it: 0.30 A × 30 Ω = 9.0 V. ✓"},
+  {id:"fn8",q:"According to the class text, what is a disadvantage of solar power?",a:"Inefficient (10–20%) and expensive to make and maintain",w:["It releases lots of greenhouse gases","It only works where there are rivers","It uses a fuel that will run out"],
+   ex:"Solar is free and clean, but only 10–20% of the absorbed energy becomes electricity and panels are expensive."},
+  {id:"fn9",q:"Which is true of renewable sources like solar and wind right now?",a:"They are less reliable and more expensive, so governments invest in them",w:["They are the cheapest and most reliable sources","They will run out within 50 years","They pollute more than fossil fuels"],
+   ex:"Class text: renewables are currently less reliable and more expensive, which is why governments need to invest in their development."},
+  {id:"fn10",q:"\"Choose a power plant\" questions want which parts?",a:"A reason it's a good choice, one drawback, and how to reduce it",w:["Just the name of the source","The cost in dollars","Only the advantages"],
+   ex:"Three parts. Your note had the reason but no drawback or fix."},
+  {id:"fn11",q:"Why does a wire get warm when current flows through it?",a:"Electrons bump into atoms and transfer energy as heat",w:["The electrons keep speeding up","Protons rub against each other","The wire stores extra electrons"],
+   ex:"Collisions between electrons and atoms pass energy to the wire as heat."},
+  {id:"fn12",q:"Why does a long, thin wire have more resistance than a short, thick one?",a:"Electrons bump into more atoms and have less room to pass",w:["Long wires have fewer electrons","Thin wires are made of insulators","Short wires have no atoms"],
+   ex:"Longer = more atoms to hit. Thinner = less room. Both mean more resistance."},
+  {id:"fn13",q:"What happens to the total resistance when you add another resistor in parallel?",a:"It goes down: there's one more path for electrons",w:["It goes up: the journey is longer","It stays the same","It doubles"],
+   ex:"Parallel adds paths (more turnstiles open). A longer journey is the series idea."},
+  {id:"fn14",q:"A 4 Ω and a 12 Ω resistor in parallel give 3 Ω. Why is that smaller than 4 Ω?",a:"Parallel adds paths, so the total is always smaller than the smallest resistor",w:["It's a mistake; it should be 16 Ω","The 12 Ω resistor gets skipped","Parallel always halves the biggest resistor"],
+   work:"1/R = 1/4 + 1/12 = 4/12, so R = 3 Ω",
+   ex:"Two paths let more current through than either path alone."},
+  {id:"fn15",q:"Two voltage vs current graphs: line (b) is steeper than line (a). Which shows the higher resistance?",a:"(b): the slope is the resistance, so steeper means higher",w:["(a): flatter means higher resistance","They're the same","You can't tell from a graph"],
+   ex:"On a V vs I graph, slope = rise ÷ run = V ÷ I = R. Steeper line = bigger R."}
+  ]},
 { id:"boss", name:"BOSS: Unit Test", badge:"Electric Champion", boss:true,
   power:{title:"Boss: Review Mash-Up", pts:[
     "The hardest questions from Mr. Mimna's Unit Review, all in one place.",
@@ -622,6 +671,12 @@ STAGES.forEach(st=>{
   const pts=st.power.pts, half=Math.ceil(pts.length/2), qh=Math.ceil(st.qs.length/2);
   const exHTML=st.power.ex?`<div class="ex"><b>${esc(st.power.ex[0])}</b>${st.power.ex[1].replace(/<b>/g,'<b class="k">')}</div>`:"";
   const learn=(h,list,extra)=>({t:"learn",stage:st.id,topic,h,b:`<ul>${list.map(p=>`<li>${p}</li>`).join("")}</ul>${extra||""}`});
+  if(st.notes){
+    CARDS.push({t:"learn",stage:st.id,topic:"Your notes",h:st.power.title,b:`<p>${st.power.pts[0]}</p>`});
+    st.notes.forEach(n=>{CARDS.push({t:"learn",stage:st.id,topic:"",note:true,h:n.h,b:n.b});
+      st.qs.filter(q=>n.q.includes(q.id)).forEach(q=>CARDS.push({t:"check",stage:st.id,topic:"Your notes",...q}))});
+    return;
+  }
   if(st.boss){
     CARDS.push(learn(st.power.title,pts,exHTML));
     st.qs.forEach(q=>CARDS.push({t:"check",stage:st.id,topic,...q,test:true}));
@@ -719,12 +774,12 @@ const feed=document.getElementById("feed"),countEl=document.getElementById("coun
 let cur="thu",run=[],answered={},right=0,checks=0,missedNow=new Set(),started=false,io;
 
 function kick(c,extra){
-  return `<div class="kick">${c.test?'<span class="t">From the review</span><span>·</span>':''}<span>${esc(c.topic)}</span>${extra||""}</div>`;
+  return `<div class="kick">${c.test?'<span class="t">From the review</span><span>·</span>':''}${c.note?'<span class="t">⚠ From your notes</span>':''}<span>${esc(c.topic)}</span>${extra||""}</div>`;
 }
 function slideFor(c,n,retry){
   const el=document.createElement("section");el.className="slide";el.dataset.n=n;
   if(c.t==="learn"){
-    el.innerHTML=`<article class="c">${kick(c,c.topic==="Break"?"":'<span>·</span><span>Recap</span>')}<h2>${esc(c.h)}</h2>${c.b}</article>`;
+    el.innerHTML=`<article class="c">${kick(c,c.topic==="Break"||c.note?"":'<span>·</span><span>Recap</span>')}<h2>${esc(c.h)}</h2>${c.b}</article>`;
   }else{
     const opts=[c.a,...c.w], order=shuffle(opts.map((o,i)=>i));
     el.innerHTML=`<article class="c">${kick(c,retry?'<span>·</span><span class="r">Second try</span>':'<span>·</span><span>Quick check</span>')}
