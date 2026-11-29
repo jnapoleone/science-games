@@ -10,12 +10,12 @@ Study games for Sebastian's Grade 9 Science course (Ontario SNC1W). It is a stat
 | --- | --- | --- |
 | `index.html` | Home page: periodic-table element tiles (one per unit, colour = subject) plus a "For parents · Progress sheet" link | Periodic table, light/dark |
 | `chemistry/` | Chemistry Obby, Unit 1. Stage map of element tiles, lava/hearts, stages unlock in order; `bonus:true` stages are always open | Periodic table, light/dark |
-| `electricity/` | Electricity Swipe, Unit 3. Vertical swipe feed, day-by-day `PLAN` | Dark "swipe" |
-| `biology/` | Biology Swipe, Unit 4 (Sustainable Ecosystems). `DECKS` per lesson, `WORDS` glossary | Dark "swipe" |
+| `electricity/` | Electricity Swipe, Unit 3. Vertical swipe feed, day-by-day `PLAN` | Periodic table, light/dark (gold) |
+| `biology/` | Biology Swipe, Unit 4 (Sustainable Ecosystems). `DECKS` per lesson, `WORDS` glossary | Periodic table, light/dark (green) |
 
 When a game's content changes, also update its tile on the home page (subtitle and the question count in the top-right "mass" slot).
 
-**Theme:** the home page and Chemistry use CSS colour tokens with a dark set under `@media (prefers-color-scheme:dark)` and `:root[data-theme="dark"]`. The ☀/☾ button (`[data-themebtn]`, `toggleTheme()`) saves `scienceTheme` in localStorage, shared across the site. The user asked for science themes, explicitly not Minecraft-style blocks. The Swipe games are dark only.
+**Theme:** every page uses CSS colour tokens with a dark set under `@media (prefers-color-scheme:dark)` and `:root[data-theme="dark"]`. The ☀/☾ button (`[data-themebtn]`, `toggleTheme()`) saves `scienceTheme` in localStorage, shared across the site. Each game keeps its subject colour from the home tiles: Chemistry orange, Electricity gold (`--accent` for text, `--fill` for solid fills, since gold text on white is hard to read), Biology green (`--lime`, kept as the variable name). The user asked for science themes, explicitly not Minecraft-style blocks.
 
 ## Where content comes from
 
