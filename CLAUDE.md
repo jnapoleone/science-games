@@ -62,4 +62,4 @@ To test backfill, seed the game's localStorage key before the first load with `a
 
 ## Workflow
 
-The live site deploys from `main`. After a change is pushed to the working branch, the parent normally wants it merged straight to `main` (fast-forward) so Sebastian sees it.
+The live site deploys from `main`. The parent has given standing permission: after a change is committed and pushed to the working branch, fast-forward merge it into `main` and push, without asking first. Then tell them it's live.
