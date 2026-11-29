@@ -45,7 +45,7 @@ h2{font:700 27px/1.15 'Space Grotesk',sans-serif;margin-bottom:16px;letter-spaci
 h2.q{font-size:22px;line-height:1.3;font-weight:600}
 .card p,.card li{font-size:17px;line-height:1.5;color:var(--soft)}
 .card p+p{margin-top:12px}
-.card ul{padding-left:20px;margin-top:8px}.card li{margin:6px 0}
+.card ul,.card ol{padding-left:22px;margin-top:8px}.card li{margin:6px 0}
 .card b{color:var(--ink)}
 .big{font:700 54px/1 'Space Grotesk',sans-serif;color:var(--lime);margin:6px 0 14px}
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font:600 15px 'Space Grotesk',sans-serif}
@@ -318,6 +318,66 @@ const DECKS=[
  {t:'q',id:'p14',q:"Cover crops protecting the soil are an example of…",o:["Resilience","Diversity","Efficiency","Self-sufficiency"],why:`They help the farm recover quickly from problems.`},
  {t:'q',id:'p15',q:"Why is growing only one type of crop less resilient?",o:["One disease or pest can wipe out everything, with nothing to fill the gap","It uses less water","It needs fewer workers","One crop always grows faster"],why:`No diversity = no backup. That's what happened to Ireland's potatoes in 1845.`}
 ]},
+{id:'exam',code:'PT',lesson:'Practice test',title:'Practice Unit Test',cards:[
+ {t:'r',h:'Mr. Mimna\'s practice test',b:`<p>This is his <b>Sustainable Ecosystems Practice Unit Test</b>, question by question.</p><p><b>Part A</b> (multiple choice + matching) and <b>Part B</b> (sorting) are quick checks.</p><p><b>Parts C and D</b> are written answers: you get a <b>model answer</b> card, then checks on each piece. Marks come from hitting every piece.</p>`},
+ {t:'q',id:'x1',q:"Part A Q1. The layer of gas surrounding the Earth is the…",o:["Atmosphere","Biosphere","Lithosphere","Hydrosphere"],why:"Atmosphere = the air: 78% N₂, 21% O₂."},
+ {t:'q',id:'x2',q:"Q2. Which is NOT part of the nitrogen cycle?",o:["Cellular respiration","Nitrogen fixation","Decomposition","Denitrification"],why:"Cellular respiration belongs to the <b>carbon</b> cycle. Decomposition is in both."},
+ {t:'q',id:'x3',q:"Q3. Which is FALSE about ecological pyramids?",o:["Producers are found at the top of the pyramid","Only 10% of energy is transferred to the next level","More biomass is usually found at the lower levels","All of the above are true"],why:"Producers are the <b>bottom</b> (widest) level. The other two statements are true."},
+ {t:'q',id:'x4',q:"Q4. Which is true about tertiary consumers?",o:["They are on the fourth trophic level","They eat plants","They are the most abundant in an ecosystem","They produce energy from the Sun"],why:"Producers 1st · primary 2nd · secondary 3rd · <b>tertiary 4th</b>. Least energy up there, so they're the fewest."},
+ {t:'q',id:'x5',q:"Q5. Biodiversity describes differences in the…",o:["variety of organisms","size of populations","rates of reproduction","abiotic environment"],why:"Biodiversity = the variety of living things in an area."},
+ {t:'q',id:'x6',q:"Q6. Biodiversity ensures…",o:["All of these: more food resources, more habitats, more resilience","Only more food resources","Only more habitats","Only more resilience"],why:"The test answer is <b>d. all of the above</b>. More variety = more food, more homes, and faster recovery."},
+ {t:'q',id:'x7',q:"Q7. All of the water on Earth is the…",o:["Hydrosphere","Atmosphere","Biosphere","Lithosphere"],why:"Hydrosphere = all water, including ice, groundwater and clouds."},
+ {t:'q',id:'x8',q:"Q8. Which is a decomposer?",o:["Mushrooms","Plants","Herbivore","Top carnivore"],why:"Mushrooms (fungi) break down dead things and return nutrients to the soil."},
+ {t:'q',id:'x9',q:"Q9. Which is FALSE about food webs?",o:["Organisms only feed on one other organism","The energy ultimately comes from the Sun","The first trophic level is producers","All of the above are true"],why:"In a web most organisms eat (and are eaten by) several things. That's why it's a web, not a chain."},
+ {t:'q',id:'x10',q:"Q10. Which is NOT part of the carbon cycle?",o:["Nitrogen fixation","Photosynthesis","Combustion","Decomposition"],why:"Nitrogen fixation is the nitrogen cycle. Watch for this swap: Q2 and Q10 test the same idea."},
+ {t:'q',id:'x11',q:"Q11–15 matching. \"Products are carbon dioxide, water, and energy\" describes…",o:["Cellular respiration","Photosynthesis","Carrying capacity","Limiting factor"],why:"Glucose + oxygen → CO₂ + water + energy = cellular respiration."},
+ {t:'q',id:'x12',q:"Matching. \"Any factor that restricts the size of a population\" is a…",o:["Limiting factor","Carrying capacity","Community","Population"],why:"Food, water, space, predators, disease, weather."},
+ {t:'q',id:'x13',q:"Matching. \"Group of living things inhabiting a given area\" is a…",o:["Community","Population","Ecosystem","Species"],why:"Community = <b>all</b> the species living there. A population is just <b>one</b> species. An ecosystem adds the abiotic parts."},
+ {t:'q',id:'x14',q:"Matching. \"Plants use light to make glucose and oxygen\" describes…",o:["Photosynthesis","Cellular respiration","Decomposition","Assimilation"],why:"CO₂ + water + light energy → glucose + oxygen."},
+ {t:'q',id:'x15',q:"Matching. \"Maximum size of a population an environment can support\" is the…",o:["Carrying capacity","Limiting factor","Biodiversity","Community"],why:"On a population graph it's where the line levels off."},
+ {t:'r',h:'Part B: sort the list',b:`<p><b>Producers</b> (make food from sunlight): moss, tree, algae, wheat, roses, grass.</p><p><b>Decomposers</b>: fungus, bacteria.</p><p><b>Consumers</b>: cows, humans, cockroach, eagle, robins, bears, caterpillar, tiger, lion.</p><p><b>Not living</b> (abiotic): soil, wind, sunlight.</p>`},
+ {t:'q',id:'x16',q:"Q17a. Which are ALL producers?",o:["Moss, algae, wheat, grass","Moss, fungus, wheat, soil","Tree, caterpillar, roses, algae","Algae, bacteria, grass, wind"],why:"Producers make their own food. Fungus and bacteria are decomposers; soil and wind aren't alive."},
+ {t:'q',id:'x17',q:"Q17c. Which two are decomposers?",o:["Fungus and bacteria","Cockroach and fungus","Moss and bacteria","Soil and fungus"],why:"Fungus and bacteria break down dead matter. A cockroach is a consumer (it scavenges)."},
+ {t:'q',id:'x18',q:"Q17d. Soil, wind and sunlight are not producers, consumers or decomposers. They are…",o:["Abiotic factors","Biotic factors","Omnivores","Primary consumers"],why:"Never alive = abiotic."},
+ {t:'q',id:'x19',q:"Q17e. Two herbivores from the list:",o:["Cows and caterpillar","Cows and bears","Eagle and caterpillar","Humans and cows"],why:"Herbivores eat only plants. Bears and humans eat both."},
+ {t:'q',id:'x20',q:"Q17f. Two carnivores from the list:",o:["Tiger and lion","Bears and humans","Cows and robins","Cockroach and caterpillar"],why:"Tiger, lion and eagle eat only animals."},
+ {t:'q',id:'x21',q:"Q17g. Two omnivores from the list:",o:["Humans and bears","Cows and caterpillar","Tiger and lion","Eagle and wheat"],why:"Humans and bears eat plants and animals (robins and cockroaches do too)."},
+ {t:'q',id:'x22',q:"Q16 asks for the Sun, 1 producer, 2 primary, 2 secondary and 1 tertiary consumer from ONE ecosystem. Which fits?",o:["Sun → grass → rabbit, mouse → fox, snake → hawk","Sun → grass → rabbit, mouse → shark, snake → hawk","Sun → rabbit → grass → fox → hawk","Sun → grass → rabbit → fox"],why:"Same ecosystem (no sharks in a meadow), arrows from eaten to eater, and the right number at each level."},
+ {t:'r',h:'Part C Q18 (4 marks): a threat',b:`<p>4 marks = <b>4 pieces</b>:</p><ol><li><b>Threat</b>: habitat loss.</li><li><b>Human cause</b>: clearing forests and draining wetlands for cities, roads and farms (Southern Ontario has lost most of its wetlands).</li><li><b>Impact</b>: species lose food, shelter and places to breed, so populations shrink and biodiversity drops.</li><li><b>Fix</b>: protect land as parks, restore wetlands, build up instead of out.</li></ol><p>Any HIPPO-C threat works if you hit all four pieces.</p>`},
+ {t:'q',id:'x23',q:"A full-marks answer to Q18 (one threat to biodiversity) needs…",o:["The threat, the human activity causing it, its impact on biodiversity, and a way to reduce it","Just the name of the threat","The threat and an example animal","A definition of biodiversity"],why:"One piece per mark. Missing the fix is the easiest mark to lose."},
+ {t:'r',h:'Part C Q19 (4 marks): nitrogen through the spheres',b:`<ol><li><b>Atmosphere</b>: 78% N₂, which living things can't use.</li><li><b>→ Lithosphere</b>: lightning or bacteria <b>fix</b> N₂ into ammonium in the soil; bacteria turn it into nitrates (<b>nitrification</b>).</li><li><b>→ Biosphere</b>: plants absorb nitrates through roots (<b>assimilation</b>); animals eat plants; waste and dead things are <b>decomposed</b> back into the soil.</li><li><b>→ Atmosphere</b>: <b>denitrifying</b> bacteria turn nitrates back into N₂.</li></ol><p><b>Hydrosphere</b>: nitrates dissolve in soil water, and runoff carries extra fertilizer into lakes (eutrophication).</p>`},
+ {t:'q',id:'x24',q:"Which step moves nitrogen from the atmosphere into the soil (lithosphere)?",o:["Nitrogen fixation","Denitrification","Assimilation","Consumption"],why:"Bacteria or lightning fix N₂ into ammonium."},
+ {t:'q',id:'x25',q:"Which step moves nitrogen from the biosphere (plants) back toward the atmosphere?",o:["Decomposition, then denitrification","Assimilation, then fixation","Photosynthesis, then respiration","Nitrification only"],why:"Decomposers return it to the soil; denitrifying bacteria send it back up as N₂."},
+ {t:'r',h:'Part C Q20 (6 marks): define 3 of 4',b:`<p>2 marks each = <b>definition + example</b>.</p><ul><li><b>Population</b>: all the members of <b>one species</b> in an area at one time. <i>The white-tailed deer in Algonquin Park.</i></li><li><b>Ecosystem</b>: a community <b>plus</b> its abiotic surroundings. <i>A pond: fish, frogs, algae + water, mud, sunlight.</i></li><li><b>Species</b>: organisms that can breed together and have fertile offspring. <i>Grey wolves.</i></li><li><b>Ecology</b>: the study of relationships between living things and their environment. <i>How salmon and bears depend on each other.</i></li></ul>`},
+ {t:'q',id:'x26',q:"Which is a POPULATION?",o:["All the white-tailed deer in Algonquin Park","All the animals in Algonquin Park","The deer, trees and soil of Algonquin Park","The study of how deer and wolves interact"],why:"One species, one area. The others are a community, an ecosystem and ecology."},
+ {t:'q',id:'x27',q:"Which is an ECOSYSTEM?",o:["A pond's fish, frogs and algae plus its water, mud and sunlight","Only the frogs in a pond","All the frogs in Ontario","The fish species in a pond"],why:"Ecosystem = living community + abiotic surroundings."},
+ {t:'r',h:'Part D Q21 (3 marks): why meat costs more',b:`<ol><li>Only about <b>10%</b> of the energy at one trophic level passes to the next; the rest is used to live or lost as heat.</li><li>So a cow needs about <b>10 times</b> the plant energy that it passes on to us as meat.</li><li>That means about 10× the crops, land, water and work to make the same food energy, so meat costs more.</li></ol>`},
+ {t:'q',id:'x28',q:"Q21. Why is meat generally more expensive than vegetables?",o:["Only ~10% of energy passes up a level, so meat takes about 10× the crops, land and water","Animals are rarer than plants","Meat has more energy than plants","Vegetables are grown in other countries"],why:"Eating lower on the food chain gets about 10× more of the energy."},
+ {t:'r',h:'Part D Q22 (5 marks): the forest vs the mall',b:`<p><b>a)</b> <b>Photosynthesis</b> removes CO₂ from the air.</p><p><b>b)</b> The carbon stored in the wood goes back into the atmosphere as CO₂: <b>fast</b> if burned (combustion), <b>slowly</b> if left to rot (decomposition).</p><p><b>c)</b> More CO₂, a greenhouse gas, traps more heat, adding to <b>climate change</b>. And the town loses a <b>carbon sink</b> that would have kept absorbing CO₂ for decades. Locally: less shade, hotter, more flooding.</p>`},
+ {t:'q',id:'x29',q:"Q22a. Which process do trees use to remove CO₂ from the atmosphere?",o:["Photosynthesis","Cellular respiration","Combustion","Decomposition"],why:"CO₂ + water + light energy → glucose + oxygen."},
+ {t:'q',id:'x30',q:"Q22b. The cleared forest's wood is burned. Where does its carbon go?",o:["Into the atmosphere as CO₂, quickly","It stays locked in the ash forever","It becomes nitrogen","Straight into fossil fuels"],why:"Combustion releases stored carbon as CO₂. Rotting releases it too, just slowly."},
+ {t:'q',id:'x31',q:"Q22c. Why does losing the forest add to climate change in TWO ways?",o:["It releases stored carbon AND removes a carbon sink that would keep absorbing CO₂","It only cools the local area","It doesn't, because new trees grow right away","It adds oxygen, which traps heat"],why:"Released carbon now + less carbon absorbed later = more greenhouse gas in the air."}
+]},
+{id:'extras',code:'+',lesson:'From the slides',title:'From the Slides',cards:[
+ {t:'r',h:'Extra details from the slides',b:`<p>Mr. Mimna's lesson slides have a few details the class text skips. Fair game on the exam.</p><ul><li>The <b>four elements</b> and their jobs</li><li><b>Phosphorus</b> in eutrophication; carbon <b>sources</b> vs sinks</li><li><b>Keystone</b> krill, <b>apex</b> seals</li><li><b>Three Sisters</b>, crop rotation, selective breeding</li></ul>`},
+ {t:'q',id:'y1',q:"Which element builds proteins and DNA, but must be fixed by bacteria before plants can use it?",o:["Nitrogen","Carbon","Oxygen","Hydrogen"],why:"Carbon is the backbone of organic molecules; oxygen powers respiration; hydrogen forms water; nitrogen builds proteins and DNA."},
+ {t:'q',id:'y2',q:"Eutrophication is caused by extra ___ running off land into water.",o:["Nutrients like nitrogen and phosphorus","Oxygen","Sunlight","Salt"],why:"Fertilizer runoff overloads lakes with nitrogen and phosphorus."},
+ {t:'q',id:'y3',q:"Put eutrophication in order:",o:["Nutrients → algae bloom → algae die → decomposers use up oxygen → dead zone","Algae die → nutrients → dead zone → algae bloom","Dead zone → algae bloom → nutrients → fish grow","Oxygen added → fish grow → algae bloom"],why:"It's the decomposers breaking down dead algae that use up the oxygen."},
+ {t:'q',id:'y4',q:"Which process is a carbon SOURCE (adds carbon to the atmosphere)?",o:["Combustion","Photosynthesis","Fossilization","Sedimentation"],why:"Sources release carbon: combustion, respiration, decomposition. Photosynthesis, fossilization and sedimentation lock it away (sequester)."},
+ {t:'q',id:'y5',q:"Sedimentation stores carbon in…",o:["Sedimentary rock, from shells, skeletons and dead matter settling","The atmosphere","Living trees","Clouds"],why:"Marine shells and skeletons compress into limestone and chalk over millions of years."},
+ {t:'q',id:'y6',q:"According to the slides, the largest LONG-term carbon sink is…",o:["Sedimentary rock","Living things","The atmosphere","Soil"],why:"Limestone, chalk and shale hold vast amounts of carbon. (The ocean is the biggest sink overall.)"},
+ {t:'q',id:'y7',q:"Which human activities increase CO₂ in the carbon cycle?",o:["Deforestation, burning fossil fuels, plowing soil","Planting trees and protecting wetlands","Photosynthesis and sedimentation","Composting food scraps"],why:"Fewer sinks plus more combustion = more CO₂."},
+ {t:'q',id:'y8',q:"In the Southern Ocean food web, krill have the most connections. Krill are a…",o:["Keystone species","Apex predator","Producer","Invasive species"],why:"Remove krill and the whole web collapses: a much bigger effect than their size suggests."},
+ {t:'q',id:'y9',q:"The slides call seals an apex predator. What does an apex predator do for an ecosystem?",o:["Keeps prey numbers in check so one species doesn't take over","Produces food from sunlight","Breaks down dead organisms","Fixes nitrogen"],why:"Like the wolves in Yellowstone."},
+ {t:'q',id:'y10',q:"In the Three Sisters, what do the beans do?",o:["Fix nitrogen into the soil","Act as a pole for the corn","Shade out weeds","Attract pests away"],why:"Corn = living pole. Beans = nitrogen. Squash = shade, keeps water in, deters pests."},
+ {t:'q',id:'y11',q:"The Three Sisters (corn, beans, squash) is an example of…",o:["Companion planting","Crop rotation","Selective breeding","Monoculture"],why:"Different plants grown together so they help each other: a traditional Indigenous practice."},
+ {t:'q',id:'y12',q:"How does crop rotation help a farm?",o:["Keeps nitrogen levels up and reduces pests","Makes one crop grow twice as tall","Removes the need for soil","Increases runoff"],why:"Changing crops each season stops pests building up and refreshes nitrogen."},
+ {t:'q',id:'y13',q:"Indigenous peoples in Ontario chose the best wild plants to grow bigger, better crops. This is…",o:["Selective breeding","Companion planting","Crop rotation","Eutrophication"],why:"Picking the best plants to grow again, generation after generation."},
+ {t:'q',id:'y14',q:"Contour farming reduces soil erosion in heavy storms. Which principle is that?",o:["Resilience","Efficiency","Self-sufficiency","Diversity"],why:"Resilience = recovers quickly from floods, storms and droughts."},
+ {t:'q',id:'y15',q:"Automated watering that turns on when sensors detect dry soil is an example of…",o:["Self-sufficiency","Diversity","Resilience","Overexploitation"],why:"Self-sufficiency = the system takes care of itself with less human work."},
+ {t:'q',id:'y16',q:"A hare population graph rises, then levels off around 1.6 million. That level is the…",o:["Carrying capacity","Limiting factor","Biodiversity","Trophic cascade"],why:"The most the environment can support over time."},
+ {t:'q',id:'y17',q:"Which is a BIOTIC limiting factor for hares?",o:["Predators like lynx","Cold weather","Lack of space","Low rainfall"],why:"Biotic = living (predators, disease, food). Weather, space and rain are abiotic."}
+]},
 {id:'fixnotes',code:'✎',lesson:'1.3 · 1.4 · 1.6',title:'Fix My Notes',cards:[
  {t:'r',h:'Five things to fix',b:`<p>These come from <b>your own notes</b> in lessons 1.3, 1.4 and 1.6. Most of what you wrote is right. These five need fixing before the test.</p><p>Each one shows what you wrote, then the class-text answer, then a couple of checks.</p>`},
  {t:'w',h:'Nitrogen: eating only',b:`<p><b>You wrote:</b> animals get nitrogen by eating plants <s>and breathing air</s>.</p><p><b>Correct:</b> only by <b>eating</b>. The N₂ we breathe in can't be used by plants or animals. It has to be <b>fixed</b> first (by bacteria or lightning).</p>`},
@@ -411,6 +471,7 @@ const QMAP={},QDECK={},ALLQ=[];
 DECKS.forEach(d=>d.cards.forEach(c=>{if(c.t==='q'){QMAP[c.id]=c;QDECK[c.id]=d.id;ALLQ.push(c)}}));
 const DECK=Object.fromEntries(DECKS.map(d=>[d.id,d]));
 const qOf=d=>d.cards.filter(c=>c.t==='q');
+const lessonLabel=l=>/^\d/.test(l)?'Lesson '+l:l;
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return s}catch(e){}return{v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}}}
 let S=load();
@@ -429,7 +490,7 @@ function startDeck(id){
   if(!meta(id))id=firstUnfinished();
   cur=id;try{history.replaceState(null,'','#'+id)}catch(e){}
   const m=meta(id);
-  $('dk').textContent=id==='boss'?'Boss':id==='missed'?'Review':'Lesson '+m.lesson;
+  $('dk').textContent=id==='boss'?'Boss':id==='missed'?'Review':lessonLabel(m.lesson);
   $('dn').textContent=(id==='boss'||id==='missed'?'':m.code+' · ')+m.title;
   let cards;
   if(id==='boss'){
@@ -463,7 +524,7 @@ function updateBar(){
 function renderCard(c){
   const el=document.createElement('section');el.className='card in';
   const m=meta(cur);
-  const tag=c.tag||(c.t==='w'?'⚠ From your notes':c.t==='q'?(cur==='boss'||cur==='missed'?'Lesson '+DECK[QDECK[c.id]].lesson+' · quick check':'Quick check'):m.title);
+  const tag=c.tag||(c.t==='w'?'⚠ From your notes':c.t==='q'?(cur==='boss'||cur==='missed'?lessonLabel(DECK[QDECK[c.id]].lesson)+' · quick check':'Quick check'):m.title);
   if(c.t==='r'||c.t==='w'){
     if(c.t==='w')el.classList.add('warn');
     el.innerHTML=`<div class="tag">${tag}</div><h2>${c.h}</h2>${c.b}<div class="hint"><button class="go" data-next>${c.end?'Pick a deck':'Swipe up ↑'}</button></div>`;
@@ -554,7 +615,7 @@ function openSheet(){
   const nMiss=Object.keys(S.missed).length;
   let h=`<div class="grab"></div><h3>Decks</h3><h4>Unit 4 · Sustainable Ecosystems</h4>`;
   DECKS.forEach(d=>{const s=st(d.id),q=qOf(d).length,r=Object.keys(s.right).length;
-    h+=`<button class="row ${s.done?'fin':''} ${cur===d.id?'cur':''}" data-deck="${d.id}"><span class="c">${s.done?'✓':d.code}</span><span class="t"><b>${d.title}</b><small>Lesson ${d.lesson} · ${q} checks</small></span><span class="s">${s.done?'done':r?r+'/'+q:''}</span></button>`});
+    h+=`<button class="row ${s.done?'fin':''} ${cur===d.id?'cur':''}" data-deck="${d.id}"><span class="c">${s.done?'✓':d.code}</span><span class="t"><b>${d.title}</b><small>${lessonLabel(d.lesson)} · ${q} checks</small></span><span class="s">${s.done?'done':r?r+'/'+q:''}</span></button>`});
   h+=`<h4>Review</h4><button class="row ${cur==='missed'?'cur':''}" data-deck="missed"><span class="c">↺</span><span class="t"><b>Ones I've missed</b><small>Every question you've got wrong</small></span><span class="s">${nMiss}</span></button>`;
   h+=`<button class="row dark" data-deck="boss"><span class="c">★</span><span class="t"><b>Unit Review boss</b><small>20 random checks from every lesson</small></span><span class="s">${S.boss.best!=null?'best '+S.boss.best+'/20':''}</span></button>`;
   // parents
