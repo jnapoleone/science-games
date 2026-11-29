@@ -63,11 +63,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--chem);outline-offse
 .soon{border-style:dashed;border-color:var(--soon);box-shadow:none;background:var(--soon-bg);color:var(--soon)}
 .soon .sym,.soon .sub{color:var(--soon)}
 .badge{position:absolute;top:34px;right:14px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--ink);color:var(--bg)}
-.parents{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border:2px solid var(--edge);border-radius:14px;background:var(--card);
-  text-decoration:none;color:inherit;box-shadow:0 4px 0 var(--drop)}
-.parents:active{transform:translateY(3px);box-shadow:0 1px 0 var(--drop)}
-.parents .sym{font-family:var(--display);font-weight:700;font-size:26px;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--chip)}
-.parents b{display:block;font-size:15px} .parents span span{font-size:12px;color:var(--mute)}
+.pr{background:var(--chip)} .pr .sym{color:var(--mute)}
 </style>
 <script>
 /* Light/dark theme shared by the home page and Chemistry Obby: follows the device unless the ☀/☾ button saved a choice. */
@@ -91,11 +87,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   </header>
   <div class="grid">
     <a class="el chem" href="chemistry/"><span class="n">1</span><span class="mass">99</span><span class="sym">Ch</span><span class="name">Chemistry Obby</span><span class="sub">8 stages + boss + bonus</span></a>
-    <div class="el soon" aria-hidden="true"><span class="n">2</span><span class="sym">?</span><span class="name">Unit 2</span><span class="sub">Not discovered yet</span></div>
     <a class="el elec" href="electricity/"><span class="n">3</span><span class="mass">141</span><span class="sym">El</span><span class="name">Electricity Swipe</span><span class="sub">11 lessons + review boss</span></a>
     <a class="el bio" href="biology/"><span class="n">4</span><span class="mass">142</span><span class="sym">Bi</span><span class="name">Biology Swipe</span><span class="sub">Sustainable Ecosystems</span><span class="badge">New</span></a>
+    <a class="el pr" href="https://docs.google.com/spreadsheets/d/1Rtc6M_T3ZX9vv8_f1ttKX1DTiER5Y87N9xdQYwFpS_E/edit" target="_blank" rel="noopener"><span class="n">↗</span><span class="sym">Pr</span><span class="name">For parents</span><span class="sub">Progress sheet: every answer, every device</span></a>
   </div>
-  <a class="parents" href="https://docs.google.com/spreadsheets/d/1Rtc6M_T3ZX9vv8_f1ttKX1DTiER5Y87N9xdQYwFpS_E/edit" target="_blank" rel="noopener"><span class="sym">Pr</span><span><b>For parents · Progress sheet ↗</b><span>Every answer, from every device</span></span></a>
 </div>
 <script>document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())});</script>
 </body>
