@@ -6,59 +6,97 @@
 <title>Science Games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@500;600;700&display=swap">
 <style>
-/* Same sky-obby look as the games: a stack of floating platforms, one per game. */
+/* Periodic table: each game is an element tile, colour-coded by subject "family".
+   Light and dark themes: follows the device unless the ☀/☾ button saved a choice (localStorage "scienceTheme",
+   shared with Chemistry Obby). */
 :root{
-  --sky:#7cc7ff; --sky-deep:#3d9be9; --ink:#14213d; --paper:#ffffff;
-  --grass:#2fd36b; --dirt:#a8642d; --lock:#9fb3c8; --muted:#5a6b85;
-  --display:"Bungee","Arial Black",Impact,system-ui,sans-serif;
-  --body:"Nunito",ui-rounded,"Segoe UI",system-ui,sans-serif;
+  --bg:#f6f7f9; --grid:#dfe3e9; --ink:#14171f; --edge:#14171f; --drop:#14171f; --mute:#5b6472; --card:#fff; --chip:#eceff4;
+  --chem:#ff8a65; --chem-bg:#fff1ec; --chem-sym:#d9542e;
+  --elec:#f5b700; --elec-bg:#fff8e0; --elec-sym:#b98700;
+  --bio:#3fb37f;  --bio-bg:#e8f7ef;  --bio-sym:#1f8a5a;
+  --soon:#b9c0cb; --soon-bg:rgba(255,255,255,.6);
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --grid:#1b2027; --ink:#eef1f5; --edge:#3a414d; --drop:#000; --mute:#9aa3b0; --card:#181c22; --chip:#232831;
+  --chem-bg:#2a1d18; --chem-sym:#ff8a65; --elec-bg:#2b2612; --elec-sym:#ffc83d; --bio-bg:#13291f; --bio-sym:#56e39f;
+  --soon:#4a525e; --soon-bg:rgba(24,28,34,.6);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --grid:#1b2027; --ink:#eef1f5; --edge:#3a414d; --drop:#000; --mute:#9aa3b0; --card:#181c22; --chip:#232831;
+  --chem-bg:#2a1d18; --chem-sym:#ff8a65; --elec-bg:#2b2612; --elec-sym:#ffc83d; --bio-bg:#13291f; --bio-sym:#56e39f;
+  --soon:#4a525e; --soon-bg:rgba(24,28,34,.6);
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;color:var(--ink);font-family:var(--body);font-weight:600;font-size:16px;
-  background:var(--sky) linear-gradient(180deg,var(--sky-deep) 0%,var(--sky) 55%,#b9e3ff 100%) fixed;
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;background-position:-1px -1px;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.wrap{max-width:520px;margin:0 auto;padding-inline:16px;padding-block:24px 40px;display:flex;flex-direction:column;gap:16px}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,10vw,52px);line-height:.95;margin:0;text-align:center;color:var(--paper);
-  text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink),3px 4px 0 var(--ink),-3px 4px 0 var(--ink)}
-.sub{margin:0 auto;max-width:34ch;text-align:center;font-weight:800;background:rgba(255,255,255,.75);border-radius:10px;padding:6px 10px}
-.game{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;text-decoration:none;color:inherit}
-.block{width:58px;height:58px;border:3px solid var(--ink);border-radius:8px;box-shadow:0 5px 0 var(--ink);
-  background:linear-gradient(var(--grass) 0 38%,var(--dirt) 38% 100%);display:grid;place-items:center;
-  font-family:var(--display);font-size:20px;color:var(--paper);text-shadow:0 2px 0 var(--ink)}
-.meta{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:0 4px 0 var(--ink);min-width:0}
-.meta b{display:block;font-family:var(--display);font-weight:400;font-size:16px}
-.meta span{display:block;font-size:14px;color:var(--muted);font-weight:800}
-.game:focus-visible .meta{outline:3px solid var(--ink);outline-offset:3px}
-.game:active .block{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.block.dark{background:#0e0f12;color:#d4ff3a;text-shadow:none;font-family:system-ui,sans-serif;font-weight:800;font-size:24px}
-.soon .block{background:var(--lock)}
-.soon .meta{opacity:.7}
-.parents{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;
-  background:rgba(255,255,255,.75);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;align-self:center}
-.parents:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:560px;margin:0 auto;padding:28px 16px 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,9vw,44px);line-height:.95;margin:0;letter-spacing:-.02em}
+h1 small{display:block;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.key{font-size:11px;color:var(--mute);text-align:right;line-height:1.5}
+.key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.theme{width:38px;height:38px;border-radius:10px;border:2px solid var(--edge);background:var(--card);color:var(--ink);font-size:17px;line-height:1;cursor:pointer;box-shadow:0 3px 0 var(--drop)}
+.theme:active{transform:translateY(3px);box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.el{position:relative;display:flex;flex-direction:column;aspect-ratio:1/1.08;padding:12px 14px;border-radius:14px;
+  background:var(--card);border:2px solid var(--edge);text-decoration:none;color:inherit;box-shadow:0 4px 0 var(--drop);transition:transform .1s;min-width:0}
+.el:active{transform:translateY(3px);box-shadow:0 1px 0 var(--drop)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--chem);outline-offset:3px}
+.el .n{font-family:var(--display);font-weight:700;font-size:15px}
+.el .mass{position:absolute;top:12px;right:14px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.el .sym{font-family:var(--display);font-weight:700;font-size:clamp(46px,15vw,64px);line-height:1;margin:auto 0 4px;letter-spacing:-.03em}
+.el .name{font-weight:700;font-size:15px}
+.el .sub{font-size:12px;color:var(--mute);margin-top:2px}
+.chem{background:var(--chem-bg)} .chem .sym{color:var(--chem-sym)}
+.elec{background:var(--elec-bg)} .elec .sym{color:var(--elec-sym)}
+.bio{background:var(--bio-bg)} .bio .sym{color:var(--bio-sym)}
+.soon{border-style:dashed;border-color:var(--soon);box-shadow:none;background:var(--soon-bg);color:var(--soon)}
+.soon .sym,.soon .sub{color:var(--soon)}
+.badge{position:absolute;top:34px;right:14px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.parents{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border:2px solid var(--edge);border-radius:14px;background:var(--card);
+  text-decoration:none;color:inherit;box-shadow:0 4px 0 var(--drop)}
+.parents:active{transform:translateY(3px);box-shadow:0 1px 0 var(--drop)}
+.parents .sym{font-family:var(--display);font-weight:700;font-size:26px;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--chip)}
+.parents b{display:block;font-size:15px} .parents span span{font-size:12px;color:var(--mute)}
 </style>
+<script>
+/* Light/dark theme shared by the home page and Chemistry Obby: follows the device unless the ☀/☾ button saved a choice. */
+(function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
+function themeNow(){var t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function themeIcon(){return themeNow()==='dark'?'☀':'☾'}
+function themeLabel(){return themeNow()==='dark'?'Switch to light mode':'Switch to dark mode'}
+function toggleTheme(){var n=themeNow()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('scienceTheme',n)}catch(e){}
+  document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themebtn]');if(b)toggleTheme()});
+</script>
 </head>
 <body>
 <div class="wrap">
-  <h1>SCIENCE<br>GAMES</h1>
-  <p class="sub">Grade 9 Science (SNC1W). Pick a unit and climb.</p>
-  <a class="game" href="chemistry/">
-    <span class="block">U1</span>
-    <span class="meta"><b>Chemistry Obby</b><span>Unit 1 · 8 stages + boss + common-mistakes bonus · 99 questions</span></span>
-  </a>
-  <a class="game" href="electricity/">
-    <span class="block dark">↑</span>
-    <span class="meta"><b>Electricity Swipe</b><span>Unit 3 · 11 lessons + fix-my-notes + review boss · 141 checks</span></span>
-  </a>
-  <a class="game" href="biology/">
-    <span class="block dark">↑</span>
-    <span class="meta"><b>Biology Swipe</b><span>Unit 4 · Sustainable Ecosystems · 7 lessons + fix-my-notes + review boss · 142 checks</span></span>
-  </a>
-  <a class="parents" href="https://docs.google.com/spreadsheets/d/1Rtc6M_T3ZX9vv8_f1ttKX1DTiER5Y87N9xdQYwFpS_E/edit" target="_blank" rel="noopener">For parents · Progress sheet ↗</a>
+  <header>
+    <h1><small>SNC1W · Grade 9</small>Science<br>Games</h1>
+    <div class="side">
+      <button class="theme" type="button" data-themebtn aria-label="Switch to dark mode">☾</button>
+      <div class="key"><div><i style="background:var(--chem)"></i>Chemistry</div><div><i style="background:var(--elec)"></i>Physics</div><div><i style="background:var(--bio)"></i>Biology</div></div>
+    </div>
+  </header>
+  <div class="grid">
+    <a class="el chem" href="chemistry/"><span class="n">1</span><span class="mass">99</span><span class="sym">Ch</span><span class="name">Chemistry Obby</span><span class="sub">8 stages + boss + bonus</span></a>
+    <div class="el soon" aria-hidden="true"><span class="n">2</span><span class="sym">?</span><span class="name">Unit 2</span><span class="sub">Not discovered yet</span></div>
+    <a class="el elec" href="electricity/"><span class="n">3</span><span class="mass">141</span><span class="sym">El</span><span class="name">Electricity Swipe</span><span class="sub">11 lessons + review boss</span></a>
+    <a class="el bio" href="biology/"><span class="n">4</span><span class="mass">142</span><span class="sym">Bi</span><span class="name">Biology Swipe</span><span class="sub">Sustainable Ecosystems</span><span class="badge">New</span></a>
+  </div>
+  <a class="parents" href="https://docs.google.com/spreadsheets/d/1Rtc6M_T3ZX9vv8_f1ttKX1DTiER5Y87N9xdQYwFpS_E/edit" target="_blank" rel="noopener"><span class="sym">Pr</span><span><b>For parents · Progress sheet ↗</b><span>Every answer, from every device</span></span></a>
 </div>
+<script>document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())});</script>
 </body>
 </html>
