@@ -4,30 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Electricity Swipe</title>
+<script>
+/* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
+(function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
+function themeNow(){var t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function themeIcon(){return themeNow()==='dark'?'☀':'☾'}
+function themeLabel(){return themeNow()==='dark'?'Switch to light mode':'Switch to dark mode'}
+function toggleTheme(){var n=themeNow()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('scienceTheme',n)}catch(e){}
+  document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themebtn]');if(b)toggleTheme()});
+</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e0f12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Electricity">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0f12'/%3E%3Cpath d='M36 8 16 36h14l-4 20 22-30H34z' fill='%23d4ff3a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0f12'/%3E%3Cpath d='M36 8 16 36h14l-4 20 22-30H34z' fill='%23ffc83d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Same look as English Swipe: dark, one card per screen, swipe up. */
+/* Periodic-table lab theme (matches home page). Electricity's subject colour is gold: --accent for text/borders,
+   --fill for solid fills. Light/dark: follows the device unless the ☀/☾ button saved "scienceTheme" (shared across the site). */
 :root{
-  --bg:#0e0f12; --card:#17191e; --card2:#1f2229; --line:#2b2f38; --text:#f2f3f5; --dim:#9aa1ad; --faint:#6b7280;
-  --accent:#d4ff3a; --good:#4ade80; --bad:#ff6b6b; --test:#ff9f43;
+  --bg:#f6f7f9; --grid:#dfe3e9; --card:#fff; --card2:#f1f3f6; --line:#d9dde4; --edge:#14171f; --drop:#14171f; --text:#14171f; --soft:#3d4552; --dim:#5b6472; --faint:#7a8390;
+  --accent:#8a6400; --fill:#f5b700; --on-fill:#14171f; --fill-bg:#fff8e0; --good:#1f9d5b; --bad:#d93a2b; --good-bg:#dcf5e7; --bad-bg:#fde3df; --test:#c25e00;
+  color-scheme:light;
   --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --grid:#1b2027; --card:#181c22; --card2:#20252d; --line:#2a3038; --edge:#3a414d; --drop:#000; --text:#eef1f5; --soft:#d6d9df; --dim:#9aa3b0; --faint:#6b7280;
+  --accent:#ffc83d; --fill:#ffc83d; --on-fill:#14171f; --fill-bg:#2b2612; --good:#4ade80; --bad:#ff6b6b; --good-bg:rgba(74,222,128,.12); --bad-bg:rgba(255,107,107,.1); --test:#ff9f43;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --grid:#1b2027; --card:#181c22; --card2:#20252d; --line:#2a3038; --edge:#3a414d; --drop:#000; --text:#eef1f5; --soft:#d6d9df; --dim:#9aa3b0; --faint:#6b7280;
+  --accent:#ffc83d; --fill:#ffc83d; --on-fill:#14171f; --fill-bg:#2b2612; --good:#4ade80; --bad:#ff6b6b; --good-bg:rgba(74,222,128,.12); --bad-bg:rgba(255,107,107,.1); --test:#ff9f43;
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5}
+html,body{margin:0;height:100%;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;background-attachment:fixed;color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5}
 button{font:inherit;color:inherit}
 
 /* Top bar */
 .top{position:fixed;inset:0 0 auto 0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
-  background:linear-gradient(var(--bg) 60%,rgba(14,15,18,0));pointer-events:none}
+  background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
 .top .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;pointer-events:auto}
 .home,.tool{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--dim);text-decoration:none;border:1px solid var(--line);background:none;cursor:pointer;padding:0}
 .tool{width:auto;padding:0 10px;font-family:var(--display);font-weight:700;font-size:13px;color:var(--accent)}
@@ -36,7 +58,7 @@ button{font:inherit;color:inherit}
 .deckbtn svg{flex:none;color:var(--dim)}
 .count{font-family:var(--display);font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
 .bar{max-width:520px;margin:8px auto 0;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.bar i{display:block;height:100%;width:0;background:var(--fill);transition:width .25s}
 
 /* Feed */
 .feed{height:100%;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
@@ -50,11 +72,11 @@ button{font:inherit;color:inherit}
 .kick .r{color:var(--accent)}
 h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,38px);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
 .q{font-family:var(--display);font-weight:500;font-size:clamp(21px,5.6vw,25px);line-height:1.25;margin:0 0 18px;text-wrap:pretty}
-.sc{font-size:15px;color:#d6d9df;background:var(--card2);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:10px 12px;margin:0 0 14px}
+.sc{font-size:15px;color:var(--soft);background:var(--card2);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:10px 12px;margin:0 0 14px}
 .c p{margin:0 0 12px}.c p:last-child{margin-bottom:0}
 .c ul,.c ol{margin:0 0 12px;padding-left:20px}.c li{margin-bottom:6px}
 .c li b,.c p b{color:var(--accent);font-weight:600}
-.ex{background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;color:#d6d9df}
+.ex{background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;color:var(--soft)}
 .ex b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;font-weight:600}
 .ex b.k{display:inline;font-size:inherit;letter-spacing:0;text-transform:none;color:var(--accent)}
 .opts{display:grid;gap:10px}
@@ -62,17 +84,17 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,38px);lin
 .opt:active{transform:scale(.99)}
 .opt:focus-visible,.deckbtn:focus-visible,.btn:focus-visible,.tool:focus-visible,.home:focus-visible,.deck:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .opt[disabled]{cursor:default}
-.opt.right{border-color:var(--good);background:rgba(74,222,128,.12)}
-.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
 .opt.fade{opacity:.45}
-.why{display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:#d6d9df}
+.why{display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
 .why.on{display:block}
 .why strong{font-family:var(--display);display:block;font-size:17px;margin-bottom:4px}
 .why .ok{color:var(--good)}.why .no{color:var(--bad)}
 .work{font-variant-numeric:tabular-nums;white-space:pre-line;background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0 10px;font-size:15px;color:var(--text);font-family:ui-monospace,"SF Mono",Menlo,monospace;line-height:1.55}
 .hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);text-align:center;font-size:12px;color:var(--faint);pointer-events:none;transition:opacity .3s}
 .btn{display:block;width:100%;text-align:center;border-radius:14px;padding:14px;margin-top:10px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card2);text-decoration:none;color:var(--text)}
-.btn.main{background:var(--accent);color:#111;border-color:var(--accent)}
+.btn.main{background:var(--fill);color:var(--on-fill);border-color:var(--edge)}
 .big{font-family:var(--display);font-weight:700;font-size:56px;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .small{font-size:14px;color:var(--dim)}
 
@@ -94,7 +116,7 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,38px);lin
 .deck span{display:block;font-size:13px;color:var(--dim)}
 .deck .scr{font-family:var(--display);font-size:13px;color:var(--dim);white-space:nowrap}
 .deck.cur{border-color:var(--accent)}
-.deck i.new{font-style:normal;font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:#111;border-radius:6px;padding:2px 6px;vertical-align:2px;margin-left:4px}
+.deck i.new{font-style:normal;font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--fill);color:var(--on-fill);border-radius:6px;padding:2px 6px;vertical-align:2px;margin-left:4px}
 .statrow{display:flex;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}
 .statrow:last-child{border-bottom:0}
 .statrow span:last-child{color:var(--dim);font-variant-numeric:tabular-nums;text-align:right}
@@ -109,7 +131,7 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,38px);lin
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rules div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;line-height:1.5}
 .rules b{display:block;font-family:var(--display);font-size:15px;color:var(--accent);margin-bottom:4px}
-.note{background:var(--card2);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;color:#d6d9df}
+.note{background:var(--card2);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--soft)}
 
 @media (max-height:720px){
   html,body{font-size:15px;line-height:1.42}
@@ -121,6 +143,13 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,38px);lin
   .ex{margin-top:10px;padding:10px 12px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.bar i,.opt{transition:none}}
+/* Element-tile details (periodic-table theme) */
+.c{border:2px solid var(--edge);box-shadow:0 5px 0 var(--drop)}
+.home,.tool{border:2px solid var(--edge);box-shadow:0 3px 0 var(--drop);color:var(--text)}
+.tool{color:var(--accent)}
+.home:active,.tool:active{transform:translateY(3px);box-shadow:none}
+.deck .day{background:var(--fill-bg);border:1.5px solid var(--edge)}
+.opt{border-width:1.5px}
 body.pm .sheet .p{padding-bottom:80px}
 #pmbadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:9999;background:#ffd84a;color:#14161b;border:0;border-radius:999px;padding:8px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap}
 </style>
@@ -129,6 +158,7 @@ body.pm .sheet .p{padding-bottom:80px}
 <div class="top"><div class="in">
   <a class="home" href="../" aria-label="Back to all science games"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3 5 8l5 5"/></svg></a>
   <button class="deckbtn" id="deckbtn" aria-haspopup="dialog"><b id="deckname">Deck</b><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 5 4 4 4-4"/></svg></button>
+  <button class="tool" data-themebtn aria-label="Switch light or dark mode">☾</button>
   <button class="tool" id="fbtn" aria-haspopup="dialog" aria-label="Open the formula sheet">f(x)</button>
   <span class="count" id="count">1/1</span>
 </div><div class="bar"><i id="bar"></i></div></div>
@@ -918,6 +948,7 @@ document.getElementById("statsbtn").onclick=()=>{
 let first=todayPlan().k;
 const h=location.hash.slice(1);if(h&&(PLAN.find(p=>p.k===h)||byId(h)))first=h;
 window.addEventListener("hashchange",()=>{const d=location.hash.slice(1);if(d!==cur&&(PLAN.find(p=>p.k===d)||byId(d)))start(d)});
+document.querySelectorAll("[data-themebtn]").forEach(b=>{b.textContent=themeIcon();b.setAttribute("aria-label",themeLabel())});
 SYNC.log("open");SYNC.backfill();
 start(first);
 SYNC.flush();

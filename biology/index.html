@@ -5,13 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0f12">
 <title>Biology Swipe · Sustainable Ecosystems</title>
+<script>
+/* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
+(function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
+function themeNow(){var t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function themeIcon(){return themeNow()==='dark'?'☀':'☾'}
+function themeLabel(){return themeNow()==='dark'?'Switch to light mode':'Switch to dark mode'}
+function toggleTheme(){var n=themeNow()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('scienceTheme',n)}catch(e){}
+  document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themebtn]');if(b)toggleTheme()});
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0f12;--card:#17191f;--card2:#1e2128;--line:#2a2d36;--ink:#f2f3f5;--soft:#d3d6dc;--mute:#8d939e;--lime:#d4ff3a;--red:#ff5c6c;--top:calc(env(safe-area-inset-top) + 74px)}
+/* Periodic-table lab theme (matches home page). --lime is Biology's subject colour (green). Light/dark: follows the device unless
+   the ☀/☾ button saved a choice in localStorage "scienceTheme" (shared across the site). */
+:root{--bg:#f6f7f9;--grid:#dfe3e9;--card:#fff;--card2:#f1f3f6;--line:#d9dde4;--edge:#14171f;--drop:#14171f;--ink:#14171f;--soft:#3d4552;--mute:#5b6472;--lime:#1f8a5a;--on-lime:#fff;--lime-bg:#e8f7ef;--red:#d93a2b;--fb:#f1f3f6;--sheet:#fff;--rowdark:#e8f7ef;--pm-b:#c9a227;--pm-bg:#fff4c2;color-scheme:light;--top:calc(env(safe-area-inset-top) + 74px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--edge:#3a414d;--drop:#000;--ink:#eef1f5;--soft:#d3d6dc;--mute:#9aa3b0;--lime:#56e39f;--on-lime:#0f1216;--lime-bg:#13291f;--red:#ff7a6b;--fb:#13171c;--sheet:#14181d;--rowdark:#0f1a15;--pm-b:#6b5a22;--pm-bg:#2a2412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--edge:#3a414d;--drop:#000;--ink:#eef1f5;--soft:#d3d6dc;--mute:#9aa3b0;--lime:#56e39f;--on-lime:#0f1216;--lime-bg:#13291f;--red:#ff7a6b;--fb:#13171c;--sheet:#14181d;--rowdark:#0f1a15;--pm-b:#6b5a22;--pm-bg:#2a2412;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{height:100%;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto}
 .deckbtn{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left;padding:2px 0}
@@ -40,10 +54,10 @@ h2.q{font-size:22px;line-height:1.3;font-weight:600}
 .opts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .opts button{text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:15px 16px;font-size:16px;line-height:1.35;transition:background .15s,border-color .15s}
 .opts button:active{transform:scale(.99)}
-.opts button.ok{background:var(--lime);border-color:var(--lime);color:#0e0f12;font-weight:600}
+.opts button.ok{background:var(--lime);border-color:var(--lime);color:var(--on-lime);font-weight:600}
 .opts button.bad{border-color:var(--red);color:var(--red)}
 .opts.done button:not(.ok):not(.bad){opacity:.45}
-.fb{margin-top:16px;padding:15px 16px;border-radius:15px;background:#111317;border:1px solid var(--line);font-size:15.5px;line-height:1.5;color:var(--soft);animation:pop .25s}
+.fb{margin-top:16px;padding:15px 16px;border-radius:15px;background:var(--fb);border:1px solid var(--line);font-size:15.5px;line-height:1.5;color:var(--soft);animation:pop .25s}
 .fb .v{font:700 16px 'Space Grotesk',sans-serif;display:block;margin-bottom:4px}
 .fb .v.y{color:var(--lime)}.fb .v.n{color:var(--red)}
 .fb .back{display:block;margin-top:8px;color:var(--mute);font-size:14px}
@@ -53,17 +67,17 @@ h2.q{font-size:22px;line-height:1.3;font-weight:600}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .hint{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center}
 .hint button{font:600 14px 'Space Grotesk',sans-serif;color:var(--mute);padding:10px 18px;border-radius:30px;border:1px solid var(--line);background:var(--card)}
-.hint button.go{color:#0e0f12;background:var(--lime);border-color:var(--lime);animation:bob 1.6s ease-in-out infinite}
+.hint button.go{color:var(--on-lime);background:var(--lime);border-color:var(--lime);animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .btns{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .btn{padding:15px;border-radius:15px;font:600 16px 'Space Grotesk',sans-serif;background:var(--card2);border:1px solid var(--line);text-align:center}
-.btn.p{background:var(--lime);color:#0e0f12;border-color:var(--lime)}
+.btn.p{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}
 /* sheets */
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
 .veil.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;max-height:88vh;overflow-y:auto;background:#14161b;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;z-index:11;padding:10px 16px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;z-index:11;padding:10px 16px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sheet.on{transform:none}
 .grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 14px}
 .sheet h3{font:700 22px 'Space Grotesk',sans-serif;margin:4px 4px 12px}
@@ -71,17 +85,23 @@ h2.q{font-size:22px;line-height:1.3;font-weight:600}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;border-radius:15px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
 .row.cur{border-color:var(--lime)}
 .row .c{font:700 13px 'Space Grotesk',sans-serif;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card2);flex:none}
-.row.fin .c{background:var(--lime);color:#0e0f12}
+.row.fin .c{background:var(--lime);color:var(--on-lime)}
 .row .t{flex:1;min-width:0}.row .t b{display:block;font:600 16px 'Space Grotesk',sans-serif}.row .t small{color:var(--mute);font-size:13px}
 .row .s{font:600 13px 'Space Grotesk',sans-serif;color:var(--mute)}
-.row.dark{background:#0a0b0d;border-color:var(--lime)}
-.row.dark .c{background:var(--lime);color:#0e0f12}
+.row.dark{background:var(--rowdark);border-color:var(--lime)}
+.row.dark .c{background:var(--lime);color:var(--on-lime)}
 details.par{margin-top:18px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
 .pm{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
-.pm.on{border-color:#6b5a22;background:#2a2412}
+.pm.on{border-color:var(--pm-b);background:var(--pm-bg)}
 .pm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pm button{font:600 14px 'Space Grotesk',sans-serif;padding:6px 14px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
 .pm p{margin:8px 0 0;color:var(--mute);font-size:14px}
+/* Element-tile details (periodic-table theme) */
+.card{border:2px solid var(--edge);box-shadow:0 5px 0 var(--drop)}
+.ic{border:2px solid var(--edge);box-shadow:0 3px 0 var(--drop);color:var(--ink)}
+.ic:active{transform:translateY(3px);box-shadow:none}
+.row .c{background:var(--lime-bg);color:var(--lime);border:1.5px solid var(--edge)}
+.opts button{border-width:1.5px}
 #pmbadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:30;background:#ffd84a;color:#14161b;border:0;border-radius:999px;padding:8px 16px;font:700 14px 'Space Grotesk',sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
 details.par summary{padding:14px;font:600 15px 'Space Grotesk',sans-serif;cursor:pointer;list-style:none}
 details.par summary:after{content:" ▸";color:var(--mute)}details.par[open] summary:after{content:" ▾"}
@@ -101,6 +121,7 @@ details.par summary:after{content:" ▸";color:var(--mute)}details.par[open] sum
 <div class="top">
   <a class="ic" href="../" aria-label="Back to all science games" style="color:inherit;text-decoration:none">‹</a>
   <button class="deckbtn" id="deckbtn" aria-label="Pick a deck"><span class="k" id="dk">Unit 4</span><span class="n" id="dn">Biology Swipe</span></button>
+  <button class="ic" data-themebtn aria-label="Switch light or dark mode">☾</button>
   <button class="ic" id="wordsbtn" aria-label="Word list">Aa</button>
   <button class="ic" id="sheetbtn" aria-label="Decks">☰</button>
 </div>
@@ -563,6 +584,7 @@ function openWords(){
 $('deckbtn').onclick=openSheet;$('sheetbtn').onclick=openSheet;$('wordsbtn').onclick=openWords;$('veil').onclick=closeSheets;
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&meta(h))startDeck(h)});
 
+document.querySelectorAll('[data-themebtn]').forEach(b=>{b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())});
 PM.badge();SYNC.log('open');SYNC.backfill();
 startDeck(location.hash.slice(1)||firstUnfinished());
 SYNC.flush();
