@@ -588,15 +588,13 @@ const STAGES = [
 /* ---------- BOSS ---------- */
 /* ---------- FIX MY NOTES: from the student's own working in the Unit 3 class text (Drive: Unit 3 › Scan Nov 11) ---------- */
 { id:"fixnotes", name:"Fix My Notes", badge:"Note Fixer", lesson:"✎",
-  power:{title:"Six things to fix from your notes", pts:["Most of your working is right: about 25 calculations check out. These six need fixing before the test."]},
+  power:{title:"Four things to fix from your notes", pts:["Most of your working is right: about 25 calculations check out. These four need fixing before the test."]},
   notes:[
    {h:"AC or DC?",q:["fn1","fn2"],b:`<p><b>You wrote</b> (3.4, Example 1): d) digital watch → <s>AC</s>.</p><p><b>Correct:</b> <b>DC</b>. A watch runs on a battery, and cells and batteries give <b>direct current</b>. Things plugged into a wall outlet use <b>AC</b>.</p>`},
    {h:"Series + parallel together",q:["fn3","fn4","fn5"],b:`<p><b>You tried</b> (3.7, Example 3): <s>1/R = 1/5 + 1/4 + 1/2</s> and <s>5 + 4 + 2 = 11 Ω</s> before getting 6.33 Ω.</p><p><b>The method:</b> shrink the parallel group to one resistor <b>first</b>, then add the series one.</p><div class="ex"><b>5 Ω in series with (4 Ω ∥ 2 Ω)</b>1/R = 1/4 + 1/2 = 3/4 → R = 1.33 Ω. Then 1.33 + 5 = <b class="k">6.33 Ω</b>.</div>`},
    {h:"Watch the decimal",q:["fn6","fn7"],b:`<p><b>You wrote</b> (3.8, Example 2): 12 V across 110 Ω → <s>11 A</s>.</p><p><b>Correct:</b> I = V ÷ R = 12 ÷ 110 = <b>0.11 A</b>.</p><p>Sense check: a <b>big</b> resistance on a <b>small</b> voltage gives a <b>small</b> current.</p>`},
    {h:"Solar isn't the reliable one",q:["fn8","fn9","fn10"],b:`<p><b>You wrote</b> (3.10, Example 1): "Solar because it is <s>reliable and the cheapest</s> option."</p><p><b>Class text:</b> renewables are currently <b>less reliable and more expensive</b>. Solar is only 10–20% efficient, panels are expensive to make and maintain, and there's no power at night.</p><p>The question also wanted <b>three things</b>: a reason it's good, one drawback, and how to reduce it.</p>`},
-   {h:"Why wires get warm",q:["fn11","fn12"],b:`<p><b>You wrote</b> (3.7 homework, Q8): "they <s>move faster n faster</s>."</p><p><b>Correct:</b> electrons <b>bump into atoms</b> in the wire. Each bump passes energy to the atoms, which shows up as <b>heat</b>. Long, thin wires mean more bumps: more resistance, more heat.</p>`},
-   {h:"Parallel = more paths",q:["fn13","fn14"],b:`<p><b>You wrote</b> (3.7 homework, Q7): "more resistors makes a <s>long journey</s>… less resistance."</p><p>A longer journey is the <b>series</b> idea, and it gives <b>more</b> resistance.</p><p>In <b>parallel</b>, each new resistor is <b>another path</b> (another turnstile open), so the total goes <b>down</b>, always below the smallest resistor.</p>`},
-   {h:"You left these blank",q:["fn15"],b:`<p>Two questions in your notes have no answer yet:</p><ul><li>3.8 Example 4: which V–I graph shows the higher resistance?</li><li>3.7 homework 6b: why is 4 Ω ∥ 12 Ω = 3 Ω smaller than 4 Ω?</li></ul><p>The second one is in the card before. Here's the first.</p>`}
+   {h:"You left this blank",q:["fn15"],b:`<p>One example in your notes has no answer yet: <b>3.8 Example 4</b>, which V–I graph shows the higher resistance?</p><p>Here it is.</p>`}
   ],
   qs:[
   {id:"fn1",q:"A digital watch runs on a small battery. Which kind of current does it use?",a:"DC",w:["AC","Both AC and DC","Neither"],
@@ -614,24 +612,15 @@ const STAGES = [
   {id:"fn6",q:"A 110 Ω resistor is connected to 12 V. What is the current?",a:"0.11 A",w:["11 A","9.2 A","1320 A"],
    work:"I = V ÷ R = 12 V ÷ 110 Ω = 0.11 A",
    ex:"11 A has the decimal in the wrong place. Big resistance, small voltage → small current."},
-  {id:"fn7",q:"A 9.0 V battery is connected to a 30 Ω resistor. What is the current?",a:"0.30 A",w:["3.0 A","270 A","0.03 A"],
-   work:"I = V ÷ R = 9.0 V ÷ 30 Ω = 0.30 A",
-   ex:"Check it: 0.30 A × 30 Ω = 9.0 V. ✓"},
+  {id:"fn7",q:"A 6.0 V battery is connected to a 20 Ω resistor. What is the current?",a:"0.30 A",w:["3.0 A","120 A","0.03 A"],
+   work:"I = V ÷ R = 6.0 V ÷ 20 Ω = 0.30 A",
+   ex:"Check it: 0.30 A × 20 Ω = 6.0 V. ✓"},
   {id:"fn8",q:"According to the class text, what is a disadvantage of solar power?",a:"Inefficient (10–20%) and expensive to make and maintain",w:["It releases lots of greenhouse gases","It only works where there are rivers","It uses a fuel that will run out"],
    ex:"Solar is free and clean, but only 10–20% of the absorbed energy becomes electricity and panels are expensive."},
   {id:"fn9",q:"Which is true of renewable sources like solar and wind right now?",a:"They are less reliable and more expensive, so governments invest in them",w:["They are the cheapest and most reliable sources","They will run out within 50 years","They pollute more than fossil fuels"],
    ex:"Class text: renewables are currently less reliable and more expensive, which is why governments need to invest in their development."},
   {id:"fn10",q:"\"Choose a power plant\" questions want which parts?",a:"A reason it's a good choice, one drawback, and how to reduce it",w:["Just the name of the source","The cost in dollars","Only the advantages"],
    ex:"Three parts. Your note had the reason but no drawback or fix."},
-  {id:"fn11",q:"Why does a wire get warm when current flows through it?",a:"Electrons bump into atoms and transfer energy as heat",w:["The electrons keep speeding up","Protons rub against each other","The wire stores extra electrons"],
-   ex:"Collisions between electrons and atoms pass energy to the wire as heat."},
-  {id:"fn12",q:"Why does a long, thin wire have more resistance than a short, thick one?",a:"Electrons bump into more atoms and have less room to pass",w:["Long wires have fewer electrons","Thin wires are made of insulators","Short wires have no atoms"],
-   ex:"Longer = more atoms to hit. Thinner = less room. Both mean more resistance."},
-  {id:"fn13",q:"What happens to the total resistance when you add another resistor in parallel?",a:"It goes down: there's one more path for electrons",w:["It goes up: the journey is longer","It stays the same","It doubles"],
-   ex:"Parallel adds paths (more turnstiles open). A longer journey is the series idea."},
-  {id:"fn14",q:"A 4 Ω and a 12 Ω resistor in parallel give 3 Ω. Why is that smaller than 4 Ω?",a:"Parallel adds paths, so the total is always smaller than the smallest resistor",w:["It's a mistake; it should be 16 Ω","The 12 Ω resistor gets skipped","Parallel always halves the biggest resistor"],
-   work:"1/R = 1/4 + 1/12 = 4/12, so R = 3 Ω",
-   ex:"Two paths let more current through than either path alone."},
   {id:"fn15",q:"Two voltage vs current graphs: line (b) is steeper than line (a). Which shows the higher resistance?",a:"(b): the slope is the resistance, so steeper means higher",w:["(a): flatter means higher resistance","They're the same","You can't tell from a graph"],
    ex:"On a V vs I graph, slope = rise ÷ run = V ÷ I = R. Steeper line = bigger R."}
   ]},
