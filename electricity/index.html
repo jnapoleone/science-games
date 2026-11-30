@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Electricity Swipe</title>
+<script src="../parent.js?v=1"></script>
 <script>
 /* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
 (function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
@@ -770,7 +771,7 @@ const SYNC={
   q(){try{return JSON.parse(localStorage.getItem('scienceSyncQueue'))||[]}catch(e){return[]}},
   setq(a){try{localStorage.setItem('scienceSyncQueue',JSON.stringify(a.slice(-2000)))}catch(e){}},
   log(kind,item,result,value,id,at){
-    if(!SYNC_URL||PM.on())return;
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;
     const ev={at:at||new Date().toISOString(),device:this.dev,app:SYNC_APP,kind,item:item||'',result:result||'',value:value==null?'':String(value),event_id:id||(this.dev+'-'+Date.now().toString(36)+'-'+(this.n++))};
     const a=this.q();a.push(ev);this.setq(a);
     clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),2500);
@@ -783,7 +784,7 @@ const SYNC={
       .catch(()=>{}).finally(()=>{this.busy=false;if(this.q().length&&this.q().length!==a.length)setTimeout(()=>this.flush(),1000)});
   },
   backfill(){ // one-time copy of progress made before syncing was switched on
-    if(!SYNC_URL||PM.on())return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
     const at=new Date().toISOString(),bf=k=>'bf-'+this.dev+'-'+k+'-'+SYNC_APP;
     Object.entries(S.topics).forEach(([k,v])=>{if(v.r+v.w)this.log('past_topic',k,'','r'+v.r+'w'+v.w,bf('past_topic-'+k),at)});
     Object.entries(S.decks).forEach(([k,d])=>{if(d.runs)this.log('past_deck',k,'','best'+d.best+'runs'+d.runs,bf('past_deck-'+k),at)});
@@ -935,7 +936,7 @@ document.getElementById("statsbtn").onclick=()=>{
   const fmt=d=>d?new Date(d).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
   const topics=Object.entries(S.topics).filter(([k])=>byId(k)).map(([k,v])=>[k,v,v.r/(v.r+v.w)]).sort((a,b)=>a[2]-b[2]);
   const misses=Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([id])=>CARDS.find(c=>c.id===id)).filter(Boolean);
-  st.innerHTML=PM.box()+`<div class="statrow"><span>Sessions</span><span>${S.sessions}</span></div>
+  st.innerHTML=PM.box()+`<div id="alldev" style="margin:0 0 16px"></div><p class="small" style="margin:0 4px 4px"><b>This device only</b></p><div class="statrow"><span>Sessions</span><span>${S.sessions}</span></div>
     <div class="statrow"><span>Last active</span><span>${fmt(S.last)}</span></div>
     ${PLAN.map(p=>{const d=S.decks[p.k];return `<div class="statrow"><span>${p.dow} · ${esc(p.name)}</span><span>${dayDone(p)?(d&&d.runs?`done · best ${d.best}%`:"done (by lesson)"):`${p.lessons.filter(finished).length}/${p.lessons.length} lessons`}</span></div>`}).join("")}
     ${topics.length?`<p class="small" style="margin:14px 4px 4px">By lesson, weakest first (all answers, including second tries):</p>`+topics.map(([k,v,p])=>{const s=byId(k);return `<div class="statrow"><span>${esc(s.boss?"Unit Review boss":s.lesson+" "+s.name)}</span><span>${Math.round(p*100)}% of ${v.r+v.w}</span></div>`}).join(""):'<p class="small" style="margin:14px 4px">No answers yet.</p>'}
@@ -943,6 +944,7 @@ document.getElementById("statsbtn").onclick=()=>{
     <p class="small" style="margin:12px 4px 0">Saved on this device and sent to the parent progress sheet.<br>${SYNC.status()}</p>`;
   st.hidden=false;
   PM.wire(()=>{const b=document.getElementById("pmbox");if(b){b.outerHTML=PM.box();PM.wire()}});
+  if(window.SciParent)SciParent.mount(document.getElementById("alldev"),{app:"electricity",decks:PLAN.map(p=>[p.k,p.dow+" "+p.dom+" · "+p.name]).concat(STAGES.map(st=>[st.id,st.boss?"Unit Review boss":st.lesson+" "+st.name])),qtext:id=>{const c=CARDS.find(c=>c.id===id);return c&&c.q}});
 };
 
 let first=todayPlan().k;

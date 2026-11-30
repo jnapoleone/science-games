@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Science Games</title>
+<script src="parent.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@500;600;700&display=swap">
@@ -118,7 +119,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     <h2 id="planh">Exam plan</h2>
     <p class="lead" id="planlead">Exams run <b>Dec 14–17</b>, one a day; Science's day isn't set yet, so the plan finishes <b>Sun Dec 13</b>.</p>
     <div id="days"></div>
-    <p class="foot">Days tick off by themselves when every deck in them is finished on this device (since Nov 29). Everything is also in the progress sheet.</p>
+    <p class="foot" id="planfoot"></p>
+    <div id="plankey" class="foot" hidden></div>
   </section>
 </div>
 <script>
@@ -146,11 +148,15 @@ const PLAN=[
 ];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
 const C=get('chemObby.v1'),E=get('electricitySwipe.v1'),B=get('biologySwipe.v2');
-const done=(g,id)=>{let t=0;
-  if(g==='chem')t=((C.stages||{})[id]||{}).won||0;
-  else if(g==='elec')t=((E.decks||{})[id]||{}).fin||0;
-  else t=id==='boss'?((B.boss||{}).last||0):(((B.decks||{})[id]||{}).fin||0);
-  return t>=START};
+const APP={chem:'chemistry',elec:'electricity',bio:'biology'};
+const localT=(g,id)=>{
+  if(g==='chem')return ((C.stages||{})[id]||{}).won||0;
+  if(g==='elec')return ((E.decks||{})[id]||{}).fin||0;
+  return id==='boss'?((B.boss||{}).last||0):(((B.decks||{})[id]||{}).fin||0)};
+/* sheet = summary from the progress sheet (all devices), or null to use this device only */
+function render(sheet){
+const done=(g,id)=>{if(localT(g,id)>=START)return true;
+  const r=sheet&&sheet.decks&&sheet.decks[APP[g]+':'+id];return !!(r&&r.lastDoneAt&&Date.parse(r.lastDoneAt)>=START)};
 const today=new Date();today.setHours(0,0,0,0);
 const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 let html='',left=0;
@@ -165,8 +171,18 @@ PLAN.forEach(([d,title,mins,items])=>{
 html+=`<div class="day"><div class="dt"><small>DEC</small><big>14+</big></div><div class="tx"><b>Every day until Science</b><div class="meta">About 15 min, the night before each exam day</div>
   <div class="links"><a class="chem" href="chemistry/#traps">Chemistry traps</a><a class="elec" href="electricity/#missed">Electricity: ones I've missed</a><a class="bio" href="biology/#missed">Biology: ones I've missed</a><a class="bio" href="biology/#exam">Practice test again</a></div></div></div>`;
 document.getElementById('days').innerHTML=html;
+const lead=document.getElementById('planlead');lead.innerHTML=lead.dataset.base||(lead.dataset.base=lead.innerHTML);
 const toGo=Math.ceil((new Date(2026,11,14)-today)/864e5);
-if(toGo>0)document.getElementById('planlead').innerHTML+=` <b>${toGo} day${toGo>1?'s':''}</b> until exams start · ${left} study day${left===1?'':'s'} left.`;
+if(toGo>0)lead.innerHTML+=` <b>${toGo} day${toGo>1?'s':''}</b> until exams start · ${left} study day${left===1?'':'s'} left.`;
+const foot=document.getElementById('planfoot'),box=document.getElementById('plankey');
+if(sheet&&sheet.ok){foot.innerHTML='Days tick off when every deck in them has been finished since Nov 29, <b>on any of his devices</b> (from the progress sheet). <a href="#" id="forgetkey" style="color:inherit">Forget parent key</a>';
+  document.getElementById('forgetkey').onclick=e=>{e.preventDefault();SciParent.key('');render(null)};box.hidden=true}
+else{foot.innerHTML='Days tick off when every deck in them has been finished since Nov 29 <b>on this device</b>.'+(window.SciParent?' <a href="#" id="showkey" style="color:inherit">Parents: show all his devices</a>':'')+
+  (sheet&&!sheet.ok?' <span style="color:var(--chem-sym)">'+(sheet.error==='key'?'The sheet didn\'t accept the saved key.':'Couldn\'t reach the progress sheet.')+'</span>':'');
+  const sk=document.getElementById('showkey');if(sk)sk.onclick=e=>{e.preventDefault();box.hidden=false;SciParent.keyForm(box,load)}}
+}
+function load(){render(null);if(window.SciParent&&SciParent.isParent())SciParent.progress().then(s=>render(s))}
+load();
 })();
 </script>
 <script>document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())});</script>

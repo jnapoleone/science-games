@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0f12">
 <title>Biology Swipe · Sustainable Ecosystems</title>
+<script src="../parent.js?v=1"></script>
 <script>
 /* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
 (function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
@@ -440,7 +441,7 @@ const SYNC={
   q(){try{return JSON.parse(localStorage.getItem('scienceSyncQueue'))||[]}catch(e){return[]}},
   setq(a){try{localStorage.setItem('scienceSyncQueue',JSON.stringify(a.slice(-2000)))}catch(e){}},
   log(kind,item,result,value,id,at){
-    if(!SYNC_URL||PM.on())return;
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;
     const ev={at:at||new Date().toISOString(),device:this.dev,app:SYNC_APP,kind,item:item||'',result:result||'',value:value==null?'':String(value),event_id:id||(this.dev+'-'+Date.now().toString(36)+'-'+(this.n++))};
     const a=this.q();a.push(ev);this.setq(a);
     clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),2500);
@@ -453,7 +454,7 @@ const SYNC={
       .catch(()=>{}).finally(()=>{this.busy=false;if(this.q().length&&this.q().length!==a.length)setTimeout(()=>this.flush(),1000)});
   },
   backfill(){ // one-time copy of progress made before syncing was switched on
-    if(!SYNC_URL||PM.on())return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
     const at=new Date().toISOString(),bf=k=>'bf-'+this.dev+'-'+k+'-'+SYNC_APP;let any=false;
     DECKS.forEach(d=>{const s=S.decks[d.id];if(!s)return;let r=0,w=0;qOf(d).forEach(q=>{const L=S.log[q.id];if(L){r+=L.r;w+=L.w}});
       if(r+w){any=true;this.log('past_topic',d.id,'','r'+r+'w'+w,bf('past_topic-'+d.id),at)}
@@ -627,13 +628,15 @@ function openSheet(){
   h+=`<details class="par"><summary>Progress (for parents)</summary><div class="pbody">
    ${PM.on()?`<div class="pm on"><div class="hd"><span><b>Parent mode</b> · on</span><button id="pmbtn">Turn off</button></div><p>Nothing is being recorded: not to the progress sheet, not to his progress on this device. Answer anything you like. Ends when you tap Turn off or after 30 minutes idle.</p></div>`
      :`<div class="pm"><div class="hd"><span><b>Parent mode</b> · off</span><button id="pmbtn">Turn on</button></div><p>Want to look through or test the decks? Turn this on first so nothing you do is recorded as his.</p></div>`}
-   <p>Saved in this browser only. First-try % counts each question's very first answer.</p>
+   <div id="alldev" style="margin:0 0 16px"></div>
+   <p><b>This device only.</b> First-try % counts each question's very first answer.</p>
    <table><tr><th>Deck</th><th class="n">Right</th><th class="n">1st try</th><th class="n">Last played</th></tr>${rows}</table>
    <p><b>Overall first try:</b> ${totRight?Math.round(totFirst/totRight*100)+'% of '+totRight+' answered':'nothing yet'} · <b>Boss:</b> ${S.boss.runs?S.boss.runs+' cleared, best '+S.boss.best+'/20':'not cleared yet'} · <b>Missed pile:</b> ${nMiss}</p>
    ${worst.length?`<p><b>Most missed</b></p><ol>${worst.map(([k,v])=>`<li>${QMAP[k].q} <span style="color:var(--mute)">(${DECK[QDECK[k]].code}, wrong ${v.w}×, right ${v.r}×)</span></li>`).join('')}</ol>`:''}
    <p style="color:var(--mute)">${SYNC_URL?(()=>{let t=0;try{t=+localStorage.getItem('scienceSyncLast')}catch(e){};const q=SYNC.q().length;return 'Parent sheet: connected · last sent '+(t?fmtDate(t):'not yet')+(q?' · '+q+' waiting to send':'')})():'Parent sheet: not connected'}</p>
    ${PM.on()?'':'<button class="reset" id="reset">Reset all progress</button>'}</div></details>`;
   $('sheet').innerHTML=h;
+  if(window.SciParent)SciParent.mount($('alldev'),{app:'biology',decks:DECKS.map(d=>[d.id,d.code+' '+d.title]).concat([['boss','★ Unit Review boss']]),qtext:id=>QMAP[id]&&QMAP[id].q});
   $('sheet').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>startDeck(b.dataset.deck));
   $('pmbtn').onclick=()=>{if(PM.on())PM.stop();else{PM.start();openSheet();$('sheet').querySelector('details.par').open=true}};
   let armed=false;if($('reset'))$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase everything';return}S={v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}};save();startDeck(firstUnfinished())};

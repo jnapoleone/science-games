@@ -33,6 +33,15 @@ All three games post events to the private Google Sheet **"Sebastian Science pro
 - **Sending.** Events are sent with `fetch(..., {mode:'no-cors'})`, so a response can never confirm delivery. "Last sent" in the parents panel does not prove rows landed; only the sheet does.
 - **The Apps Script source is not in this repo**, so it can't be read or changed here.
 
+## Parent view from all devices
+
+The parents panels and the home exam plan used to read only the browser they run in, so a parent's phone showed his work as undone. Now:
+
+- **Script:** `sync/parent-doGet.gs` is pasted at the bottom of the Sheet's existing Apps Script (doPost is left alone). Its `doGet` returns a summary only (no raw rows or device ids), and only when `?key=` matches the Script property `PARENT_KEY` (12+ characters, never in this repo). The summary has `decks["app:id"] = {runs, best, lastScore, lastAt, lastDoneAt}` from `finish` rows (Chemistry's `fell` doesn't set `lastDoneAt`), `items["app:id"] = {r, w, last}` first-try counts, `days` (answers per day in Toronto time, last 14 days) and `lastActive`.
+- **Client:** `parent.js` (loaded by every page as `parent.js?v=N`; bump N on changes) keeps the key in `scienceParent.key` on that device only. A device with a key never sends answers (the `SYNC.log`/`backfill` guards check `SciParent.isParent()`). `SciParent.mount()` draws the "All devices" section in each panel; the home plan ticks from local finishes OR the sheet's `lastDoneAt`.
+- Don't show "opened" or start counts: `start` is logged whenever a game opens on its default deck.
+- When reading the Sheet for the parent, say which device did what; don't assume a device is his.
+
 ## Parent mode (all three games)
 
 A `PM` object lets a parent browse and test without recording anything. The switch is in each game's parents area: Biology/Electricity under "Progress (for parents)", Chemistry on the REPORT screen.
