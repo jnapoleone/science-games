@@ -4,7 +4,7 @@ Study games for Grade 9 Science (SNC1W), hosted with GitHub Pages.
 
 | Game | Path | Unit |
 | --- | --- | --- |
-| Chemistry Obby | `/chemistry/` | Unit 1: Chemistry |
+| Chemistry Swipe | `/chemistry/` | Unit 1: Chemistry |
 | Electricity Swipe | `/electricity/` | Unit 3: Electricity |
 | Biology Swipe | `/biology/` | Unit 4: Biology (Sustainable Ecosystems) |
 
