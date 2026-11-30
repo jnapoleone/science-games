@@ -186,7 +186,7 @@ body.pm #app{padding-bottom:70px}
 <div class="wrap"><main id="app"></main></div>
 
 <script>
-/* ============ CONTENT: from Mr. Mimna's SNC1W Unit 1 (Chemistry) class text + practice unit test ============ */
+/* ============ CONTENT: from the teacher's SNC1W Unit 1 (Chemistry) class text + practice unit test ============ */
 const STAGES = [
 { id:"particles", name:"Particles & States", badge:"Particle Pro",
   power:{title:"Particle Theory & States", pts:[
@@ -431,7 +431,7 @@ const STAGES = [
   {id:"x9",q:"Which defines an ionic bond?",a:"The attraction between oppositely charged ions",w:["Two atoms sharing electrons","Two metals melting together","Protons moving between atoms"],
    ex:"From the answer key: the electrostatic attraction between a cation and an anion."}
   ]},
-/* ---------- BONUS: classic Unit 1 test traps (not from Sebastian's notes: none were scanned for Chemistry) ---------- */
+/* ---------- BONUS: classic Unit 1 test traps (not from his notes: none were scanned for Chemistry) ---------- */
 { id:"traps", name:"Common Mistakes", badge:"Trap Dodger", bonus:true,
   power:{title:"Classic Unit 1 Traps", pts:[
     "These are the mistakes students make most on Unit 1 tests. Spot the trap, keep the marks.",
@@ -497,7 +497,7 @@ const PM={
 setInterval(()=>{if(document.getElementById('pmbadge')&&!PM.on())PM.stop()},30000);
 document.addEventListener('DOMContentLoaded',()=>PM.badge());if(document.readyState!=='loading')setTimeout(()=>PM.badge(),0);
 
-/* ============ PARENT SYNC → Google Sheet "Sebastian Science progress" ============
+/* ============ PARENT SYNC → the Science progress Google Sheet ============
    Same sheet and columns as Biology Swipe: received_at, at, device, app, kind, item, result, value, event_id.
    Events queue in this browser and send in batches; nothing is sent while Parent mode is on. */
 const SYNC_URL='https://script.google.com/macros/s/AKfycbyfIdk8HRTSDfdA7hsgoI2300RxOVMcJEwDwO5XCWy9UzwEuO-qoDtfjjCl3mnFQDtc5A/exec';

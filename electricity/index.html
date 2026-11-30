@@ -202,7 +202,7 @@ body.pm .sheet .p{padding-bottom:80px}
 
 <script>
 /* ---------- Content ----------
-   From Mr. Mimna's SNC1W Unit 3 (Electricity) class text and Unit Review.
+   From the teacher's SNC1W Unit 3 (Electricity) class text and Unit Review.
    Calculation answers follow his rule: formula, substitution, answer with units ("work"). */
 const STAGES = [
 /* ---------- ZONE 1 ---------- */
@@ -586,7 +586,7 @@ const STAGES = [
   ]},
 
 /* ---------- BOSS ---------- */
-/* ---------- FIX MY NOTES: from Sebastian's own working in the Unit 3 class text (Drive: Unit 3 › Scan Nov 11) ---------- */
+/* ---------- FIX MY NOTES: from the student's own working in the Unit 3 class text (Drive: Unit 3 › Scan Nov 11) ---------- */
 { id:"fixnotes", name:"Fix My Notes", badge:"Note Fixer", lesson:"✎",
   power:{title:"Six things to fix from your notes", pts:["Most of your working is right: about 25 calculations check out. These six need fixing before the test."]},
   notes:[
@@ -637,7 +637,7 @@ const STAGES = [
   ]},
 { id:"boss", name:"BOSS: Unit Test", badge:"Electric Champion", boss:true,
   power:{title:"Boss: Review Mash-Up", pts:[
-    "The hardest questions from Mr. Mimna's Unit Review, all in one place.",
+    "The hardest questions from the Unit Review, all in one place.",
     "Combined circuits: solve the <b>parallel part first</b>, then add the series part.",
     "Series: same current, voltages add. Parallel: same voltage, currents add.",
     "Always: <b>convert units first</b> (min → s, W → kW, min → h)."],
@@ -760,7 +760,7 @@ let S={sessions:0,first:null,last:null,topics:{},miss:{},decks:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==="object")S=Object.assign(S,s)}catch(e){}
 const save=()=>{if(PM.on())return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-/* ============ PARENT SYNC → Google Sheet "Sebastian Science progress" ============
+/* ============ PARENT SYNC → the Science progress Google Sheet ============
    Same sheet and columns as Biology Swipe: received_at, at, device, app, kind, item, result, value, event_id.
    Events queue in this browser and send in batches; nothing is sent while Parent mode is on. */
 const SYNC_URL='https://script.google.com/macros/s/AKfycbyfIdk8HRTSDfdA7hsgoI2300RxOVMcJEwDwO5XCWy9UzwEuO-qoDtfjjCl3mnFQDtc5A/exec';

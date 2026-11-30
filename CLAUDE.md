@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Study games for Sebastian's Grade 9 Science course (Ontario SNC1W). It is a static site served by GitHub Pages from `main`. There is no build step, package manager, linter or test suite. Each game is one self-contained `index.html`: its CSS, JS and question data are all inline. The only external resources are Google Fonts and the progress-sheet endpoint.
+Study games for the student's Grade 9 Science course (Ontario SNC1W). It is a static site served by GitHub Pages from `main`. There is no build step, package manager, linter or test suite. Each game is one self-contained `index.html`: its CSS, JS and question data are all inline. The only external resources are Google Fonts and the progress-sheet endpoint.
 
 | Path | Game | Style |
 | --- | --- | --- |
@@ -19,13 +19,15 @@ When a game's content changes, also update its tile on the home page (subtitle a
 
 **Theme:** every page uses CSS colour tokens with a dark set under `@media (prefers-color-scheme:dark)` and `:root[data-theme="dark"]`. The ☀/☾ button (`[data-themebtn]`, `toggleTheme()`) saves `scienceTheme` in localStorage, shared across the site. Each game keeps its subject colour from the home tiles: Chemistry orange, Electricity gold (`--accent` for text, `--fill` for solid fills, since gold text on white is hard to read), Biology green (`--lime`, kept as the variable name). The user asked for science themes, explicitly not Minecraft-style blocks.
 
+**Privacy:** the repo is public. Keep the student's and teachers' names out of code, comments, commit messages and file names (say "the student", "the teacher"). Names already exist in older git history; rewriting that history is the parent's decision.
+
 ## Where content comes from
 
-The parent keeps source material in Google Drive under **Sebastian › Grade 9 Science › Unit N** (teacher PDFs, scans, review sheets). Sometimes they upload a finished `index.html` there. "Update the game with the latest" means pulling the newest uploaded file from that folder with the Google Drive connector and dropping it into the matching game folder. Keep the repo-only additions it may lack: the back link to `../`, and Parent mode and sync if missing.
+The parent keeps source material in Google Drive under the student's **Grade 9 Science › Unit N** folders (teacher PDFs, scans, review sheets). Sometimes they upload a finished `index.html` there. "Update the game with the latest" means pulling the newest uploaded file from that folder with the Google Drive connector and dropping it into the matching game folder. Keep the repo-only additions it may lack: the back link to `../`, and Parent mode and sync if missing.
 
 ## Progress tracking (shared across games)
 
-All three games post events to the private Google Sheet **"Sebastian Science progress"** through one Apps Script web app (`SYNC_URL`, which is the same in every game). Its columns match the parent's English and Geography trackers: `received_at, at, device, app, kind, item, result, value, event_id`.
+All three games post events to the private Google Sheet **"Science progress"** (its full title includes the student's name) through one Apps Script web app (`SYNC_URL`, which is the same in every game). Its columns match the parent's English and Geography trackers: `received_at, at, device, app, kind, item, result, value, event_id`.
 
 - **Events.** Each game has a `SYNC` object, and `SYNC.log(kind, item, result, value)` queues an event. `app` is `biology`, `chemistry` or `electricity`. The kinds are `open`, `start`, `answer` (result `right`/`wrong`, value `first`/`second`) and `finish` (value like `7of10`).
 - **Backfill.** On first load after sync was added, `SYNC.backfill()` sends one-time `past_topic`, `past_deck`, `past_miss` and `past_sessions` rows built from existing on-device progress.
