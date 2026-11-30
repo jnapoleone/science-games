@@ -9,11 +9,11 @@ Study games for the student's Grade 9 Science course (Ontario SNC1W). It is a st
 | Path | Game | Style |
 | --- | --- | --- |
 | `index.html` | Home page: periodic-table element tiles (one per unit, colour = subject) plus a "For parents · Progress sheet" link | Periodic table, light/dark |
-| `chemistry/` | Chemistry Obby, Unit 1. Stage map of element tiles, lava/hearts, stages unlock in order; `bonus:true` stages are always open | Periodic table, light/dark |
+| `chemistry/` | Chemistry Swipe, Unit 1. Same engine as Biology (`DECKS`, missed pile, 20-question boss); the Aa sheet shows each deck's key ideas. Replaced the old obstacle-course "Chemistry Obby" at the parent's request: no game mechanics (lava, hearts, coins, stars, locked stages) | Periodic table, light/dark (orange) |
 | `electricity/` | Electricity Swipe, Unit 3. Vertical swipe feed, day-by-day `PLAN` | Periodic table, light/dark (gold) |
 | `biology/` | Biology Swipe, Unit 4 (Sustainable Ecosystems). `DECKS` per lesson, `WORDS` glossary | Periodic table, light/dark (green) |
 
-**Exam plan** (home page `PLAN` script): day-by-day decks for the Dec 14–17 exams (Science's exact day not yet announced), done by Sun Dec 13. Links use deep links (`biology/#id`, `electricity/#id` incl. `#missed`, `chemistry/#stageid`, which opens only if unlocked). A day ticks off when each deck was finished on that device after Nov 29, read from the finish times the games save: `chemObby.v1 stages[id].won`, `electricitySwipe.v1 decks[k].fin`, `biologySwipe.v2 decks[id].fin` (boss: `boss.last`). Update it when the Science date is known.
+**Exam plan** (home page `PLAN` script): day-by-day decks for the Dec 14–17 exams (Science's exact day not yet announced), done by Sun Dec 13. Links use deep links (`biology/#id`, `electricity/#id` incl. `#missed`, `chemistry/#deckid`). A day ticks off when each deck was finished on that device after Nov 29, read from the finish times the games save: `chemSwipe.v1 decks[id].fin`, `electricitySwipe.v1 decks[k].fin`, `biologySwipe.v2 decks[id].fin` (boss: `boss.last`). Update it when the Science date is known.
 
 When a game's content changes, also update its tile on the home page (subtitle and the question count in the top-right "mass" slot).
 
@@ -31,7 +31,7 @@ All three games post events to the private Google Sheet **"Science progress"** (
 
 - **Events.** Each game has a `SYNC` object, and `SYNC.log(kind, item, result, value)` queues an event. `app` is `biology`, `chemistry` or `electricity`. The kinds are `open`, `start`, `answer` (result `right`/`wrong`, value `first`/`second`) and `finish` (value like `7of10`).
 - **Backfill.** On first load after sync was added, `SYNC.backfill()` sends one-time `past_topic`, `past_deck`, `past_miss` and `past_sessions` rows built from existing on-device progress.
-- **Shared localStorage.** The games share an origin, so these keys are shared: `scienceDevice` (per-browser device id), `scienceSyncQueue` (one queue for all games), `scienceSyncLast`, and `scienceSyncBackfill.<app>`. Each game's own progress lives under its own key: `chemObby.v1`, `electricitySwipe.v1`, `biologySwipe.v2`.
+- **Shared localStorage.** The games share an origin, so these keys are shared: `scienceDevice` (per-browser device id), `scienceSyncQueue` (one queue for all games), `scienceSyncLast`, and `scienceSyncBackfill.<app>`. Each game's own progress lives under its own key: `chemSwipe.v1` (migrated once from the old `chemObby.v1`, which is left in place), `electricitySwipe.v1`, `biologySwipe.v2`.
 - **Sending.** Events are sent with `fetch(..., {mode:'no-cors'})`, so a response can never confirm delivery. "Last sent" in the parents panel does not prove rows landed; only the sheet does.
 - **The Apps Script source is not in this repo**, so it can't be read or changed here.
 
@@ -46,12 +46,11 @@ The parents panels and the home exam plan used to read only the browser they run
 
 ## Parent mode (all three games)
 
-A `PM` object lets a parent browse and test without recording anything. The switch is in each game's parents area: Biology/Electricity under "Progress (for parents)", Chemistry on the REPORT screen.
+A `PM` object lets a parent browse and test without recording anything. The switch is in each game's parents area, under "Progress (for parents)".
 
 - **Turning it on** writes `<game>.parentUntil` with a 30-minute idle expiry, refreshed on user input.
-- **While it's on**, `save()` and `SYNC.log()`/`backfill()` return early, and a yellow `#pmbadge` pill shows on screen. In Chemistry, `unlocked()` also returns true for every stage.
-- **Answering doesn't end it.** This is deliberate, and it differs from the English/Geography games, where answering switches Parent mode off.
-- **Turning it off** reloads the page in Chemistry and Electricity. Biology reloads `S` from storage instead. Either way his real progress is restored.
+- **While it's on**, `save()` and `SYNC.log()`/`backfill()` return early, and a yellow `#pmbadge` pill shows on screen. - **Answering doesn't end it.** This is deliberate, and it differs from the English/Geography games, where answering switches Parent mode off.
+- **Turning it off** reloads the page in Electricity. Biology and Chemistry reload `S` from storage instead. Either way his real progress is restored.
 
 Any new game should include both `PM` and `SYNC`. Guard every persistence write with `PM.on()`.
 

@@ -1,12 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chemistry Obby</title>
+<meta name="theme-color" content="#0e0f12">
+<title>Chemistry Swipe</title>
 <script src="../parent.js?v=1"></script>
 <script>
-/* Light/dark theme shared by the home page and Chemistry Obby: follows the device unless the ☀/☾ button saved a choice. */
+/* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
 (function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
 function themeNow(){var t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
 function themeIcon(){return themeNow()==='dark'?'☀':'☾'}
@@ -15,493 +16,306 @@ function toggleTheme(){var n=themeNow()==='dark'?'light':'dark';document.documen
   document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themebtn]');if(b)toggleTheme()});
 </script>
-</head>
-<body>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@500;600;700;800&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: one phone-sized column. Periodic-table lab look (matches the home page): graph-paper background,
-   stages are element tiles you climb, then a full-screen run per stage. Light and dark themes:
-   follows the device unless the ☀/☾ button set localStorage "scienceTheme" (shared with the home page). */
-:root{
-  --bg:#f6f7f9; --grid:#dfe3e9; --card:#fff; --card2:#f1f3f6; --ink:#14171f; --edge:#14171f; --drop:#14171f; --muted:#5b6472; --line:#e3e7ee;
-  --accent:#d9542e; --accent-bg:#fff1ec; --on-accent:#fff; --accent-drop:#9c3a1e;
-  --good:#1f9d5b; --good-bg:#dcf5e7; --bad:#d93a2b; --bad-bg:#fde3df;
-  --coin:#f5b700; --coin-dark:#b98700; --lock:#b9c0cb; --lava:#ff5a36; --lava2:#ff7a4d;
-  --boss:#14171f; --boss-ink:#ff8a65; --bonus:#fff8e0; --bonus-ink:#b98700; --tile-ink:#d9542e;
-  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f1216; --grid:#1b2027; --card:#181c22; --card2:#20252d; --ink:#eef1f5; --edge:#3a414d; --drop:#000; --muted:#9aa3b0; --line:#2a3038;
-  --accent:#ff8a65; --accent-bg:#2a1d18; --on-accent:#14171f; --accent-drop:#a8492b;
-  --good:#4ad08a; --good-bg:#12301f; --bad:#ff7a6b; --bad-bg:#3a1c19;
-  --coin:#ffc83d; --coin-dark:#b98700; --lock:#4a525e;
-  --boss:#000; --boss-ink:#ff8a65; --bonus:#2b2612; --bonus-ink:#ffc83d; --tile-ink:#ff8a65;
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#0f1216; --grid:#1b2027; --card:#181c22; --card2:#20252d; --ink:#eef1f5; --edge:#3a414d; --drop:#000; --muted:#9aa3b0; --line:#2a3038;
-  --accent:#ff8a65; --accent-bg:#2a1d18; --on-accent:#14171f; --accent-drop:#a8492b;
-  --good:#4ad08a; --good-bg:#12301f; --bad:#ff7a6b; --bad-bg:#3a1c19;
-  --coin:#ffc83d; --coin-dark:#b98700; --lock:#4a525e;
-  --boss:#000; --boss-ink:#ff8a65; --bonus:#2b2612; --bonus-ink:#ffc83d; --tile-ink:#ff8a65;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:500;font-size:16px;min-height:100%;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:28px 28px;background-position:-1px -1px;background-attachment:fixed}
-button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.wrap{max-width:520px;margin:0 auto;padding-inline:16px;padding-block:12px 40px;min-height:100%;position:relative}
-.cloud{display:none}
-main{position:relative;z-index:1}
-
-/* HUD */
-.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:8px;align-items:center;justify-content:space-between;padding-block:8px;background:linear-gradient(var(--bg) 70%,transparent)}
-.chip{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--edge);border-radius:10px;padding:4px 10px;
-  font-family:var(--display);font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--drop);font-variant-numeric:tabular-nums;white-space:nowrap}
-.coin{width:16px;height:16px;border-radius:50%;background:var(--coin);border:3px solid var(--coin-dark);flex:none}
-.hearts{display:flex;gap:3px}
-.heart{width:18px;height:16px;position:relative;flex:none}
-.heart::before{content:"";position:absolute;inset:0;background:var(--lava);
-  clip-path:polygon(0 25%,25% 0,50% 20%,75% 0,100% 25%,100% 50%,50% 100%,0 50%)}
-.heart.gone::before{background:var(--lock)}
-.iconbtn{background:var(--card);border:2px solid var(--edge);border-radius:10px;padding:4px 10px;font-family:var(--display);font-weight:700;font-size:13px;box-shadow:0 3px 0 var(--drop);min-height:34px}
-.iconbtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--drop)}
-.hudr{display:flex;gap:8px}
-
-/* Title */
-.logo{text-align:center;margin:10px 0 6px}
-.logo h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,52px);line-height:.95;margin:0;color:var(--ink);letter-spacing:-.02em}
-.logo p{margin:12px auto 0;max-width:36ch;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-wrap:balance}
-
-/* Atom (was the jumping avatar) */
-.avatar{width:72px;height:72px;margin:0 auto 10px;position:relative}
-.avatar .h{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
-.avatar .b,.avatar .l,.avatar::after{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:50%}
-.avatar .b{transform:rotate(60deg) scaleY(.36)}
-.avatar .l{transform:rotate(-60deg) scaleY(.36)}
-.avatar::after{transform:scaleY(.36)}
-@media (prefers-reduced-motion:no-preference){.avatar.jump{animation:spin 9s linear infinite}}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* Map: stages are element tiles, climbing from the bottom */
-.map{display:flex;flex-direction:column-reverse;gap:14px;margin-top:18px}
-.plat{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:88%;text-align:left;border:0;padding:0;background:none}
-.plat:nth-child(even){margin-left:auto}
-.plat .block{width:58px;height:58px;flex:none;border:2px solid var(--edge);border-radius:10px;position:relative;background:var(--accent-bg);box-shadow:0 4px 0 var(--drop);
-  display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:24px;color:var(--tile-ink)}
-.plat .block::after{content:"Ch";position:absolute;top:4px;left:6px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.02em}
-.plat.boss .block{background:var(--boss);color:var(--boss-ink)}
-.plat.boss .block::after{content:"Boss";color:var(--boss-ink);opacity:.7}
-.plat.bonus .block{background:var(--bonus);color:var(--bonus-ink)}
-.plat.bonus .block::after{content:"Bonus";color:var(--bonus-ink);opacity:.8}
-.plat.locked .block{background:transparent;border-style:dashed;border-color:var(--lock);box-shadow:none;color:var(--lock)}
-.plat.locked .block::after{color:var(--lock)}
-.plat .meta{background:var(--card);border:2px solid var(--edge);border-radius:10px;padding:8px 10px;box-shadow:0 3px 0 var(--drop);min-width:0}
-.plat .meta b{display:block;font-family:var(--display);font-weight:700;font-size:15px;line-height:1.15}
-.plat .meta span{display:block;font-size:13px;color:var(--muted);font-weight:600}
-.plat.locked .meta{opacity:.65;box-shadow:none;border-color:var(--lock);border-style:dashed}
-.stars{display:flex;gap:2px}
-.star{width:16px;height:16px;background:var(--lock);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.star.on{background:var(--coin)}
-.plat:not(.locked):active .block{transform:translateY(3px);box-shadow:0 1px 0 var(--drop)}
-.lavabar{margin-top:18px;height:34px;border:2px solid var(--edge);border-radius:10px;
-  background:repeating-linear-gradient(135deg,var(--lava) 0 14px,var(--lava2) 14px 28px);box-shadow:0 3px 0 var(--drop);
-  display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#fff;font-size:13px;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.45)}
-@media (prefers-reduced-motion:no-preference){.lavabar{animation:lava 2s linear infinite;background-size:40px 40px}}
-@keyframes lava{to{background-position:40px 0}}
-.badges{margin-top:20px;background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:12px;box-shadow:0 4px 0 var(--drop)}
-.badges h2,.panel h2{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 8px}
-.badgerow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.badge{border:2px dashed var(--lock);border-radius:10px;padding:8px 4px;text-align:center;font-size:11px;font-weight:700;line-height:1.15;color:var(--muted);min-width:0}
-.badge i{display:block;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:transparent;border:2px solid var(--lock);position:relative}
-.badge i::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--lock)}
-.badge.on{border:2px solid var(--edge);color:var(--ink);background:var(--accent-bg)}
-.badge.on i{border-color:var(--accent)}
-.badge.on i::after{background:var(--accent)}
-
-/* Run screen */
-.run{display:flex;flex-direction:column;gap:12px}
-.progress{height:14px;border:2px solid var(--edge);border-radius:8px;background:var(--card);overflow:hidden;box-shadow:0 2px 0 var(--drop)}
-.progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
-.stagehead{font-family:var(--display);font-weight:700;font-size:12px;color:var(--muted);letter-spacing:.1em}
-.runinfo{margin:0;color:var(--muted);font-weight:600;text-align:center}
-.card{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:16px;box-shadow:0 4px 0 var(--drop)}
-.card .tag{display:inline-block;font-family:var(--display);font-weight:700;font-size:11px;background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 7px;margin-bottom:8px;letter-spacing:.06em}
-.card .scene{background:var(--card2);border-left:4px solid var(--accent);border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:15px;font-style:italic}
-.card h3{margin:0;font-size:19px;line-height:1.3;font-weight:700;text-wrap:balance}
-.choices{display:grid;gap:10px}
-.choice{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:12px 14px;
-  font-weight:600;font-size:16px;line-height:1.3;box-shadow:0 3px 0 var(--drop);min-height:52px}
-.choice:active:not([disabled]){transform:translateY(3px);box-shadow:0 0 0 var(--drop)}
-.choice.right{background:var(--good-bg);border-color:var(--good);box-shadow:0 3px 0 var(--good)}
-.choice.wrong{background:var(--bad-bg);border-color:var(--bad);box-shadow:0 3px 0 var(--bad)}
-.choice[disabled]{cursor:default}
-.choice.dim{opacity:.5}
-.feedback{border:2px solid var(--edge);border-radius:14px;padding:14px;box-shadow:0 4px 0 var(--drop)}
-.feedback.ok{background:var(--good-bg)}
-.feedback.no{background:var(--bad-bg)}
-.feedback b{font-family:var(--display);font-weight:700;font-size:17px;display:block;margin-bottom:4px}
-.feedback p{margin:0 0 12px;line-height:1.45}
-.big{display:block;width:100%;font-family:var(--display);font-weight:700;font-size:17px;border:2px solid var(--edge);border-radius:12px;padding:12px;
-  background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--drop);letter-spacing:.02em}
-.big:active{transform:translateY(4px);box-shadow:0 0 0 var(--drop)}
-.big.alt{background:var(--card);color:var(--ink)}
-.powerup .tag{background:var(--coin);color:#14171f}
-.powerup ul{margin:8px 0 0;padding-left:20px;line-height:1.5}
-.powerup li{margin-bottom:4px}
-.powerup h3{font-family:var(--display);font-weight:700;font-size:20px}
-.streak{font-family:var(--display);font-weight:700;font-size:13px;color:#14171f;background:var(--coin);border:2px solid var(--edge);border-radius:8px;padding:2px 8px;align-self:center}
-.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:20;font-family:var(--display);font-weight:700;font-size:22px;color:var(--on-accent);
-  background:var(--accent);border:2px solid var(--edge);border-radius:999px;padding:4px 16px;box-shadow:0 4px 0 var(--drop);pointer-events:none;white-space:nowrap}
-@media (prefers-reduced-motion:no-preference){.toast{animation:pop 1s ease-out forwards}.shake{animation:shake .35s}}
-@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
-@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
-
-/* End screens + report */
-.result{text-align:center}
-.result h2{font-family:var(--display);font-weight:700;font-size:28px;margin:4px 0 8px}
-.result .stars{justify-content:center;gap:6px;margin:6px 0 10px}
-.result .star{width:40px;height:40px}
-.result p{margin:0 0 14px;line-height:1.45}
-.btnrow{display:grid;gap:10px}
-.panel{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:14px;box-shadow:0 4px 0 var(--drop)}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.miss{border-left:4px solid var(--lava);background:var(--card2);border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:14px;line-height:1.4}
-.miss small{display:block;color:var(--good);font-weight:700;margin-top:4px}
-.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}
-body.pm #app{padding-bottom:70px}
-#pmbadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:9999;background:#ffd84a;color:#14161b;border:0;border-radius:999px;padding:8px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap}
+/* Periodic-table lab theme (matches home page). --lime is Chemistry's subject colour (orange; the variable name comes from Biology's engine). Light/dark: follows the device unless
+   the ☀/☾ button saved a choice in localStorage "scienceTheme" (shared across the site). */
+:root{--bg:#f6f7f9;--grid:#dfe3e9;--card:#fff;--card2:#f1f3f6;--line:#d9dde4;--edge:#14171f;--drop:#14171f;--ink:#14171f;--soft:#3d4552;--mute:#5b6472;--lime:#c94a24;--on-lime:#fff;--lime-bg:#fff1ec;--red:#d93a2b;--fb:#f1f3f6;--sheet:#fff;--rowdark:#fff1ec;--pm-b:#c9a227;--pm-bg:#fff4c2;color-scheme:light;--top:calc(env(safe-area-inset-top) + 74px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--edge:#3a414d;--drop:#000;--ink:#eef1f5;--soft:#d3d6dc;--mute:#9aa3b0;--lime:#ff8a65;--on-lime:#14171f;--lime-bg:#2a1d18;--red:#ff7a6b;--fb:#13171c;--sheet:#14181d;--rowdark:#1f1612;--pm-b:#6b5a22;--pm-bg:#2a2412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--edge:#3a414d;--drop:#000;--ink:#eef1f5;--soft:#d3d6dc;--mute:#9aa3b0;--lime:#ff8a65;--on-lime:#14171f;--lime-bg:#2a1d18;--red:#ff7a6b;--fb:#13171c;--sheet:#14181d;--rowdark:#1f1612;--pm-b:#6b5a22;--pm-bg:#2a2412;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto}
+.deckbtn{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left;padding:2px 0}
+.deckbtn .k{font:600 11px/1.2 'Space Grotesk',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--lime)}
+.deckbtn .n{font:600 18px/1.3 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.deckbtn .n:after{content:" ▾";color:var(--mute);font-size:13px}
+.ic{width:42px;height:42px;border-radius:13px;background:var(--card);border:1px solid var(--line);font:700 15px 'Space Grotesk',sans-serif;display:grid;place-items:center;flex:none}
+.bar{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:14px;right:14px;max-width:572px;margin:0 auto;height:4px;border-radius:4px;background:var(--line);z-index:5;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .35s}
+.card{position:fixed;top:var(--top);bottom:calc(env(safe-area-inset-bottom) + 14px);left:14px;right:14px;max-width:572px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px 22px 84px;display:flex;flex-direction:column;overflow-y:auto;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s}
+.card.in{transform:translateY(105%);opacity:0}
+.card.out{transform:translateY(-108%);opacity:0;pointer-events:none}
+.card.warn{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}
+.tag{font:600 12px/1 'Space Grotesk',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--lime);margin-bottom:14px}
+.tag.m{color:var(--mute)}
+h2{font:700 27px/1.15 'Space Grotesk',sans-serif;margin-bottom:16px;letter-spacing:-.01em}
+h2.q{font-size:22px;line-height:1.3;font-weight:600}
+.scene{font-size:15px;line-height:1.45;color:var(--soft);background:var(--card2);border-left:3px solid var(--lime);border-radius:0 10px 10px 0;padding:8px 12px;margin:0 0 12px;font-style:italic}
+.gl ul{padding-left:20px;margin:0 0 6px}.gl li{margin:4px 0;line-height:1.45}
+.card p,.card li{font-size:17px;line-height:1.5;color:var(--soft)}
+.card p+p{margin-top:12px}
+.card ul,.card ol{padding-left:22px;margin-top:8px}.card li{margin:6px 0}
+.card b{color:var(--ink)}
+.big{font:700 54px/1 'Space Grotesk',sans-serif;color:var(--lime);margin:6px 0 14px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font:600 15px 'Space Grotesk',sans-serif}
+.chain span{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.chain em{color:var(--lime);font-style:normal}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.opts button{text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:15px 16px;font-size:16px;line-height:1.35;transition:background .15s,border-color .15s}
+.opts button:active{transform:scale(.99)}
+.opts button.ok{background:var(--lime);border-color:var(--lime);color:var(--on-lime);font-weight:600}
+.opts button.bad{border-color:var(--red);color:var(--red)}
+.opts.done button:not(.ok):not(.bad){opacity:.45}
+.fb{margin-top:16px;padding:15px 16px;border-radius:15px;background:var(--fb);border:1px solid var(--line);font-size:15.5px;line-height:1.5;color:var(--soft);animation:pop .25s}
+.fb .v{font:700 16px 'Space Grotesk',sans-serif;display:block;margin-bottom:4px}
+.fb .v.y{color:var(--lime)}.fb .v.n{color:var(--red)}
+.fb .back{display:block;margin-top:8px;color:var(--mute);font-size:14px}
+.work{margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
+.work dt{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
+.work dd{font-family:'Space Grotesk',sans-serif;color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hint{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center}
+.hint button{font:600 14px 'Space Grotesk',sans-serif;color:var(--mute);padding:10px 18px;border-radius:30px;border:1px solid var(--line);background:var(--card)}
+.hint button.go{color:var(--on-lime);background:var(--lime);border-color:var(--lime);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.btn{padding:15px;border-radius:15px;font:600 16px 'Space Grotesk',sans-serif;background:var(--card2);border:1px solid var(--line);text-align:center}
+.btn.p{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}
+/* sheets */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;z-index:11;padding:10px 16px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 14px}
+.sheet h3{font:700 22px 'Space Grotesk',sans-serif;margin:4px 4px 12px}
+.sheet h4{font:600 12px 'Space Grotesk',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:20px 4px 8px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;border-radius:15px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.row.cur{border-color:var(--lime)}
+.row .c{font:700 13px 'Space Grotesk',sans-serif;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card2);flex:none}
+.row.fin .c{background:var(--lime);color:var(--on-lime)}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font:600 16px 'Space Grotesk',sans-serif}.row .t small{color:var(--mute);font-size:13px}
+.row .s{font:600 13px 'Space Grotesk',sans-serif;color:var(--mute)}
+.row.dark{background:var(--rowdark);border-color:var(--lime)}
+.row.dark .c{background:var(--lime);color:var(--on-lime)}
+details.par{margin-top:18px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.pm{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
+.pm.on{border-color:var(--pm-b);background:var(--pm-bg)}
+.pm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pm button{font:600 14px 'Space Grotesk',sans-serif;padding:6px 14px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+.pm p{margin:8px 0 0;color:var(--mute);font-size:14px}
+/* Element-tile details (periodic-table theme) */
+.card{border:2px solid var(--edge);box-shadow:0 5px 0 var(--drop)}
+.ic{border:2px solid var(--edge);box-shadow:0 3px 0 var(--drop);color:var(--ink)}
+.ic:active{transform:translateY(3px);box-shadow:none}
+.row .c{background:var(--lime-bg);color:var(--lime);border:1.5px solid var(--edge)}
+.opts button{border-width:1.5px}
+#pmbadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:30;background:#ffd84a;color:#14161b;border:0;border-radius:999px;padding:8px 16px;font:700 14px 'Space Grotesk',sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
+details.par summary{padding:14px;font:600 15px 'Space Grotesk',sans-serif;cursor:pointer;list-style:none}
+details.par summary:after{content:" ▸";color:var(--mute)}details.par[open] summary:after{content:" ▾"}
+.pbody{padding:0 14px 14px;font-size:14px;color:var(--soft)}
+.pbody table{width:100%;border-collapse:collapse;margin-top:4px}
+.pbody td,.pbody th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:13.5px}
+.pbody th{color:var(--mute);font-weight:500}
+.pbody td.n,.pbody th.n{text-align:right}
+.pbody ol{padding-left:18px}.pbody li{margin:6px 0;line-height:1.4}
+.pbody p{margin:10px 0;line-height:1.5}
+.reset{margin-top:12px;color:var(--red);font-size:13px;padding:8px 0}
+.gl dt{font:600 16px 'Space Grotesk',sans-serif;margin:12px 4px 2px;color:var(--ink)}
+.gl dd{font-size:14.5px;line-height:1.45;color:var(--soft);margin:0 4px}
 </style>
+</head>
+<body>
+<div class="top">
+  <a class="ic" href="../" aria-label="Back to all science games" style="color:inherit;text-decoration:none">‹</a>
+  <button class="deckbtn" id="deckbtn" aria-label="Pick a deck"><span class="k" id="dk">Unit 1</span><span class="n" id="dn">Chemistry Swipe</span></button>
+  <button class="ic" data-themebtn aria-label="Switch light or dark mode">☾</button>
+  <button class="ic" id="wordsbtn" aria-label="Key ideas">Aa</button>
+  <button class="ic" id="sheetbtn" aria-label="Decks">☰</button>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<div id="stage"></div>
 
-<div class="wrap"><main id="app"></main></div>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet"></div>
+<div class="sheet" id="words"></div>
 
 <script>
-/* ============ CONTENT: from the teacher's SNC1W Unit 1 (Chemistry) class text + practice unit test ============ */
-const STAGES = [
-{ id:"particles", name:"Particles & States", badge:"Particle Pro",
-  power:{title:"Particle Theory & States", pts:[
-    "<b>Matter</b> has mass and takes up space. Light and heat are NOT matter.",
-    "Particle theory: all matter is made of particles · same substance = identical particles · always moving (faster when hotter) · they <b>attract</b> each other · there are spaces between them.",
-    "<b>Solid</b>: definite shape + fixed volume, particles vibrate in place. <b>Liquid</b>: takes container's shape, fixed volume, particles slide. <b>Gas</b>: fills container, particles far apart.",
-    "Energy IN: melting, evaporation, sublimation (solid → gas). Energy OUT: freezing, condensation, deposition (gas → solid).",
-    "Every change of state is a <b>physical</b> change."]},
-  qs:[
-  {id:"p1",q:"Which of these is NOT matter?",a:"Light",w:["Air","Water","Your desk"],
-   ex:"Light has energy but no mass, so it isn't matter. Air has mass, even though you can't see it."},
-  {id:"p2",q:"Which is NOT a key point of the particle theory of matter?",a:"Particles naturally repel one another",w:["All matter is made up of particles","Particles are in constant motion","There are spaces between particles"],
-   ex:"Straight off the practice test. Particles ATTRACT each other, and more strongly when they're closer together."},
-  {id:"p3",q:"What happens to particles when a substance is heated?",a:"They move faster",w:["They get bigger","They stop moving","They turn into new particles"],
-   ex:"More energy = faster particles. The particles themselves don't grow or change into something new."},
-  {id:"p4",q:"A solid has…",a:"a definite shape and a definite volume",w:["an indefinite shape and a definite volume","an indefinite shape and an indefinite volume","a definite shape and an indefinite volume"],
-   ex:"Solid particles are packed tightly in a fixed pattern, so both shape and volume stay put. (Practice test question 14.)"},
-  {id:"p5",q:"Why can a gas be squeezed into a smaller container but a solid can't?",a:"Gas particles have lots of space between them",w:["Gas particles are smaller","Solid particles move faster","Gases aren't made of particles"],
-   ex:"Gas particles are far apart, so there's empty space to squeeze out. Solid particles are already packed tight."},
-  {id:"p6",sc:"Overnight, frost forms on a car windshield straight from water vapour in the air.",q:"Which change of state is this?",a:"Deposition",w:["Freezing","Condensation","Sublimation"],
-   ex:"Gas → solid with no liquid stage = deposition. Energy is being removed."},
-  {id:"p7",sc:"Dry ice (solid carbon dioxide) disappears into a gas at room temperature.",q:"Which change of state is this?",a:"Sublimation",w:["Evaporation","Melting","Deposition"],
-   ex:"Solid → gas with no liquid in between = sublimation. Energy is being added."},
-  {id:"p8",sc:"Water droplets form on the outside of a cold glass of pop.",q:"Which change of state is this?",a:"Condensation",w:["Evaporation","Melting","Deposition"],
-   ex:"Water vapour in the air (gas) cools on the glass and turns to liquid: condensation."},
-  {id:"p9",q:"When ice melts, what kind of change is it?",a:"Physical: it's still water, just a new state",w:["Chemical: a new substance forms","Chemical: energy is added","Physical: the water molecules break apart"],
-   ex:"Melted ice is made of exactly the same H₂O molecules as frozen ice. Changes of state are always physical."}
-  ]},
-{ id:"classify", name:"Classifying Matter", badge:"Mixture Master",
-  power:{title:"Pure Substances & Mixtures", pts:[
-    "<b>Pure substance</b> = one kind of particle. <b>Element</b>: one type of atom (He, Fe, O₂). <b>Compound</b>: elements chemically combined (H₂O, NaCl, CO₂).",
-    "<b>Mixture</b> = substances physically combined. <b>Homogeneous</b>: looks the same throughout (salt water, air). <b>Heterogeneous</b>: parts visible (soil, trail mix).",
-    "Mixture types: <b>mechanical</b> (parts visible) · <b>solution</b> (dissolved evenly) · <b>suspension</b> (cloudy, settles out) · <b>colloid</b> (cloudy, won't separate: milk, ketchup)."]},
-  qs:[
-  {id:"c1",q:"Carbon dioxide, nickel, and nitrogen are all examples of…",a:"Pure substances",w:["Elements","Compounds","Mixtures"],
-   ex:"Nickel and nitrogen are elements but CO₂ is a compound. The only label that fits all three is pure substance. (Practice test Q1.)"},
-  {id:"c2",q:"Methane (CH₄), carbon dioxide, and water are all examples of…",a:"Compounds",w:["Elements","Mixtures","Alloys"],
-   ex:"Each one is two or more elements chemically combined, so each is a compound. (Practice test Q2.)"},
-  {id:"c3",q:"What is an element?",a:"A pure substance made of only one type of atom",w:["Two elements chemically bonded","Any substance that dissolves","A mixture you can't see through"],
-   ex:"Every element is on the periodic table. Two or more elements bonded together make a compound."},
-  {id:"c4",sc:"Ice cream ingredient: sugar (C₆H₁₂O₆).",q:"Classify sugar.",a:"Pure substance: compound",w:["Pure substance: element","Homogeneous mixture","Heterogeneous mixture"],
-   ex:"One kind of particle made from three elements chemically combined (C, H, O) = compound. From the practice test's ice cream question."},
-  {id:"c5",sc:"Ice cream ingredient: milk. Every spoonful looks the same.",q:"Classify milk.",a:"Homogeneous mixture",w:["Heterogeneous mixture","Compound","Element"],
-   ex:"The practice test answer key calls milk a homogeneous mixture: you can't see the separate parts."},
-  {id:"c6",sc:"Ice cream topping: rainbow sprinkles.",q:"Classify the sprinkles.",a:"Heterogeneous mixture",w:["Homogeneous mixture","Compound","Element"],
-   ex:"You can see the different colours and pieces, so it's heterogeneous."},
-  {id:"c7",q:"Salt dissolved evenly in water is a…",a:"Solution",w:["Suspension","Colloid","Mechanical mixture"],
-   ex:"One substance dissolved evenly in another, and you can't see the separate parts = solution."},
-  {id:"c8",sc:"Muddy river water looks cloudy, but if you leave it still, the dirt settles to the bottom.",q:"What type of mixture is it?",a:"Suspension",w:["Solution","Colloid","Element"],
-   ex:"Cloudy AND settles out (or can be filtered) = suspension."},
-  {id:"c9",q:"Milk and ketchup are cloudy, and their parts never settle out. They are…",a:"Colloids",w:["Suspensions","Solutions","Compounds"],
-   ex:"A colloid's particles are so tiny they can't easily be separated. Suspensions settle; colloids don't."}
-  ]},
-{ id:"changes", name:"Properties & Changes", badge:"Change Detective",
-  power:{title:"Physical vs Chemical", pts:[
-    "The test: does it make a NEW substance? No → <b>physical</b>. Yes → <b>chemical</b>.",
-    "Physical properties: colour, state, hardness, density, melting/boiling point, conductivity, smell, clarity.",
-    "Chemical properties: flammability, reactivity with water, acid or air, toxicity.",
-    "Clues of a chemical change: colour change, new odour, gas (bubbles), <b>precipitate</b> (new solid), heat/light/sound, hard to reverse.",
-    "State at a temperature: below melting point = solid · between = liquid · above boiling point = gas."]},
-  qs:[
-  {id:"h1",q:"“Diamonds have a hardness of 10 on the Mohs scale.” This is a…",a:"Physical property",w:["Chemical property","Chemical change","Physical change"],
-   ex:"You can test hardness without turning diamond into something new. (Practice test Q17.)"},
-  {id:"h2",q:"“Sodium azide in airbags decomposes rapidly to form nitrogen gas.” This is a…",a:"Chemical property",w:["Physical property","Change of state","Mixture"],
-   ex:"It describes the substance turning into a NEW substance (nitrogen gas), so it's chemical."},
-  {id:"h3",q:"“Ethyl propanoate smells like pineapples.” This is a…",a:"Physical property",w:["Chemical property","Chemical change","Precipitate"],
-   ex:"Smelling something doesn't change it into a new substance. The answer key marks this one P."},
-  {id:"h4",q:"Which one involves a chemical change?",a:"Two liquids mix and a gas is produced",w:["Freezing liquid water to ice","Ice sublimates to water vapour","Cutting a cake into slices"],
-   ex:"Gas forming (bubbles) is evidence of a new substance. The others are all physical. (Practice test Q3.)"},
-  {id:"h5",q:"Which one does NOT involve a chemical change?",a:"Water boils to a gas",w:["Mixing two liquids and a solid forms","Baking a cake at 350°C","Colourful lights from fireworks"],
-   ex:"Boiling is a change of state, so it's physical. A solid forming is a precipitate, baking makes a new substance, fireworks give off light. (Practice test Q4.)"},
-  {id:"h6",q:"Two clear solutions are mixed and a cloudy yellow solid sinks to the bottom. That solid is called a…",a:"Precipitate",w:["Colloid","Suspension","Crystal lattice"],
-   ex:"A new solid forming when two solutions mix is a precipitate, strong evidence of a chemical change."},
-  {id:"h7",q:"A substance melts at −95°C and boils at 56°C. What state is it at room temperature (20°C)?",a:"Liquid",w:["Solid","Gas","Plasma"],
-   ex:"20°C is above the melting point but below the boiling point, so it's a liquid."},
-  {id:"h8",q:"Oxygen melts at −218°C and boils at −183°C. What state is it at 20°C?",a:"Gas",w:["Solid","Liquid","Plasma"],
-   ex:"20°C is way above oxygen's boiling point, so it's a gas."},
-  {id:"h9",q:"Which of these is a CHANGE, not a property?",a:"Rusting",w:["Flammability","Density","Melting point"],
-   ex:"A property describes matter (like an adjective). A change is something happening (like a verb). Rusting is happening."}
-  ]},
-{ id:"models", name:"Atomic Models", badge:"Atom Historian",
-  power:{title:"Models of the Atom", pts:[
-    "Order: <b>D</b>alton's <b>T</b>eam <b>R</b>ead <b>B</b>ooks <b>C</b>arefully.",
-    "<b>Dalton</b> (1808): billiard ball, solid sphere. <b>Thomson</b> (1897): discovered the <b>electron</b>, raisin bun model.",
-    "<b>Rutherford</b> (1909): gold foil → tiny dense positive <b>nucleus</b>, atom mostly empty space.",
-    "<b>Bohr</b> (1913): electrons in fixed <b>shells</b>. <b>Chadwick</b> (1932): discovered the <b>neutron</b>.",
-    "Proton: nucleus, +1. Neutron: nucleus, 0. Electron: shells, −1, almost no mass."]},
-  qs:[
-  {id:"m1",q:"Who is credited with discovering the electron?",a:"Thomson",w:["Rutherford","Chadwick","Bohr"],
-   ex:"Thomson found the electron with cathode rays and proposed the raisin bun model. (Practice test Q11.)"},
-  {id:"m2",q:"Which scientist first proposed a dense, positively charged nucleus?",a:"Rutherford",w:["Thomson","Chadwick","Bohr"],
-   ex:"Rutherford's gold foil experiment revealed the nucleus. (Practice test Q12.)"},
-  {id:"m3",q:"Who discovered the neutron?",a:"Chadwick",w:["Dalton","Bohr","Thomson"],
-   ex:"Chadwick, 1932: a neutral particle in the nucleus with about the same mass as a proton."},
-  {id:"m4",q:"Which model pictured the atom as a solid, indivisible sphere?",a:"Dalton's billiard ball model",w:["Thomson's raisin bun model","Bohr's shell model","Rutherford's nuclear model"],
-   ex:"Dalton's 1808 model: atoms are solid spheres, like billiard balls."},
-  {id:"m5",q:"Who said electrons travel in fixed shells around the nucleus?",a:"Bohr",w:["Rutherford","Dalton","Chadwick"],
-   ex:"Bohr's shells (energy levels) are what you draw in every Bohr-Rutherford diagram."},
-  {id:"m6",sc:"Rutherford fired positive particles at thin gold foil. MOST went straight through. A few bounced right back.",q:"What did the particles that bounced back tell him?",a:"There's a tiny, dense, positive centre",w:["Atoms are solid all the way through","Electrons are positive","The gold foil was too thick"],
-   ex:"Most going through = mostly empty space. A few bouncing back = something small, dense and positive pushed them away: the nucleus."},
-  {id:"m7",q:"Which order is correct, oldest to newest?",a:"Dalton, Thomson, Rutherford, Bohr, Chadwick",w:["Thomson, Dalton, Bohr, Rutherford, Chadwick","Dalton, Rutherford, Thomson, Chadwick, Bohr","Bohr, Dalton, Thomson, Rutherford, Chadwick"],
-   ex:"Dalton's Team Read Books Carefully."},
-  {id:"m8",q:"Which particle is in the nucleus and has NO charge?",a:"Neutron",w:["Proton","Electron","Ion"],
-   ex:"Neutron = neutral. Protons are also in the nucleus but they're positive."},
-  {id:"m9",q:"Which particle has almost no mass compared to the others?",a:"Electron",w:["Proton","Neutron","Nucleus"],
-   ex:"Electrons are so light they're left out when you calculate atomic mass."}
-  ]},
-{ id:"bohr", name:"Bohr-Rutherford", badge:"Shell Builder",
-  power:{title:"Counting & Drawing", pts:[
-    "<b>Protons</b> = atomic number. <b>Electrons</b> = atomic number (neutral atom).",
-    "<b>Neutrons</b> = atomic mass (rounded) − atomic number.",
-    "Shells fill from the inside out: <b>2, 8, 8</b>. Potassium and calcium put the rest in a 4th shell.",
-    "Inside the nucleus write p⁺ and n⁰. Electrons are dots on the rings."]},
-  qs:[
-  {id:"b1",q:"What does the atomic number tell you?",a:"The number of protons",w:["The number of neutrons","Protons plus neutrons","The number of shells"],
-   ex:"Atomic number = protons. In a neutral atom, it also equals electrons."},
-  {id:"b2",q:"Chlorine: atomic number 17, atomic mass 35. How many neutrons?",a:"18",w:["17","35","52"],
-   ex:"Neutrons = mass − atomic number = 35 − 17 = 18."},
-  {id:"b3",q:"Lead: atomic number 82, atomic mass 207. How many neutrons?",a:"125",w:["82","207","289"],
-   ex:"207 − 82 = 125. This row is on the practice test table."},
-  {id:"b4",q:"Silver: atomic number 47, atomic mass 108. How many neutrons?",a:"61",w:["47","108","155"],
-   ex:"108 − 47 = 61. Also from the practice test table."},
-  {id:"b5",q:"What is the most electrons each of the first three shells can hold?",a:"2, 8, 8",w:["2, 2, 8","8, 8, 8","1, 2, 3"],
-   ex:"First shell 2, second 8, third 8. Fill from the inside out."},
-  {id:"b6",q:"Oxygen has 8 electrons. How are they arranged in shells?",a:"2, 6",w:["8","4, 4","2, 2, 4"],
-   ex:"Fill the first shell (2), then the rest go in the second shell (6)."},
-  {id:"b7",q:"Sodium has 11 electrons. How are they arranged?",a:"2, 8, 1",w:["2, 9","8, 3","2, 7, 2"],
-   ex:"2 in shell one, 8 in shell two, then 1 left over in shell three."},
-  {id:"b8",q:"Potassium has 19 electrons. How are they arranged?",a:"2, 8, 8, 1",w:["2, 8, 9","2, 9, 8","8, 8, 3"],
-   ex:"Shell three maxes out at 8, so the 19th electron starts a 4th shell."},
-  {id:"b9",q:"A neon atom (10 protons, 10 neutrons) has which electron arrangement?",a:"2, 8, a full outer shell",w:["2, 6, 2","2, 8, 1 extra","8, 2"],
-   ex:"2 + 8 = 10. A full outer shell is why neon (a noble gas) doesn't react. You draw this on the practice test."}
-  ]},
-{ id:"table", name:"Periodic Table", badge:"Table Navigator",
-  power:{title:"Reading the Periodic Table", pts:[
-    "<b>Period</b> = row. Period number = number of shells. <b>Group</b> = column; same number of valence electrons, so similar properties.",
-    "<b>Metals</b> (left): shiny, malleable, conduct. <b>Non-metals</b> (right): dull, brittle, don't conduct. <b>Metalloids</b>: along the staircase.",
-    "Group 1 alkali metals (most reactive metals) · Group 2 alkaline earth metals · Group 17 halogens (most reactive non-metals) · Group 18 noble gases (don't react).",
-    "Mendeleev left gaps for undiscovered elements and predicted their properties. Today's table is ordered by atomic number."]},
-  qs:[
-  {id:"t1",q:"A horizontal row on the periodic table is called a…",a:"Period",w:["Group","Family","Shell"],
-   ex:"Periods are rows; groups (families) are columns. The period number = number of electron shells."},
-  {id:"t2",q:"Why do elements in the same group have similar properties?",a:"They have the same number of valence electrons",w:["They have the same atomic mass","They were discovered together","They have the same number of protons"],
-   ex:"Same number of outer-shell electrons = similar chemical behaviour."},
-  {id:"t3",q:"Which best describes non-metals?",a:"Dull, brittle, do not conduct heat and electricity",w:["Dull, brittle, conduct heat and electricity","Shiny, malleable, conduct heat and electricity","Shiny, malleable, conduct heat but not electricity"],
-   ex:"Practice test Q13. Shiny, malleable and conductive describes metals."},
-  {id:"t4",q:"Which metal is in the second period and has two valence electrons?",a:"Beryllium",w:["Magnesium","Calcium","Sodium"],
-   ex:"Period 2 = two shells; group 2 = two valence electrons. Beryllium is 2, 2. Magnesium is in period 3. (Practice test Q8.)"},
-  {id:"t5",q:"Which halogen has electrons in only two shells?",a:"Fluorine",w:["Iodine","Chlorine","Bromine"],
-   ex:"Two shells = period 2. The period-2 halogen is fluorine (2, 7). (Practice test Q9.)"},
-  {id:"t6",q:"Which non-metal has four more protons than a carbon atom?",a:"Neon",w:["Oxygen","Fluorine","Nitrogen"],
-   ex:"Carbon has 6 protons; 6 + 4 = 10, which is neon. (Practice test Q10.)"},
-  {id:"t7",q:"Group 18 elements are called…",a:"Noble gases",w:["Halogens","Alkali metals","Alkaline earth metals"],
-   ex:"Noble gases have a full outer shell, so they almost never react. Think of them as snobs."},
-  {id:"t8",q:"Group 1 elements (not counting hydrogen) are the…",a:"Alkali metals",w:["Alkaline earth metals","Halogens","Metalloids"],
-   ex:"Alkali metals are the most reactive metals, and they get more reactive going down the group."},
-  {id:"t9",q:"Why were Mendeleev's gaps so important?",a:"He predicted missing elements, and they were later found",w:["They made the table look neater","They separated metals and non-metals","They showed which elements were dangerous"],
-   ex:"Gallium was discovered with properties matching his predictions almost exactly, proving the pattern was real."}
-  ]},
-{ id:"bonds", name:"Ions & Bonds", badge:"Bond Breaker",
-  power:{title:"Ions, Ionic & Covalent", pts:[
-    "Atoms want a full outer shell: <b>octet</b> (8) or <b>duet</b> (2 for H, He, Li, Be, B). Only electrons move; protons never change.",
-    "<b>Cation</b> = positive, LOST electrons (metals). <b>Anion</b> = negative, GAINED electrons (non-metals).",
-    "Ion charges by group: 1 → 1+, 2 → 2+, 13 → 3+, 15 → 3−, 16 → 2−, 17 → 1−, 18 → none.",
-    "<b>Ionic</b> = metal + non-metal, electrons TRANSFERRED. <b>Covalent</b> = non-metals, electrons SHARED (single 2, double 4, triple 6).",
-    "Ionic compounds: solid, high melting point, conduct when dissolved or melted."]},
-  qs:[
-  {id:"i1",q:"Which of these will form an anion?",a:"Oxygen",w:["Beryllium","Sodium","Helium"],
-   ex:"Oxygen is a non-metal with 6 valence electrons, so it gains 2 → O²⁻. Metals form cations; helium doesn't form ions. (Practice test Q6.)"},
-  {id:"i2",q:"Nitrogen, phosphorus, and arsenic will all have the same…",a:"Ion charge",w:["Number of electrons","Number of shells filled","Number of protons"],
-   ex:"All three are in group 15, so all gain 3 electrons → 3− ions. (Practice test Q7.)"},
-  {id:"i3",q:"A cation is…",a:"A positive ion that lost electrons",w:["A negative ion that gained electrons","A positive ion that gained protons","A neutral atom"],
-   ex:"Cations are “paws-itive.” Losing negative electrons leaves more protons than electrons."},
-  {id:"i4",q:"How many electrons does a calcium ion (Ca²⁺) have?",a:"18",w:["20","22","2"],
-   ex:"Calcium has 20 protons. 2+ means it lost 2 electrons: 20 − 2 = 18. Check: 20 − 18 = +2."},
-  {id:"i5",q:"How many electrons does a sulfide ion (S²⁻) have?",a:"18",w:["16","14","32"],
-   ex:"Sulfur has 16 protons. 2− means it gained 2: 16 + 2 = 18. From the practice test table."},
-  {id:"i6",q:"How many electrons does a magnesium ion (Mg²⁺) have?",a:"10",w:["12","14","24"],
-   ex:"Magnesium has 12 protons and lost 2 electrons: 12 − 2 = 10."},
-  {id:"i7",q:"Which of these is an ionic compound?",a:"Table salt (NaCl)",w:["Methane (CH₄)","Carbon dioxide (CO₂)","Nitrous oxide (N₂O)"],
-   ex:"Sodium is a metal, chlorine a non-metal → ionic. The others are all non-metals only. (Practice test Q15.)"},
-  {id:"i8",q:"A covalent bond forms when…",a:"Non-metal atoms share pairs of electrons",w:["A metal gives electrons to a non-metal","Two metals melt together","Protons move between atoms"],
-   ex:"Two non-metals both want electrons, so neither gives one up. They share instead."},
-  {id:"i9",q:"Which atom follows the duet rule?",a:"Hydrogen",w:["Oxygen","Chlorine","Sodium"],
-   ex:"Hydrogen is stable with just 2 electrons, because its only shell holds 2. The practice test's duet example uses hydrogen and beryllium."},
-  {id:"i10",q:"How many electrons are shared in a double bond, like O=O?",a:"4",w:["2","6","8"],
-   ex:"Single = 2 (1 pair), double = 4 (2 pairs), triple = 6 (3 pairs)."},
-  {id:"i11",q:"When do ionic compounds conduct electricity?",a:"When melted or dissolved in water",w:["Only as a solid","Never","Only when frozen"],
-   ex:"The ions have to be free to move. Solid ionic crystals don't conduct."}
-  ]},
-{ id:"naming", name:"Naming Compounds", badge:"Formula Writer",
-  power:{title:"Naming & Formulas", pts:[
-    "Step 1 always: metal in it? → <b>ionic</b>. Only non-metals? → <b>molecular</b>.",
-    "Ionic: metal name + non-metal ending in <b>-ide</b>. NO prefixes. CaCl₂ = calcium chloride.",
-    "Criss-cross: Al³⁺ + O²⁻ → Al₂O₃. Reduce if you can. Never write a 1.",
-    "Molecular prefixes: mono 1, di 2, tri 3, tetra 4, penta 5. Never put mono on the FIRST element."]},
-  qs:[
-  {id:"n1",q:"What is the formula for calcium phosphide?",a:"Ca₃P₂",w:["CaP","Ca₂P₃","CaP₂"],
-   ex:"Ca²⁺ and P³⁻. Criss-cross: Ca gets 3, P gets 2 → Ca₃P₂. (Practice test Q19a.)"},
-  {id:"n2",q:"What is the formula for sodium nitride?",a:"Na₃N",w:["NaN","NaN₃","Na₂N₃"],
-   ex:"Na⁺ and N³⁻. Criss-cross: Na gets 3, N gets 1 (not written) → Na₃N."},
-  {id:"n3",q:"What is the formula for aluminum iodide?",a:"AlI₃",w:["Al₃I","AlI","Al₂I₃"],
-   ex:"Al³⁺ and I⁻. Criss-cross: Al gets 1, I gets 3 → AlI₃."},
-  {id:"n4",q:"Name P₂O₃.",a:"Diphosphorus trioxide",w:["Phosphorus oxide","Diphosphorus trioxygen","Phosphorus trioxide"],
-   ex:"Two non-metals → molecular → prefixes. 2 P = diphosphorus, 3 O = trioxide."},
-  {id:"n5",q:"Name LiF.",a:"Lithium fluoride",w:["Monolithium monofluoride","Lithium fluorine","Lithium monofluoride"],
-   ex:"Lithium is a metal → ionic → no prefixes. Fluorine becomes fluoride."},
-  {id:"n6",q:"Name NSe₂.",a:"Nitrogen diselenide",w:["Mononitrogen diselenide","Nitrogen selenide","Dinitrogen selenide"],
-   ex:"Molecular. 1 N (no mono on the first element) + 2 Se = diselenide."},
-  {id:"n7",q:"Name K₂S.",a:"Potassium sulfide",w:["Dipotassium sulfide","Potassium sulfur","Potassium disulfide"],
-   ex:"Potassium is a metal → ionic → no prefixes, and the subscript 2 isn't said."},
-  {id:"n8",q:"Name CCl₄.",a:"Carbon tetrachloride",w:["Monocarbon tetrachloride","Carbon chloride","Tetracarbon chloride"],
-   ex:"Molecular. No mono on carbon, tetra for 4 chlorines."},
-  {id:"n9",q:"What is the correct name for CO?",a:"Carbon monoxide",w:["Monocarbon monoxide","Carbon oxide","Monocarbon oxide"],
-   ex:"Mono is never used on the first element, but it IS used on the second one when there's just one."},
-  {id:"n10",q:"Which is an ionic compound name?",a:"Magnesium oxide",w:["Dinitrogen tetroxide","Sulfur trioxide","Carbon dioxide"],
-   ex:"Magnesium is a metal. The others have prefixes because they're all non-metals."}
-  ]},
-{ id:"boss", name:"BOSS: Unit Test", badge:"Chem Champion", boss:true,
-  power:{title:"Boss: Practice Test Mash-Up", pts:[
-    "Only <b>2 hearts</b>. These come from the hardest parts of the practice unit test.",
-    "Ions: count electrons, decide anion or cation.",
-    "Bonding: metal + non-metal = transfer (ionic). Non-metal + non-metal = share (covalent).",
-    "The ice cream question: classify ingredients and describe particles."]},
-  qs:[
-  {id:"x1",sc:"The class makes ice cream: a bag of liquid ingredients turns into solid ice cream.",q:"What kind of change is this?",a:"Physical: freezing",w:["Chemical: a new substance forms","Physical: condensation","Chemical: a precipitate forms"],
-   ex:"Liquid → solid is freezing, a change of state. Still the same ingredients."},
-  {id:"x2",sc:"Same ice cream bag, now solid.",q:"How do the particles in the SOLID ice cream behave?",a:"Packed closely, vibrating in fixed positions",w:["Far apart, moving freely","Close together, sliding past each other","Not moving at all"],
-   ex:"From the answer key: solid particles are compacted with little space and vibrate in place. Liquid particles flow past each other."},
-  {id:"x3",sc:"Ice cream ingredient: table salt (NaCl).",q:"Classify table salt.",a:"Pure substance: compound",w:["Pure substance: element","Homogeneous mixture","Heterogeneous mixture"],
-   ex:"Sodium and chlorine chemically combined in a fixed ratio = compound."},
-  {id:"x4",q:"A nitrogen ion forms. What is it?",a:"N³⁻, an anion with 10 electrons",w:["N³⁺, a cation with 4 electrons","N⁵⁻, an anion with 12 electrons","N⁺, a cation with 6 electrons"],
-   ex:"Nitrogen (7 electrons, 5 valence) gains 3 → N³⁻ with 10 electrons. Gained = anion. (Practice test Q16c.)"},
-  {id:"x5",q:"A calcium ion forms. What is it?",a:"Ca²⁺, a cation",w:["Ca²⁻, an anion","Ca⁶⁻, an anion","Ca⁺, a cation"],
-   ex:"Calcium is in group 2: it loses its 2 valence electrons → Ca²⁺. Lost = cation. (Practice test Q16b.)"},
-  {id:"x6",q:"Magnesium bonds with fluorine. What forms?",a:"Magnesium fluoride, MgF₂",w:["Magnesium fluoride, MgF","Magnesium difluoride, Mg₂F","Magnesium fluorine, MgF₂"],
-   ex:"Mg gives away 2 electrons, each F takes 1, so you need two F atoms. Ionic, no prefix. (Practice test Q23a.)"},
-  {id:"x7",q:"Hydrogen bonds with chlorine. What kind of bond forms?",a:"Covalent: they share a pair of electrons (HCl)",w:["Ionic: hydrogen gives chlorine an electron","Ionic: chlorine gives hydrogen an electron","No bond: both are non-metals"],
-   ex:"Two non-metals share. H gets its duet, Cl gets its octet. Hydrogen chloride, HCl. (Practice test Q23b.)"},
-  {id:"x8",q:"Which defines a heterogeneous mixture?",a:"A mixture where the different parts can be seen",w:["A mixture that's the same throughout","Two elements chemically bonded","A pure substance with one type of atom"],
-   ex:"From the answer key: in a heterogeneous mixture the different phases are evident."},
-  {id:"x9",q:"Which defines an ionic bond?",a:"The attraction between oppositely charged ions",w:["Two atoms sharing electrons","Two metals melting together","Protons moving between atoms"],
-   ex:"From the answer key: the electrostatic attraction between a cation and an anion."}
-  ]},
-/* ---------- BONUS: classic Unit 1 test traps (not from his notes: none were scanned for Chemistry) ---------- */
-{ id:"traps", name:"Common Mistakes", badge:"Trap Dodger", bonus:true,
-  power:{title:"Classic Unit 1 Traps", pts:[
-    "These are the mistakes students make most on Unit 1 tests. Spot the trap, keep the marks.",
-    "<b>Naming:</b> metal in the formula → ionic → <b>no prefixes</b>. Only non-metals → prefixes, but <b>never mono on the first element</b> (CO = carbon monoxide).",
-    "<b>Criss-cross</b>, then <b>reduce</b> (Ca₂O₂ → CaO), and <b>never write a 1</b> (NaCl, not Na₁Cl₁).",
-    "<b>Neutrons</b> = <b>rounded</b> atomic mass − atomic number. <b>Ions</b>: protons never change, only electrons. Gain electrons → negative.",
-    "<b>Dissolving and boiling are physical</b>: no new substance. Bubbles from boiling are still water.",
-    "<b>O₂ is an element</b>: one kind of atom, even though it's a molecule."]},
-  qs:[
-  {id:"cm1",q:"What is the name of CO?",a:"Carbon monoxide",w:["Monocarbon monoxide","Carbon oxide","Carbon dioxide"],
-   ex:"Molecular, so use prefixes, but never put mono on the first element. One oxygen = monoxide."},
-  {id:"cm2",q:"What is the name of MgCl₂?",a:"Magnesium chloride",w:["Magnesium dichloride","Monomagnesium dichloride","Magnesium chlorine"],
-   ex:"Mg is a metal, so it's ionic: no prefixes. The non-metal ends in -ide."},
-  {id:"cm3",q:"Ca²⁺ and O²⁻ combine. What is the formula?",a:"CaO",w:["Ca₂O₂","CaO₂","Ca₂O"],
-   ex:"Criss-cross gives Ca₂O₂. Always reduce: CaO. The charges already balance (+2 and −2)."},
-  {id:"cm4",q:"Na⁺ and Cl⁻ combine. What is the formula?",a:"NaCl",w:["Na₁Cl₁","NaCl₂","Na₂Cl"],
-   ex:"Never write a 1 as a subscript. One of each = NaCl."},
-  {id:"cm5",q:"Al³⁺ and O²⁻ combine. What is the formula?",a:"Al₂O₃",w:["Al₃O₂","AlO","Al₂O₂"],
-   ex:"Criss-cross the charge numbers: Al gets O's 2, O gets Al's 3 → Al₂O₃. Check: 2 × (+3) = +6 and 3 × (−2) = −6."},
-  {id:"cm6",q:"What is the name of K₂S?",a:"Potassium sulfide",w:["Potassium sulfur","Dipotassium sulfide","Potassium sulfate"],
-   ex:"Ionic (K is a metal): no prefixes, and the non-metal changes its ending to -ide: sulfur → sulfide."},
-  {id:"cm7",q:"Chlorine has atomic number 17 and atomic mass 35.45. How many neutrons?",a:"18",w:["18.45","35","17"],
-   ex:"Round the mass first: 35.45 → 35. Then 35 − 17 = 18. Neutrons are always a whole number."},
-  {id:"cm8",q:"Mg²⁺ (atomic number 12) has how many protons and electrons?",a:"12 protons, 10 electrons",w:["10 protons, 10 electrons","12 protons, 14 electrons","14 protons, 12 electrons"],
-   ex:"Protons never change: 12. A 2+ charge means it LOST 2 electrons: 12 − 2 = 10. Check: 12 − 10 = +2."},
-  {id:"cm9",q:"An atom gains 2 electrons. What does it become?",a:"A 2− anion",w:["A 2+ cation","A 2+ anion","A 2− cation"],
-   ex:"Electrons are negative, so gaining them makes the atom negative. Negative ion = anion."},
-  {id:"cm10",sc:"You stir sugar into tea and it disappears.",q:"What kind of change is this?",a:"Physical: no new substance forms",w:["Chemical: the sugar is gone","Chemical: it can't be undone","Neither"],
-   ex:"The sugar is still there, just dissolved (taste it!). Dissolving is physical."},
-  {id:"cm11",sc:"A pot of water boils and makes lots of bubbles.",q:"Are the bubbles evidence of a chemical change?",a:"No: the bubbles are water vapour, so boiling is physical",w:["Yes: bubbles always mean a new gas","Yes: heat was added","Yes: it's hard to reverse"],
-   ex:"Gas bubbles only count as evidence when a NEW gas forms. Boiling water is still water: a change of state."},
-  {id:"cm12",q:"Is O₂ an element or a compound?",a:"An element: it has only one kind of atom",w:["A compound: it has two atoms","A compound: it's a molecule","A mixture"],
-   ex:"A compound needs two or more DIFFERENT elements. O₂ is two oxygen atoms, still only oxygen."},
-  {id:"cm13",q:"Calcium has 20 electrons. How do they fill the shells?",a:"2, 8, 8, 2",w:["2, 8, 10","2, 18","8, 8, 4"],
-   ex:"Fill 2, 8, 8, then the rest (2) goes in a 4th shell, just like the class note for K and Ca."},
-  {id:"cm14",q:"An element in period 3 has how many electron shells?",a:"3",w:["8","1","It depends on the group"],
-   ex:"Period number = number of shells. Group (column) tells you the valence electrons, not the shells."},
-  {id:"cm15",q:"In a molecular (covalent) compound, what happens to the electrons?",a:"They are shared between non-metals",w:["They are transferred from a metal to a non-metal","Both atoms lose them","They turn into protons"],
-   ex:"Shared = molecular (non-metals only). Transferred = ionic (metal + non-metal)."}
-  ]}
+/* ============ CONTENT (from the teacher's SNC1W Unit 1 Chemistry class text and practice unit test) ============
+   Rebuilt from the old Chemistry Obby stages: same questions and explanations, now one deck per stage. */
+const DECKS=[
+{id:"particles",code:"1a",lesson:"1.1",title:"Particles & States",cards:[
+ {t:'r',h:"Particles & States",b:"<ul><li><b>Matter</b> has mass and takes up space. Light and heat are NOT matter.</li><li>Particle theory: all matter is made of particles · same substance = identical particles · always moving (faster when hotter) · they <b>attract</b> each other · there are spaces between them.</li><li><b>Solid</b>: definite shape + fixed volume, particles vibrate in place. <b>Liquid</b>: takes container's shape, fixed volume, particles slide. <b>Gas</b>: fills container, particles far apart.</li></ul>"},
+ {t:'q',id:"p1",q:"Which of these is NOT matter?",o:["Light", "Air", "Water", "Your desk"],why:"Light has energy but no mass, so it isn't matter. Air has mass, even though you can't see it."},
+ {t:'q',id:"p2",q:"Which is NOT a key point of the particle theory of matter?",o:["Particles naturally repel one another", "All matter is made up of particles", "Particles are in constant motion", "There are spaces between particles"],why:"Straight off the practice test. Particles ATTRACT each other, and more strongly when they're closer together."},
+ {t:'q',id:"p3",q:"What happens to particles when a substance is heated?",o:["They move faster", "They get bigger", "They stop moving", "They turn into new particles"],why:"More energy = faster particles. The particles themselves don't grow or change into something new."},
+ {t:'q',id:"p4",q:"A solid has…",o:["a definite shape and a definite volume", "an indefinite shape and a definite volume", "an indefinite shape and an indefinite volume", "a definite shape and an indefinite volume"],why:"Solid particles are packed tightly in a fixed pattern, so both shape and volume stay put. (Practice test question 14.)"},
+ {t:'q',id:"p5",q:"Why can a gas be squeezed into a smaller container but a solid can't?",o:["Gas particles have lots of space between them", "Gas particles are smaller", "Solid particles move faster", "Gases aren't made of particles"],why:"Gas particles are far apart, so there's empty space to squeeze out. Solid particles are already packed tight."},
+ {t:'r',h:"Particle Theory & States",b:"<ul><li>Energy IN: melting, evaporation, sublimation (solid → gas). Energy OUT: freezing, condensation, deposition (gas → solid).</li><li>Every change of state is a <b>physical</b> change.</li></ul>"},
+ {t:'q',id:"p6",q:"Which change of state is this?",o:["Deposition", "Freezing", "Condensation", "Sublimation"],why:"Gas → solid with no liquid stage = deposition. Energy is being removed.",sc:"Overnight, frost forms on a car windshield straight from water vapour in the air."},
+ {t:'q',id:"p7",q:"Which change of state is this?",o:["Sublimation", "Evaporation", "Melting", "Deposition"],why:"Solid → gas with no liquid in between = sublimation. Energy is being added.",sc:"Dry ice (solid carbon dioxide) disappears into a gas at room temperature."},
+ {t:'q',id:"p8",q:"Which change of state is this?",o:["Condensation", "Evaporation", "Melting", "Deposition"],why:"Water vapour in the air (gas) cools on the glass and turns to liquid: condensation.",sc:"Water droplets form on the outside of a cold glass of pop."},
+ {t:'q',id:"p9",q:"When ice melts, what kind of change is it?",o:["Physical: it's still water, just a new state", "Chemical: a new substance forms", "Chemical: energy is added", "Physical: the water molecules break apart"],why:"Melted ice is made of exactly the same H₂O molecules as frozen ice. Changes of state are always physical."}
+]},
+{id:"classify",code:"1b",lesson:"1.1",title:"Classifying Matter",cards:[
+ {t:'r',h:"Classifying Matter",b:"<ul><li><b>Pure substance</b> = one kind of particle. <b>Element</b>: one type of atom (He, Fe, O₂). <b>Compound</b>: elements chemically combined (H₂O, NaCl, CO₂).</li><li><b>Mixture</b> = substances physically combined. <b>Homogeneous</b>: looks the same throughout (salt water, air). <b>Heterogeneous</b>: parts visible (soil, trail mix).</li></ul>"},
+ {t:'q',id:"c1",q:"Carbon dioxide, nickel, and nitrogen are all examples of…",o:["Pure substances", "Elements", "Compounds", "Mixtures"],why:"Nickel and nitrogen are elements but CO₂ is a compound. The only label that fits all three is pure substance. (Practice test Q1.)"},
+ {t:'q',id:"c2",q:"Methane (CH₄), carbon dioxide, and water are all examples of…",o:["Compounds", "Elements", "Mixtures", "Alloys"],why:"Each one is two or more elements chemically combined, so each is a compound. (Practice test Q2.)"},
+ {t:'q',id:"c3",q:"What is an element?",o:["A pure substance made of only one type of atom", "Two elements chemically bonded", "Any substance that dissolves", "A mixture you can't see through"],why:"Every element is on the periodic table. Two or more elements bonded together make a compound."},
+ {t:'q',id:"c4",q:"Classify sugar.",o:["Pure substance: compound", "Pure substance: element", "Homogeneous mixture", "Heterogeneous mixture"],why:"One kind of particle made from three elements chemically combined (C, H, O) = compound. From the practice test's ice cream question.",sc:"Ice cream ingredient: sugar (C₆H₁₂O₆)."},
+ {t:'q',id:"c5",q:"Classify milk.",o:["Homogeneous mixture", "Heterogeneous mixture", "Compound", "Element"],why:"The practice test answer key calls milk a homogeneous mixture: you can't see the separate parts.",sc:"Ice cream ingredient: milk. Every spoonful looks the same."},
+ {t:'r',h:"Pure Substances & Mixtures",b:"<ul><li>Mixture types: <b>mechanical</b> (parts visible) · <b>solution</b> (dissolved evenly) · <b>suspension</b> (cloudy, settles out) · <b>colloid</b> (cloudy, won't separate: milk, ketchup).</li></ul>"},
+ {t:'q',id:"c6",q:"Classify the sprinkles.",o:["Heterogeneous mixture", "Homogeneous mixture", "Compound", "Element"],why:"You can see the different colours and pieces, so it's heterogeneous.",sc:"Ice cream topping: rainbow sprinkles."},
+ {t:'q',id:"c7",q:"Salt dissolved evenly in water is a…",o:["Solution", "Suspension", "Colloid", "Mechanical mixture"],why:"One substance dissolved evenly in another, and you can't see the separate parts = solution."},
+ {t:'q',id:"c8",q:"What type of mixture is it?",o:["Suspension", "Solution", "Colloid", "Element"],why:"Cloudy AND settles out (or can be filtered) = suspension.",sc:"Muddy river water looks cloudy, but if you leave it still, the dirt settles to the bottom."},
+ {t:'q',id:"c9",q:"Milk and ketchup are cloudy, and their parts never settle out. They are…",o:["Colloids", "Suspensions", "Solutions", "Compounds"],why:"A colloid's particles are so tiny they can't easily be separated. Suspensions settle; colloids don't."}
+]},
+{id:"changes",code:"1.2",lesson:"1.2–1.3",title:"Properties & Changes",cards:[
+ {t:'r',h:"Properties & Changes",b:"<ul><li>The test: does it make a NEW substance? No → <b>physical</b>. Yes → <b>chemical</b>.</li><li>Physical properties: colour, state, hardness, density, melting/boiling point, conductivity, smell, clarity.</li><li>Chemical properties: flammability, reactivity with water, acid or air, toxicity.</li></ul>"},
+ {t:'q',id:"h1",q:"“Diamonds have a hardness of 10 on the Mohs scale.” This is a…",o:["Physical property", "Chemical property", "Chemical change", "Physical change"],why:"You can test hardness without turning diamond into something new. (Practice test Q17.)"},
+ {t:'q',id:"h2",q:"“Sodium azide in airbags decomposes rapidly to form nitrogen gas.” This is a…",o:["Chemical property", "Physical property", "Change of state", "Mixture"],why:"It describes the substance turning into a NEW substance (nitrogen gas), so it's chemical."},
+ {t:'q',id:"h3",q:"“Ethyl propanoate smells like pineapples.” This is a…",o:["Physical property", "Chemical property", "Chemical change", "Precipitate"],why:"Smelling something doesn't change it into a new substance. The answer key marks this one P."},
+ {t:'q',id:"h4",q:"Which one involves a chemical change?",o:["Two liquids mix and a gas is produced", "Freezing liquid water to ice", "Ice sublimates to water vapour", "Cutting a cake into slices"],why:"Gas forming (bubbles) is evidence of a new substance. The others are all physical. (Practice test Q3.)"},
+ {t:'q',id:"h5",q:"Which one does NOT involve a chemical change?",o:["Water boils to a gas", "Mixing two liquids and a solid forms", "Baking a cake at 350°C", "Colourful lights from fireworks"],why:"Boiling is a change of state, so it's physical. A solid forming is a precipitate, baking makes a new substance, fireworks give off light. (Practice test Q4.)"},
+ {t:'r',h:"Physical vs Chemical",b:"<ul><li>Clues of a chemical change: colour change, new odour, gas (bubbles), <b>precipitate</b> (new solid), heat/light/sound, hard to reverse.</li><li>State at a temperature: below melting point = solid · between = liquid · above boiling point = gas.</li></ul>"},
+ {t:'q',id:"h6",q:"Two clear solutions are mixed and a cloudy yellow solid sinks to the bottom. That solid is called a…",o:["Precipitate", "Colloid", "Suspension", "Crystal lattice"],why:"A new solid forming when two solutions mix is a precipitate, strong evidence of a chemical change."},
+ {t:'q',id:"h7",q:"A substance melts at −95°C and boils at 56°C. What state is it at room temperature (20°C)?",o:["Liquid", "Solid", "Gas", "Plasma"],why:"20°C is above the melting point but below the boiling point, so it's a liquid."},
+ {t:'q',id:"h8",q:"Oxygen melts at −218°C and boils at −183°C. What state is it at 20°C?",o:["Gas", "Solid", "Liquid", "Plasma"],why:"20°C is way above oxygen's boiling point, so it's a gas."},
+ {t:'q',id:"h9",q:"Which of these is a CHANGE, not a property?",o:["Rusting", "Flammability", "Density", "Melting point"],why:"A property describes matter (like an adjective). A change is something happening (like a verb). Rusting is happening."}
+]},
+{id:"models",code:"1.4",lesson:"1.4",title:"Atomic Models",cards:[
+ {t:'r',h:"Atomic Models",b:"<ul><li>Order: <b>D</b>alton's <b>T</b>eam <b>R</b>ead <b>B</b>ooks <b>C</b>arefully.</li><li><b>Dalton</b> (1808): billiard ball, solid sphere. <b>Thomson</b> (1897): discovered the <b>electron</b>, raisin bun model.</li><li><b>Rutherford</b> (1909): gold foil → tiny dense positive <b>nucleus</b>, atom mostly empty space.</li></ul>"},
+ {t:'q',id:"m1",q:"Who is credited with discovering the electron?",o:["Thomson", "Rutherford", "Chadwick", "Bohr"],why:"Thomson found the electron with cathode rays and proposed the raisin bun model. (Practice test Q11.)"},
+ {t:'q',id:"m2",q:"Which scientist first proposed a dense, positively charged nucleus?",o:["Rutherford", "Thomson", "Chadwick", "Bohr"],why:"Rutherford's gold foil experiment revealed the nucleus. (Practice test Q12.)"},
+ {t:'q',id:"m3",q:"Who discovered the neutron?",o:["Chadwick", "Dalton", "Bohr", "Thomson"],why:"Chadwick, 1932: a neutral particle in the nucleus with about the same mass as a proton."},
+ {t:'q',id:"m4",q:"Which model pictured the atom as a solid, indivisible sphere?",o:["Dalton's billiard ball model", "Thomson's raisin bun model", "Bohr's shell model", "Rutherford's nuclear model"],why:"Dalton's 1808 model: atoms are solid spheres, like billiard balls."},
+ {t:'q',id:"m5",q:"Who said electrons travel in fixed shells around the nucleus?",o:["Bohr", "Rutherford", "Dalton", "Chadwick"],why:"Bohr's shells (energy levels) are what you draw in every Bohr-Rutherford diagram."},
+ {t:'r',h:"Models of the Atom",b:"<ul><li><b>Bohr</b> (1913): electrons in fixed <b>shells</b>. <b>Chadwick</b> (1932): discovered the <b>neutron</b>.</li><li>Proton: nucleus, +1. Neutron: nucleus, 0. Electron: shells, −1, almost no mass.</li></ul>"},
+ {t:'q',id:"m6",q:"What did the particles that bounced back tell him?",o:["There's a tiny, dense, positive centre", "Atoms are solid all the way through", "Electrons are positive", "The gold foil was too thick"],why:"Most going through = mostly empty space. A few bouncing back = something small, dense and positive pushed them away: the nucleus.",sc:"Rutherford fired positive particles at thin gold foil. MOST went straight through. A few bounced right back."},
+ {t:'q',id:"m7",q:"Which order is correct, oldest to newest?",o:["Dalton, Thomson, Rutherford, Bohr, Chadwick", "Thomson, Dalton, Bohr, Rutherford, Chadwick", "Dalton, Rutherford, Thomson, Chadwick, Bohr", "Bohr, Dalton, Thomson, Rutherford, Chadwick"],why:"Dalton's Team Read Books Carefully."},
+ {t:'q',id:"m8",q:"Which particle is in the nucleus and has NO charge?",o:["Neutron", "Proton", "Electron", "Ion"],why:"Neutron = neutral. Protons are also in the nucleus but they're positive."},
+ {t:'q',id:"m9",q:"Which particle has almost no mass compared to the others?",o:["Electron", "Proton", "Neutron", "Nucleus"],why:"Electrons are so light they're left out when you calculate atomic mass."}
+]},
+{id:"bohr",code:"1.5",lesson:"1.5",title:"Bohr-Rutherford",cards:[
+ {t:'r',h:"Bohr-Rutherford",b:"<ul><li><b>Protons</b> = atomic number. <b>Electrons</b> = atomic number (neutral atom).</li><li><b>Neutrons</b> = atomic mass (rounded) − atomic number.</li></ul>"},
+ {t:'q',id:"b1",q:"What does the atomic number tell you?",o:["The number of protons", "The number of neutrons", "Protons plus neutrons", "The number of shells"],why:"Atomic number = protons. In a neutral atom, it also equals electrons."},
+ {t:'q',id:"b2",q:"Chlorine: atomic number 17, atomic mass 35. How many neutrons?",o:["18", "17", "35", "52"],why:"Neutrons = mass − atomic number = 35 − 17 = 18."},
+ {t:'q',id:"b3",q:"Lead: atomic number 82, atomic mass 207. How many neutrons?",o:["125", "82", "207", "289"],why:"207 − 82 = 125. This row is on the practice test table."},
+ {t:'q',id:"b4",q:"Silver: atomic number 47, atomic mass 108. How many neutrons?",o:["61", "47", "108", "155"],why:"108 − 47 = 61. Also from the practice test table."},
+ {t:'q',id:"b5",q:"What is the most electrons each of the first three shells can hold?",o:["2, 8, 8", "2, 2, 8", "8, 8, 8", "1, 2, 3"],why:"First shell 2, second 8, third 8. Fill from the inside out."},
+ {t:'r',h:"Counting & Drawing",b:"<ul><li>Shells fill from the inside out: <b>2, 8, 8</b>. Potassium and calcium put the rest in a 4th shell.</li><li>Inside the nucleus write p⁺ and n⁰. Electrons are dots on the rings.</li></ul>"},
+ {t:'q',id:"b6",q:"Oxygen has 8 electrons. How are they arranged in shells?",o:["2, 6", "8", "4, 4", "2, 2, 4"],why:"Fill the first shell (2), then the rest go in the second shell (6)."},
+ {t:'q',id:"b7",q:"Sodium has 11 electrons. How are they arranged?",o:["2, 8, 1", "2, 9", "8, 3", "2, 7, 2"],why:"2 in shell one, 8 in shell two, then 1 left over in shell three."},
+ {t:'q',id:"b8",q:"Potassium has 19 electrons. How are they arranged?",o:["2, 8, 8, 1", "2, 8, 9", "2, 9, 8", "8, 8, 3"],why:"Shell three maxes out at 8, so the 19th electron starts a 4th shell."},
+ {t:'q',id:"b9",q:"A neon atom (10 protons, 10 neutrons) has which electron arrangement?",o:["2, 8, a full outer shell", "2, 6, 2", "2, 8, 1 extra", "8, 2"],why:"2 + 8 = 10. A full outer shell is why neon (a noble gas) doesn't react. You draw this on the practice test."}
+]},
+{id:"table",code:"1.6",lesson:"1.6",title:"Periodic Table",cards:[
+ {t:'r',h:"Periodic Table",b:"<ul><li><b>Period</b> = row. Period number = number of shells. <b>Group</b> = column; same number of valence electrons, so similar properties.</li><li><b>Metals</b> (left): shiny, malleable, conduct. <b>Non-metals</b> (right): dull, brittle, don't conduct. <b>Metalloids</b>: along the staircase.</li></ul>"},
+ {t:'q',id:"t1",q:"A horizontal row on the periodic table is called a…",o:["Period", "Group", "Family", "Shell"],why:"Periods are rows; groups (families) are columns. The period number = number of electron shells."},
+ {t:'q',id:"t2",q:"Why do elements in the same group have similar properties?",o:["They have the same number of valence electrons", "They have the same atomic mass", "They were discovered together", "They have the same number of protons"],why:"Same number of outer-shell electrons = similar chemical behaviour."},
+ {t:'q',id:"t3",q:"Which best describes non-metals?",o:["Dull, brittle, do not conduct heat and electricity", "Dull, brittle, conduct heat and electricity", "Shiny, malleable, conduct heat and electricity", "Shiny, malleable, conduct heat but not electricity"],why:"Practice test Q13. Shiny, malleable and conductive describes metals."},
+ {t:'q',id:"t4",q:"Which metal is in the second period and has two valence electrons?",o:["Beryllium", "Magnesium", "Calcium", "Sodium"],why:"Period 2 = two shells; group 2 = two valence electrons. Beryllium is 2, 2. Magnesium is in period 3. (Practice test Q8.)"},
+ {t:'q',id:"t5",q:"Which halogen has electrons in only two shells?",o:["Fluorine", "Iodine", "Chlorine", "Bromine"],why:"Two shells = period 2. The period-2 halogen is fluorine (2, 7). (Practice test Q9.)"},
+ {t:'r',h:"Reading the Periodic Table",b:"<ul><li>Group 1 alkali metals (most reactive metals) · Group 2 alkaline earth metals · Group 17 halogens (most reactive non-metals) · Group 18 noble gases (don't react).</li><li>Mendeleev left gaps for undiscovered elements and predicted their properties. Today's table is ordered by atomic number.</li></ul>"},
+ {t:'q',id:"t6",q:"Which non-metal has four more protons than a carbon atom?",o:["Neon", "Oxygen", "Fluorine", "Nitrogen"],why:"Carbon has 6 protons; 6 + 4 = 10, which is neon. (Practice test Q10.)"},
+ {t:'q',id:"t7",q:"Group 18 elements are called…",o:["Noble gases", "Halogens", "Alkali metals", "Alkaline earth metals"],why:"Noble gases have a full outer shell, so they almost never react. Think of them as snobs."},
+ {t:'q',id:"t8",q:"Group 1 elements (not counting hydrogen) are the…",o:["Alkali metals", "Alkaline earth metals", "Halogens", "Metalloids"],why:"Alkali metals are the most reactive metals, and they get more reactive going down the group."},
+ {t:'q',id:"t9",q:"Why were Mendeleev's gaps so important?",o:["He predicted missing elements, and they were later found", "They made the table look neater", "They separated metals and non-metals", "They showed which elements were dangerous"],why:"Gallium was discovered with properties matching his predictions almost exactly, proving the pattern was real."}
+]},
+{id:"bonds",code:"1.7",lesson:"1.7–1.8",title:"Ions & Bonds",cards:[
+ {t:'r',h:"Ions & Bonds",b:"<ul><li>Atoms want a full outer shell: <b>octet</b> (8) or <b>duet</b> (2 for H, He, Li, Be, B). Only electrons move; protons never change.</li><li><b>Cation</b> = positive, LOST electrons (metals). <b>Anion</b> = negative, GAINED electrons (non-metals).</li><li>Ion charges by group: 1 → 1+, 2 → 2+, 13 → 3+, 15 → 3−, 16 → 2−, 17 → 1−, 18 → none.</li></ul>"},
+ {t:'q',id:"i1",q:"Which of these will form an anion?",o:["Oxygen", "Beryllium", "Sodium", "Helium"],why:"Oxygen is a non-metal with 6 valence electrons, so it gains 2 → O²⁻. Metals form cations; helium doesn't form ions. (Practice test Q6.)"},
+ {t:'q',id:"i2",q:"Nitrogen, phosphorus, and arsenic will all have the same…",o:["Ion charge", "Number of electrons", "Number of shells filled", "Number of protons"],why:"All three are in group 15, so all gain 3 electrons → 3− ions. (Practice test Q7.)"},
+ {t:'q',id:"i3",q:"A cation is…",o:["A positive ion that lost electrons", "A negative ion that gained electrons", "A positive ion that gained protons", "A neutral atom"],why:"Cations are “paws-itive.” Losing negative electrons leaves more protons than electrons."},
+ {t:'q',id:"i4",q:"How many electrons does a calcium ion (Ca²⁺) have?",o:["18", "20", "22", "2"],why:"Calcium has 20 protons. 2+ means it lost 2 electrons: 20 − 2 = 18. Check: 20 − 18 = +2."},
+ {t:'q',id:"i5",q:"How many electrons does a sulfide ion (S²⁻) have?",o:["18", "16", "14", "32"],why:"Sulfur has 16 protons. 2− means it gained 2: 16 + 2 = 18. From the practice test table."},
+ {t:'q',id:"i6",q:"How many electrons does a magnesium ion (Mg²⁺) have?",o:["10", "12", "14", "24"],why:"Magnesium has 12 protons and lost 2 electrons: 12 − 2 = 10."},
+ {t:'r',h:"Ions, Ionic & Covalent",b:"<ul><li><b>Ionic</b> = metal + non-metal, electrons TRANSFERRED. <b>Covalent</b> = non-metals, electrons SHARED (single 2, double 4, triple 6).</li><li>Ionic compounds: solid, high melting point, conduct when dissolved or melted.</li></ul>"},
+ {t:'q',id:"i7",q:"Which of these is an ionic compound?",o:["Table salt (NaCl)", "Methane (CH₄)", "Carbon dioxide (CO₂)", "Nitrous oxide (N₂O)"],why:"Sodium is a metal, chlorine a non-metal → ionic. The others are all non-metals only. (Practice test Q15.)"},
+ {t:'q',id:"i8",q:"A covalent bond forms when…",o:["Non-metal atoms share pairs of electrons", "A metal gives electrons to a non-metal", "Two metals melt together", "Protons move between atoms"],why:"Two non-metals both want electrons, so neither gives one up. They share instead."},
+ {t:'q',id:"i9",q:"Which atom follows the duet rule?",o:["Hydrogen", "Oxygen", "Chlorine", "Sodium"],why:"Hydrogen is stable with just 2 electrons, because its only shell holds 2. The practice test's duet example uses hydrogen and beryllium."},
+ {t:'q',id:"i10",q:"How many electrons are shared in a double bond, like O=O?",o:["4", "2", "6", "8"],why:"Single = 2 (1 pair), double = 4 (2 pairs), triple = 6 (3 pairs)."},
+ {t:'q',id:"i11",q:"When do ionic compounds conduct electricity?",o:["When melted or dissolved in water", "Only as a solid", "Never", "Only when frozen"],why:"The ions have to be free to move. Solid ionic crystals don't conduct."}
+]},
+{id:"naming",code:"1.9",lesson:"1.9",title:"Naming Compounds",cards:[
+ {t:'r',h:"Naming Compounds",b:"<ul><li>Step 1 always: metal in it? → <b>ionic</b>. Only non-metals? → <b>molecular</b>.</li><li>Ionic: metal name + non-metal ending in <b>-ide</b>. NO prefixes. CaCl₂ = calcium chloride.</li></ul>"},
+ {t:'q',id:"n1",q:"What is the formula for calcium phosphide?",o:["Ca₃P₂", "CaP", "Ca₂P₃", "CaP₂"],why:"Ca²⁺ and P³⁻. Criss-cross: Ca gets 3, P gets 2 → Ca₃P₂. (Practice test Q19a.)"},
+ {t:'q',id:"n2",q:"What is the formula for sodium nitride?",o:["Na₃N", "NaN", "NaN₃", "Na₂N₃"],why:"Na⁺ and N³⁻. Criss-cross: Na gets 3, N gets 1 (not written) → Na₃N."},
+ {t:'q',id:"n3",q:"What is the formula for aluminum iodide?",o:["AlI₃", "Al₃I", "AlI", "Al₂I₃"],why:"Al³⁺ and I⁻. Criss-cross: Al gets 1, I gets 3 → AlI₃."},
+ {t:'q',id:"n4",q:"Name P₂O₃.",o:["Diphosphorus trioxide", "Phosphorus oxide", "Diphosphorus trioxygen", "Phosphorus trioxide"],why:"Two non-metals → molecular → prefixes. 2 P = diphosphorus, 3 O = trioxide."},
+ {t:'q',id:"n5",q:"Name LiF.",o:["Lithium fluoride", "Monolithium monofluoride", "Lithium fluorine", "Lithium monofluoride"],why:"Lithium is a metal → ionic → no prefixes. Fluorine becomes fluoride."},
+ {t:'r',h:"Naming & Formulas",b:"<ul><li>Criss-cross: Al³⁺ + O²⁻ → Al₂O₃. Reduce if you can. Never write a 1.</li><li>Molecular prefixes: mono 1, di 2, tri 3, tetra 4, penta 5. Never put mono on the FIRST element.</li></ul>"},
+ {t:'q',id:"n6",q:"Name NSe₂.",o:["Nitrogen diselenide", "Mononitrogen diselenide", "Nitrogen selenide", "Dinitrogen selenide"],why:"Molecular. 1 N (no mono on the first element) + 2 Se = diselenide."},
+ {t:'q',id:"n7",q:"Name K₂S.",o:["Potassium sulfide", "Dipotassium sulfide", "Potassium sulfur", "Potassium disulfide"],why:"Potassium is a metal → ionic → no prefixes, and the subscript 2 isn't said."},
+ {t:'q',id:"n8",q:"Name CCl₄.",o:["Carbon tetrachloride", "Monocarbon tetrachloride", "Carbon chloride", "Tetracarbon chloride"],why:"Molecular. No mono on carbon, tetra for 4 chlorines."},
+ {t:'q',id:"n9",q:"What is the correct name for CO?",o:["Carbon monoxide", "Monocarbon monoxide", "Carbon oxide", "Monocarbon oxide"],why:"Mono is never used on the first element, but it IS used on the second one when there's just one."},
+ {t:'q',id:"n10",q:"Which is an ionic compound name?",o:["Magnesium oxide", "Dinitrogen tetroxide", "Sulfur trioxide", "Carbon dioxide"],why:"Magnesium is a metal. The others have prefixes because they're all non-metals."}
+]},
+{id:"test",code:"PT",lesson:"Practice test",title:"Practice Test Questions",cards:[
+ {t:'r',h:"Boss: Practice Test Mash-Up",b:"<ul><li>Only <b>2 hearts</b>. These come from the hardest parts of the practice unit test.</li><li>Ions: count electrons, decide anion or cation.</li></ul>"},
+ {t:'q',id:"x1",q:"What kind of change is this?",o:["Physical: freezing", "Chemical: a new substance forms", "Physical: condensation", "Chemical: a precipitate forms"],why:"Liquid → solid is freezing, a change of state. Still the same ingredients.",sc:"The class makes ice cream: a bag of liquid ingredients turns into solid ice cream."},
+ {t:'q',id:"x2",q:"How do the particles in the SOLID ice cream behave?",o:["Packed closely, vibrating in fixed positions", "Far apart, moving freely", "Close together, sliding past each other", "Not moving at all"],why:"From the answer key: solid particles are compacted with little space and vibrate in place. Liquid particles flow past each other.",sc:"Same ice cream bag, now solid."},
+ {t:'q',id:"x3",q:"Classify table salt.",o:["Pure substance: compound", "Pure substance: element", "Homogeneous mixture", "Heterogeneous mixture"],why:"Sodium and chlorine chemically combined in a fixed ratio = compound.",sc:"Ice cream ingredient: table salt (NaCl)."},
+ {t:'q',id:"x4",q:"A nitrogen ion forms. What is it?",o:["N³⁻, an anion with 10 electrons", "N³⁺, a cation with 4 electrons", "N⁵⁻, an anion with 12 electrons", "N⁺, a cation with 6 electrons"],why:"Nitrogen (7 electrons, 5 valence) gains 3 → N³⁻ with 10 electrons. Gained = anion. (Practice test Q16c.)"},
+ {t:'q',id:"x5",q:"A calcium ion forms. What is it?",o:["Ca²⁺, a cation", "Ca²⁻, an anion", "Ca⁶⁻, an anion", "Ca⁺, a cation"],why:"Calcium is in group 2: it loses its 2 valence electrons → Ca²⁺. Lost = cation. (Practice test Q16b.)"},
+ {t:'r',h:"Keep going",b:"<ul><li>Bonding: metal + non-metal = transfer (ionic). Non-metal + non-metal = share (covalent).</li><li>The ice cream question: classify ingredients and describe particles.</li></ul>"},
+ {t:'q',id:"x6",q:"Magnesium bonds with fluorine. What forms?",o:["Magnesium fluoride, MgF₂", "Magnesium fluoride, MgF", "Magnesium difluoride, Mg₂F", "Magnesium fluorine, MgF₂"],why:"Mg gives away 2 electrons, each F takes 1, so you need two F atoms. Ionic, no prefix. (Practice test Q23a.)"},
+ {t:'q',id:"x7",q:"Hydrogen bonds with chlorine. What kind of bond forms?",o:["Covalent: they share a pair of electrons (HCl)", "Ionic: hydrogen gives chlorine an electron", "Ionic: chlorine gives hydrogen an electron", "No bond: both are non-metals"],why:"Two non-metals share. H gets its duet, Cl gets its octet. Hydrogen chloride, HCl. (Practice test Q23b.)"},
+ {t:'q',id:"x8",q:"Which defines a heterogeneous mixture?",o:["A mixture where the different parts can be seen", "A mixture that's the same throughout", "Two elements chemically bonded", "A pure substance with one type of atom"],why:"From the answer key: in a heterogeneous mixture the different phases are evident."},
+ {t:'q',id:"x9",q:"Which defines an ionic bond?",o:["The attraction between oppositely charged ions", "Two atoms sharing electrons", "Two metals melting together", "Protons moving between atoms"],why:"From the answer key: the electrostatic attraction between a cation and an anion."}
+]},
+{id:"traps",code:"!",lesson:"Common mistakes",title:"Common Mistakes",cards:[
+ {t:'r',h:"Classic Unit 1 Traps",b:"<ul><li>These are the mistakes students make most on Unit 1 tests. Spot the trap, keep the marks.</li><li><b>Naming:</b> metal in the formula → ionic → <b>no prefixes</b>. Only non-metals → prefixes, but <b>never mono on the first element</b> (CO = carbon monoxide).</li><li><b>Criss-cross</b>, then <b>reduce</b> (Ca₂O₂ → CaO), and <b>never write a 1</b> (NaCl, not Na₁Cl₁).</li></ul>"},
+ {t:'q',id:"cm1",q:"What is the name of CO?",o:["Carbon monoxide", "Monocarbon monoxide", "Carbon oxide", "Carbon dioxide"],why:"Molecular, so use prefixes, but never put mono on the first element. One oxygen = monoxide."},
+ {t:'q',id:"cm2",q:"What is the name of MgCl₂?",o:["Magnesium chloride", "Magnesium dichloride", "Monomagnesium dichloride", "Magnesium chlorine"],why:"Mg is a metal, so it's ionic: no prefixes. The non-metal ends in -ide."},
+ {t:'q',id:"cm3",q:"Ca²⁺ and O²⁻ combine. What is the formula?",o:["CaO", "Ca₂O₂", "CaO₂", "Ca₂O"],why:"Criss-cross gives Ca₂O₂. Always reduce: CaO. The charges already balance (+2 and −2)."},
+ {t:'q',id:"cm4",q:"Na⁺ and Cl⁻ combine. What is the formula?",o:["NaCl", "Na₁Cl₁", "NaCl₂", "Na₂Cl"],why:"Never write a 1 as a subscript. One of each = NaCl."},
+ {t:'q',id:"cm5",q:"Al³⁺ and O²⁻ combine. What is the formula?",o:["Al₂O₃", "Al₃O₂", "AlO", "Al₂O₂"],why:"Criss-cross the charge numbers: Al gets O's 2, O gets Al's 3 → Al₂O₃. Check: 2 × (+3) = +6 and 3 × (−2) = −6."},
+ {t:'q',id:"cm6",q:"What is the name of K₂S?",o:["Potassium sulfide", "Potassium sulfur", "Dipotassium sulfide", "Potassium sulfate"],why:"Ionic (K is a metal): no prefixes, and the non-metal changes its ending to -ide: sulfur → sulfide."},
+ {t:'q',id:"cm7",q:"Chlorine has atomic number 17 and atomic mass 35.45. How many neutrons?",o:["18", "18.45", "35", "17"],why:"Round the mass first: 35.45 → 35. Then 35 − 17 = 18. Neutrons are always a whole number."},
+ {t:'q',id:"cm8",q:"Mg²⁺ (atomic number 12) has how many protons and electrons?",o:["12 protons, 10 electrons", "10 protons, 10 electrons", "12 protons, 14 electrons", "14 protons, 12 electrons"],why:"Protons never change: 12. A 2+ charge means it LOST 2 electrons: 12 − 2 = 10. Check: 12 − 10 = +2."},
+ {t:'r',h:"Keep going",b:"<ul><li><b>Neutrons</b> = <b>rounded</b> atomic mass − atomic number. <b>Ions</b>: protons never change, only electrons. Gain electrons → negative.</li><li><b>Dissolving and boiling are physical</b>: no new substance. Bubbles from boiling are still water.</li><li><b>O₂ is an element</b>: one kind of atom, even though it's a molecule.</li></ul>"},
+ {t:'q',id:"cm9",q:"An atom gains 2 electrons. What does it become?",o:["A 2− anion", "A 2+ cation", "A 2+ anion", "A 2− cation"],why:"Electrons are negative, so gaining them makes the atom negative. Negative ion = anion."},
+ {t:'q',id:"cm10",q:"What kind of change is this?",o:["Physical: no new substance forms", "Chemical: the sugar is gone", "Chemical: it can't be undone", "Neither"],why:"The sugar is still there, just dissolved (taste it!). Dissolving is physical.",sc:"You stir sugar into tea and it disappears."},
+ {t:'q',id:"cm11",q:"Are the bubbles evidence of a chemical change?",o:["No: the bubbles are water vapour, so boiling is physical", "Yes: bubbles always mean a new gas", "Yes: heat was added", "Yes: it's hard to reverse"],why:"Gas bubbles only count as evidence when a NEW gas forms. Boiling water is still water: a change of state.",sc:"A pot of water boils and makes lots of bubbles."},
+ {t:'q',id:"cm12",q:"Is O₂ an element or a compound?",o:["An element: it has only one kind of atom", "A compound: it has two atoms", "A compound: it's a molecule", "A mixture"],why:"A compound needs two or more DIFFERENT elements. O₂ is two oxygen atoms, still only oxygen."},
+ {t:'q',id:"cm13",q:"Calcium has 20 electrons. How do they fill the shells?",o:["2, 8, 8, 2", "2, 8, 10", "2, 18", "8, 8, 4"],why:"Fill 2, 8, 8, then the rest (2) goes in a 4th shell, just like the class note for K and Ca."},
+ {t:'q',id:"cm14",q:"An element in period 3 has how many electron shells?",o:["3", "8", "1", "It depends on the group"],why:"Period number = number of shells. Group (column) tells you the valence electrons, not the shells."},
+ {t:'q',id:"cm15",q:"In a molecular (covalent) compound, what happens to the electrons?",o:["They are shared between non-metals", "They are transferred from a metal to a non-metal", "Both atoms lose them", "They turn into protons"],why:"Shared = molecular (non-metals only). Transferred = ionic (metal + non-metal)."}
+]}
+];
+const BOSS={id:'boss',code:'★',title:'Unit Review'};
+const MISSED={id:'missed',code:'↺',title:"Ones I've missed"};
+/* Key ideas sheet (the Aa button): each deck's recap points. */
+const WORDS=[
+["1a · Particles & States",["<b>Matter</b> has mass and takes up space. Light and heat are NOT matter.", "Particle theory: all matter is made of particles · same substance = identical particles · always moving (faster when hotter) · they <b>attract</b> each other · there are spaces between them.", "<b>Solid</b>: definite shape + fixed volume, particles vibrate in place. <b>Liquid</b>: takes container's shape, fixed volume, particles slide. <b>Gas</b>: fills container, particles far apart.", "Energy IN: melting, evaporation, sublimation (solid → gas). Energy OUT: freezing, condensation, deposition (gas → solid).", "Every change of state is a <b>physical</b> change."]],
+["1b · Classifying Matter",["<b>Pure substance</b> = one kind of particle. <b>Element</b>: one type of atom (He, Fe, O₂). <b>Compound</b>: elements chemically combined (H₂O, NaCl, CO₂).", "<b>Mixture</b> = substances physically combined. <b>Homogeneous</b>: looks the same throughout (salt water, air). <b>Heterogeneous</b>: parts visible (soil, trail mix).", "Mixture types: <b>mechanical</b> (parts visible) · <b>solution</b> (dissolved evenly) · <b>suspension</b> (cloudy, settles out) · <b>colloid</b> (cloudy, won't separate: milk, ketchup)."]],
+["1.2 · Properties & Changes",["The test: does it make a NEW substance? No → <b>physical</b>. Yes → <b>chemical</b>.", "Physical properties: colour, state, hardness, density, melting/boiling point, conductivity, smell, clarity.", "Chemical properties: flammability, reactivity with water, acid or air, toxicity.", "Clues of a chemical change: colour change, new odour, gas (bubbles), <b>precipitate</b> (new solid), heat/light/sound, hard to reverse.", "State at a temperature: below melting point = solid · between = liquid · above boiling point = gas."]],
+["1.4 · Atomic Models",["Order: <b>D</b>alton's <b>T</b>eam <b>R</b>ead <b>B</b>ooks <b>C</b>arefully.", "<b>Dalton</b> (1808): billiard ball, solid sphere. <b>Thomson</b> (1897): discovered the <b>electron</b>, raisin bun model.", "<b>Rutherford</b> (1909): gold foil → tiny dense positive <b>nucleus</b>, atom mostly empty space.", "<b>Bohr</b> (1913): electrons in fixed <b>shells</b>. <b>Chadwick</b> (1932): discovered the <b>neutron</b>.", "Proton: nucleus, +1. Neutron: nucleus, 0. Electron: shells, −1, almost no mass."]],
+["1.5 · Bohr-Rutherford",["<b>Protons</b> = atomic number. <b>Electrons</b> = atomic number (neutral atom).", "<b>Neutrons</b> = atomic mass (rounded) − atomic number.", "Shells fill from the inside out: <b>2, 8, 8</b>. Potassium and calcium put the rest in a 4th shell.", "Inside the nucleus write p⁺ and n⁰. Electrons are dots on the rings."]],
+["1.6 · Periodic Table",["<b>Period</b> = row. Period number = number of shells. <b>Group</b> = column; same number of valence electrons, so similar properties.", "<b>Metals</b> (left): shiny, malleable, conduct. <b>Non-metals</b> (right): dull, brittle, don't conduct. <b>Metalloids</b>: along the staircase.", "Group 1 alkali metals (most reactive metals) · Group 2 alkaline earth metals · Group 17 halogens (most reactive non-metals) · Group 18 noble gases (don't react).", "Mendeleev left gaps for undiscovered elements and predicted their properties. Today's table is ordered by atomic number."]],
+["1.7 · Ions & Bonds",["Atoms want a full outer shell: <b>octet</b> (8) or <b>duet</b> (2 for H, He, Li, Be, B). Only electrons move; protons never change.", "<b>Cation</b> = positive, LOST electrons (metals). <b>Anion</b> = negative, GAINED electrons (non-metals).", "Ion charges by group: 1 → 1+, 2 → 2+, 13 → 3+, 15 → 3−, 16 → 2−, 17 → 1−, 18 → none.", "<b>Ionic</b> = metal + non-metal, electrons TRANSFERRED. <b>Covalent</b> = non-metals, electrons SHARED (single 2, double 4, triple 6).", "Ionic compounds: solid, high melting point, conduct when dissolved or melted."]],
+["1.9 · Naming Compounds",["Step 1 always: metal in it? → <b>ionic</b>. Only non-metals? → <b>molecular</b>.", "Ionic: metal name + non-metal ending in <b>-ide</b>. NO prefixes. CaCl₂ = calcium chloride.", "Criss-cross: Al³⁺ + O²⁻ → Al₂O₃. Reduce if you can. Never write a 1.", "Molecular prefixes: mono 1, di 2, tri 3, tetra 4, penta 5. Never put mono on the FIRST element."]],
+["PT · Practice Test Questions",["Only <b>2 hearts</b>. These come from the hardest parts of the practice unit test.", "Ions: count electrons, decide anion or cation.", "Bonding: metal + non-metal = transfer (ionic). Non-metal + non-metal = share (covalent).", "The ice cream question: classify ingredients and describe particles."]],
+["! · Common Mistakes",["These are the mistakes students make most on Unit 1 tests. Spot the trap, keep the marks.", "<b>Naming:</b> metal in the formula → ionic → <b>no prefixes</b>. Only non-metals → prefixes, but <b>never mono on the first element</b> (CO = carbon monoxide).", "<b>Criss-cross</b>, then <b>reduce</b> (Ca₂O₂ → CaO), and <b>never write a 1</b> (NaCl, not Na₁Cl₁).", "<b>Neutrons</b> = <b>rounded</b> atomic mass − atomic number. <b>Ions</b>: protons never change, only electrons. Gain electrons → negative.", "<b>Dissolving and boiling are physical</b>: no new substance. Bubbles from boiling are still water.", "<b>O₂ is an element</b>: one kind of atom, even though it's a molecule."]]
 ];
 
-
+/* ============ PARENT SYNC → the Science progress Google Sheet ============
+   Same columns as the English and Geography sheets: received_at, at, device, app, kind, item, result, value, event_id.
+   Paste the Apps Script web-app URL (ends in /exec) between the quotes. Empty = no syncing; the game still works. */
+const SYNC_URL='https://script.google.com/macros/s/AKfycbyfIdk8HRTSDfdA7hsgoI2300RxOVMcJEwDwO5XCWy9UzwEuO-qoDtfjjCl3mnFQDtc5A/exec';
+const SYNC_APP='chemistry';
 
 /* ============ PARENT MODE ============
-   For looking through and testing. While on, NOTHING is saved: his progress on this device isn't changed.
-   Answering does not end it. Ends when you tap Turn off / the yellow pill, or after 30 minutes idle;
-   the page then reloads with his real progress. */
+   For looking through and testing decks. While on, NOTHING is recorded: no events go to the progress sheet
+   and his saved progress in this browser isn't changed (answers only live in memory). Answering does not end it.
+   Ends when you tap Turn off / the yellow pill, or after 30 minutes idle; his real progress is then reloaded. */
 const PM={
-  K:'chemObby.parentUntil',IDLE:30*60000,last:0,
+  K:'chemSwipe.parentUntil',IDLE:30*60000,last:0,
   on(){let u=0;try{u=+localStorage.getItem(this.K)||0}catch(e){}return u>Date.now()},
-  start(){try{localStorage.setItem(this.K,String(Date.now()+this.IDLE))}catch(e){}this.last=Date.now();this.badge()},
-  stop(){try{localStorage.removeItem(this.K)}catch(e){}location.reload()},
+  start(){SYNC.flush();try{localStorage.setItem(this.K,String(Date.now()+this.IDLE))}catch(e){}this.last=Date.now();this.badge()},
+  stop(){try{localStorage.removeItem(this.K)}catch(e){}this.badge();
+    if(typeof load==='function'){S=load();closeSheets();startDeck(firstUnfinished())}},
   bump(){if(!this.on()){if(document.getElementById('pmbadge'))this.stop();return}const n=Date.now();if(n-this.last<20000)return;this.last=n;try{localStorage.setItem(this.K,String(n+this.IDLE))}catch(e){}},
-  badge(){let b=document.getElementById('pmbadge');document.body.classList.toggle('pm',this.on());if(this.on()){if(!b){b=document.createElement('button');b.id='pmbadge';b.textContent='Parent mode · nothing recorded · tap to turn off';b.onclick=()=>this.stop();document.body.appendChild(b)}}else if(b)b.remove()},
-  box(){const on=this.on();return `<div id="pmbox" style="border:2px solid ${on?'#c9a227':'currentColor'};background:${on?'#fff4c2':'transparent'};color:${on?'#14161b':'inherit'};border-radius:12px;padding:12px;margin:0 0 14px;text-align:left">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span><b>Parent mode</b> · ${on?'on':'off'}</span>
-    <button id="pmbtn" type="button" style="font:inherit;font-weight:700;padding:6px 14px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer">${on?'Turn off':'Turn on'}</button></div>
-    <p style="margin:8px 0 0;font-size:14px;opacity:.85">${on?'Nothing is being saved to his progress on this device. Answer anything you like. Ends when you tap Turn off or after 30 minutes idle.':'Want to look through or test the questions? Turn this on first so nothing you do counts as his.'}</p></div>`},
-  wire(after){const b=document.getElementById('pmbtn');if(b)b.onclick=()=>{if(this.on())this.stop();else{this.start();after&&after()}}}
+  badge(){let b=document.getElementById('pmbadge');if(this.on()){if(!b){b=document.createElement('button');b.id='pmbadge';b.textContent='Parent mode · nothing recorded · tap to turn off';b.onclick=()=>this.stop();document.body.appendChild(b)}}else if(b)b.remove()}
 };
 ['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>PM.bump(),{passive:true,capture:true}));
 setInterval(()=>{if(document.getElementById('pmbadge')&&!PM.on())PM.stop()},30000);
-document.addEventListener('DOMContentLoaded',()=>PM.badge());if(document.readyState!=='loading')setTimeout(()=>PM.badge(),0);
-
-/* ============ PARENT SYNC → the Science progress Google Sheet ============
-   Same sheet and columns as Biology Swipe: received_at, at, device, app, kind, item, result, value, event_id.
-   Events queue in this browser and send in batches; nothing is sent while Parent mode is on. */
-const SYNC_URL='https://script.google.com/macros/s/AKfycbyfIdk8HRTSDfdA7hsgoI2300RxOVMcJEwDwO5XCWy9UzwEuO-qoDtfjjCl3mnFQDtc5A/exec';
-const SYNC_APP='chemistry';
 const SYNC={
   dev:(()=>{try{let d=localStorage.getItem('scienceDevice');if(!d){d=[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('scienceDevice',d)}return d}catch(e){return 'nostorage000'}})(),
   n:0,t:null,
@@ -522,172 +336,215 @@ const SYNC={
   },
   backfill(){ // one-time copy of progress made before syncing was switched on
     if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
-    const at=new Date().toISOString(),bf=k=>'bf-'+this.dev+'-'+k+'-'+SYNC_APP;
-    STAGES.forEach(s=>{const r=S.stages[s.id];if(r&&r.attempts)this.log('past_deck',s.id,r.clears?'cleared':'','best'+r.bestScore+'of'+s.qs.length+'stars'+r.best+'runs'+r.attempts,bf('past_deck-'+s.id),at)});
-    Object.entries(S.missed).forEach(([id,n])=>this.log('past_miss',id,'',n,bf('past_miss-'+id),at));
-    if(S.log.length)this.log('past_sessions','','',S.log.length,bf('past_sessions'),at);
+    const at=new Date().toISOString(),bf=k=>'bf-'+this.dev+'-'+k+'-'+SYNC_APP;let any=false;
+    DECKS.forEach(d=>{const s=S.decks[d.id];if(!s)return;let r=0,w=0;qOf(d).forEach(q=>{const L=S.log[q.id];if(L){r+=L.r;w+=L.w}});
+      if(r+w){any=true;this.log('past_topic',d.id,'','r'+r+'w'+w,bf('past_topic-'+d.id),at)}
+      const f=qOf(d).filter(q=>q.id in s.first);if(f.length)this.log('past_deck',d.id,'','best'+Math.round(f.filter(q=>s.first[q.id]).length/f.length*100)+'runs'+(s.runs||0),bf('past_deck-'+d.id),at)});
+    Object.keys(S.missed).forEach(id=>this.log('past_miss',id,'',1,bf('past_miss-'+id),at));
+    if(any)this.log('past_sessions','','',DECKS.reduce((a,d)=>a+((S.decks[d.id]||{}).runs||0),0),bf('past_sessions'),at);
     try{localStorage.setItem('scienceSyncBackfill.'+SYNC_APP,'1')}catch(e){}
-  },
-  status(){if(!SYNC_URL)return 'Parent sheet: not connected';let t=0;try{t=+localStorage.getItem('scienceSyncLast')}catch(e){}const q=this.q().length;
-    return 'Parent sheet: connected · last sent '+(t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'not yet')+(q?' · '+q+' waiting to send':'')}
+  }
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')SYNC.flush()});
-/* ============ STATE ============ */
-const KEY="chemObby.v1";
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stages)return s}catch(e){}return{coins:0,stages:{},missed:{},log:[]}}
-function save(){if(PM.on())return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ============ ENGINE ============ */
+const KEY='chemSwipe.v1';
+const QMAP={},QDECK={},ALLQ=[];
+DECKS.forEach(d=>d.cards.forEach(c=>{if(c.t==='q'){QMAP[c.id]=c;QDECK[c.id]=d.id;ALLQ.push(c)}}));
+const DECK=Object.fromEntries(DECKS.map(d=>[d.id,d]));
+const qOf=d=>d.cards.filter(c=>c.t==='q');
+const lessonLabel=l=>/^\d/.test(l)?'Lesson '+l:l;
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return s}catch(e){}return migrate()||{v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}}}
+/* One-time carry-over from the old Chemistry Obby save (chemObby.v1): a cleared stage becomes a finished deck
+   (its clear time kept as fin, for the home exam plan), and every missed question goes into "Ones I've missed".
+   The old save is left in place untouched. */
+function migrate(){try{const o=JSON.parse(localStorage.getItem('chemObby.v1'));if(!o||!o.stages)return null;
+  const s={v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}};
+  Object.entries(o.stages).forEach(([id,r])=>{const d=id==='boss'?'test':id;if(!DECK[d]||!r)return;
+    s.decks[d]={right:{},first:{},done:false,runs:r.attempts||0,last:r.last||0};
+    if(r.clears>0){s.decks[d].done=true;qOf(DECK[d]).forEach(q=>s.decks[d].right[q.id]=1)}
+    if(r.won)s.decks[d].fin=r.won});
+  Object.keys(o.missed||{}).forEach(id=>{if(QMAP[id])s.missed[id]=1});
+  return s}catch(e){return null}}
 let S=load();
-let DB=null;
+function save(){if(PM.on())return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function st(id){return S.decks[id]||(S.decks[id]={right:{},first:{},done:false,runs:0,last:0})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=id=>document.getElementById(id);
 
-const $=s=>document.querySelector(s);
-const app=$("#app");
-let view="map", run=null;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const unlocked=i=>PM.on()||i===0||!!STAGES[i].bonus||!!(S.stages[STAGES[i-1].id]&&S.stages[STAGES[i-1].id].best>0);
-const starsHTML=(n,max=3)=>Array.from({length:max},(_,i)=>`<i class="star ${i<n?"on":""}"></i>`).join("");
-const heartsHTML=(n,max=3)=>Array.from({length:max},(_,i)=>`<i class="heart ${i<n?"":"gone"}"></i>`).join("");
-function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
-function buzz(){try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+let cur=null,queue=[],pos=0,sess={total:0,right:{},firstRight:0,firstSeen:{}},busy=false,cardEl=null;
 
-/* ============ VIEWS ============ */
-function render(){ if(view==="map")mapView(); else if(view==="power")powerView(); else if(view==="q")qView(); else if(view==="end")endView(); else if(view==="report")reportView(); window.scrollTo(0,0) }
+function firstUnfinished(){const d=DECKS.find(d=>!st(d.id).done);return d?d.id:'boss'}
+function meta(id){return id==='boss'?BOSS:id==='missed'?MISSED:DECK[id]}
+function nextDeckAfter(id){const i=DECKS.findIndex(d=>d.id===id);if(i<0)return null;const n=DECKS.slice(i+1).find(d=>!st(d.id).done)||DECKS.find(d=>!st(d.id).done);return n?n.id:'boss'}
 
-function hud(extra=""){
-  return `<div class="hud"><div class="chip"><i class="coin"></i>${S.coins}</div>${extra}<div class="hudr"><button class="iconbtn" data-themebtn aria-label="${themeLabel()}">${themeIcon()}</button><button class="iconbtn" id="rep" aria-label="Open the progress report">REPORT</button></div></div>`;
+function startDeck(id){
+  if(!meta(id))id=firstUnfinished();
+  cur=id;try{history.replaceState(null,'','#'+id)}catch(e){}
+  const m=meta(id);
+  $('dk').textContent=id==='boss'?'Boss':id==='missed'?'Review':lessonLabel(m.lesson);
+  $('dn').textContent=(id==='boss'||id==='missed'?'':m.code+' · ')+m.title;
+  let cards;
+  if(id==='boss'){
+    const pick=shuffle(ALLQ.slice()).slice(0,20);
+    cards=[{t:'r',tag:'Unit review',h:'Boss round',b:`<p><b>20 questions</b> from every lesson, no recap cards.</p><p>Miss one and it comes back a few cards later. Clear them all to win.</p>`}].concat(pick);
+  }else if(id==='missed'){
+    const ids=Object.keys(S.missed).filter(i=>QMAP[i]);
+    cards=ids.length?[{t:'r',tag:"Ones I've missed",h:ids.length+' to fix',b:`<p>Every question you've missed, in one deck. Get one right the first time here and it leaves the pile.</p>`}].concat(shuffle(ids.map(i=>QMAP[i]))):[{t:'r',tag:"Ones I've missed",h:'Nothing here',b:`<p>No missed questions right now. Nice.</p>`,end:1}];
+  }else{
+    const d=DECK[id],s=st(id);
+    if(s.done){s.right={};s.done=false}
+    const partial=Object.keys(s.right).length>0;
+    cards=d.cards.filter(c=>c.t!=='q'||!(partial&&s.right[c.id]));
+    if(partial)cards.unshift({t:'r',tag:'Welcome back',h:'Picking up where you left off',b:`<p>${Object.keys(s.right).length} of ${qOf(d).length} already done. Quick recap, then the rest.</p>`});
+    s.runs++;s.last=Date.now();save();
+  }
+  queue=cards.map(c=>Object.assign({},c,{_a:false}));
+  if(!(queue.length===1&&queue[0].end))queue.push({t:'end'});
+  pos=0;sess={total:queue.filter(c=>c.t==='q').length,right:{},firstRight:0,firstSeen:{}};
+  closeSheets();show(true);updateBar();
+  SYNC.log('start',id);
 }
 
-function mapView(){
-  const cleared=STAGES.filter(s=>S.stages[s.id]&&S.stages[s.id].best>0).length;
-  app.innerHTML = hud() + `
-  <div class="logo"><div class="avatar jump"><i class="h"></i><i class="b"></i><i class="l"></i></div>
-   <h1>CHEMISTRY<br>OBBY</h1>
-   <p>Climb ${STAGES.length} stages of Grade 9 Science, Unit 1. Don't fall in the lava. ${cleared}/${STAGES.length} cleared.</p></div>
-  <div class="map">${STAGES.map((s,i)=>{
-     const st=S.stages[s.id]; const lock=!unlocked(i);
-     return `<button class="plat ${s.boss?"boss":""} ${s.bonus?"bonus":""} ${lock?"locked":""}" data-i="${i}" ${lock?'aria-disabled="true"':""}>
-       <span class="block">${s.boss?"!":s.bonus?"★":i+1}</span>
-       <span class="meta"><b>${esc(s.name)}</b><span>${lock?"Locked: clear the stage below":`${s.qs.length} questions${st?` · best ${st.bestScore}/${s.qs.length}`:""}`}</span></span>
-       <span class="stars">${starsHTML(st?st.best:0)}</span></button>`}).join("")}</div>
-  <div class="lavabar">START · THE FLOOR IS LAVA</div>
-  <section class="badges"><h2>Badges</h2><div class="badgerow">${STAGES.map(s=>{const on=S.stages[s.id]&&S.stages[s.id].best>0;return `<div class="badge ${on?"on":""}"><i></i>${esc(s.badge)}</div>`}).join("")}</div></section>
-  <a class="big alt" href="../" style="margin-top:16px;text-align:center;text-decoration:none">All science games</a>`;
-  app.querySelectorAll(".plat").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!unlocked(i)){toast("LOCKED");return}startStage(i)});
-  $("#rep").onclick=()=>{view="report";render()};
+function updateBar(){
+  let p;
+  if(DECK[cur]){const d=DECK[cur],s=st(cur);p=Object.keys(s.right).length/qOf(d).length}
+  else p=sess.total?Object.keys(sess.right).length/sess.total:1;
+  $('bar').style.width=Math.round(p*100)+'%';
 }
 
-function startStage(i){
-  const st=STAGES[i];
-  run={i,stage:st,qs:shuffle(st.qs),k:0,hearts:st.boss?2:3,max:st.boss?2:3,correct:0,streak:0,coins:0,missed:[],answered:false};
-  SYNC.log("start",st.id);
-  view="power";render();
+function renderCard(c){
+  const el=document.createElement('section');el.className='card in';
+  const m=meta(cur);
+  const tag=c.tag||(c.t==='w'?'⚠ From your notes':c.t==='q'?(cur==='boss'||cur==='missed'?lessonLabel(DECK[QDECK[c.id]].lesson)+' · quick check':'Quick check'):m.title);
+  if(c.t==='r'||c.t==='w'){
+    if(c.t==='w')el.classList.add('warn');
+    el.innerHTML=`<div class="tag">${tag}</div><h2>${c.h}</h2>${c.b}<div class="hint"><button class="go" data-next>${c.end?'Pick a deck':'Swipe up ↑'}</button></div>`;
+    if(c.end)el.querySelector('[data-next]').onclick=e=>{e.stopPropagation();openSheet()};
+  }else if(c.t==='q'){
+    if(!c._ord)c._ord=shuffle(c.o.map((_,i)=>i));
+    el.innerHTML=`<div class="tag ${c.retry?'':'m'}">${c.retry?'↺ Back again':tag}</div>${c.sc?`<p class="scene">${c.sc}</p>`:''}<h2 class="q">${c.q}</h2><div class="opts">${c._ord.map(i=>`<button data-i="${i}">${c.o[i]}</button>`).join('')}</div><div class="fbw"></div><div class="hint"><button data-next>Answer to continue</button></div>`;
+    el.querySelectorAll('.opts button').forEach(b=>b.onclick=e=>{e.stopPropagation();answer(c,+b.dataset.i,el)});
+  }else{ // end
+    SYNC.log('finish',cur,'',sess.firstRight+'of'+sess.total);
+    if(DECK[cur]){st(cur).fin=Date.now();save()} // read by the home page exam plan
+    el.innerHTML=endHTML();
+    el.querySelectorAll('[data-deck]').forEach(b=>b.onclick=e=>{e.stopPropagation();startDeck(b.dataset.deck)});
+    const sb=el.querySelector('[data-sheet]');if(sb)sb.onclick=e=>{e.stopPropagation();openSheet()};
+  }
+  const nb=el.querySelector('[data-next]');if(nb&&!c.end&&c.t!=='end')nb.onclick=e=>{e.stopPropagation();next()};
+  return el;
 }
 
-function powerView(){
-  const st=run.stage;
-  app.innerHTML = hud() + `<div class="run">
-   <div class="stagehead">${st.boss?"STAGE BOSS":st.bonus?"BONUS STAGE":"STAGE "+(run.i+1)} · ${esc(st.name).toUpperCase()}</div>
-   <div class="card powerup"><span class="tag">POWER-UP · READ THIS FIRST</span><h3>${esc(st.power.title)}</h3><ul>${st.power.pts.map(p=>`<li>${p}</li>`).join("")}</ul></div>
-   <p class="runinfo">${run.max} hearts · ${run.qs.length} jumps · 3 in a row = double coins</p>
-   <button class="big" id="go">START RUN</button>
-   <button class="big alt" id="back">Back to map</button></div>`;
-  $("#go").onclick=()=>{view="q";render()};
-  $("#back").onclick=()=>{view="map";render()};
-  $("#rep").onclick=()=>{view="report";render()};
+function endHTML(){
+  const nMiss=Object.keys(S.missed).length;
+  let h,sub,btns='';
+  if(DECK[cur]){
+    const d=DECK[cur],s=st(cur),q=qOf(d),ft=q.filter(x=>s.first[x.id]===true).length;
+    h=`${d.code} done ✓`;sub=`<div class="big">${sess.firstRight}/${sess.total}</div><p>right on the first try this round.</p>`;
+    const n=nextDeckAfter(cur);
+    if(n)btns+=`<button class="btn p" data-deck="${n}">Next: ${meta(n).title}</button>`;
+  }else if(cur==='boss'){
+    h='Boss cleared ★';sub=`<div class="big">${sess.firstRight}/${sess.total}</div><p>right on the first try.</p>`;
+    btns+=`<button class="btn p" data-deck="boss">New boss round</button>`;
+  }else{
+    h='Pile cleared';sub=`<p>${nMiss?nMiss+' still in the pile (missed again this round).':'Nothing left in the pile.'}</p>`;
+  }
+  if(nMiss&&cur!=='missed')btns+=`<button class="btn" data-deck="missed">Ones I've missed (${nMiss})</button>`;
+  btns+=`<button class="btn" data-sheet>All decks</button>`;
+  return `<div class="tag">Finished</div><h2>${h}</h2>${sub}<div class="btns">${btns}</div>`;
 }
 
-function qView(){
-  const q=run.qs[run.k]; const st=run.stage;
-  if(!q._c) q._c=shuffle([q.a,...q.w]);
-  const pct=Math.round(run.k/run.qs.length*100);
-  app.innerHTML = hud(`<div class="chip"><span class="hearts">${heartsHTML(run.hearts,run.max)}</span></div>`) + `<div class="run">
-    <div class="stagehead">${st.boss?"STAGE BOSS":st.bonus?"BONUS STAGE":"STAGE "+(run.i+1)} · JUMP ${run.k+1} OF ${run.qs.length}</div>
-    <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-    <div class="card" id="qc">${q.sc?`<p class="scene">${esc(q.sc)}</p>`:""}<h3>${esc(q.q)}</h3></div>
-    ${run.streak>=3?`<span class="streak">STREAK ×${run.streak} · DOUBLE COINS</span>`:""}
-    <div class="choices">${q._c.map((c,j)=>`<button class="choice" data-j="${j}">${esc(c)}</button>`).join("")}</div>
-    <div id="fb"></div></div>`;
-  app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
-  $("#rep").onclick=()=>{view="report";render()};
+function answer(c,i,el){
+  if(c._a)return;c._a=true;
+  const ok=i===0;
+  const L=S.log[c.id]||(S.log[c.id]={r:0,w:0});ok?L.r++:L.w++;
+  const first=!c.retry&&!sess.firstSeen[c.id];sess.firstSeen[c.id]=1;
+  if(ok&&first)sess.firstRight++;
+  SYNC.log('answer',c.id,ok?'right':'wrong',first?'first':'second');
+  if(DECK[cur]){const s=st(cur);if(!(c.id in s.first))s.first[c.id]=ok;if(ok)s.right[c.id]=1;s.last=Date.now();
+    if(qOf(DECK[cur]).every(q=>s.right[q.id]))s.done=true;}
+  if(ok){sess.right[c.id]=1;if(cur==='missed'&&first)delete S.missed[c.id];
+    if(cur==='boss'&&queue.slice(pos+1).every(x=>x.t!=='q')){S.boss.runs++;S.boss.best=Math.max(S.boss.best||0,sess.firstRight);S.boss.last=Date.now()}}
+  else{S.missed[c.id]=1;const at=Math.min(pos+4,queue.length-1);queue.splice(at,0,Object.assign({},QMAP[c.id],{_a:false,retry:true}));}
+  save();updateBar();
+  const opts=el.querySelector('.opts');opts.classList.add('done');
+  opts.querySelectorAll('button').forEach(b=>{const k=+b.dataset.i;if(k===0)b.classList.add('ok');else if(k===i)b.classList.add('bad');b.disabled=true});
+  el.querySelector('.fbw').innerHTML=`<div class="fb"><span class="v ${ok?'y':'n'}">${ok?pick(['Nice.','Got it.','Yes.','Exactly.','Correct.']):'Not quite.'}</span>${c.why}${ok?'':'<span class="back">This one comes back in a few cards.</span>'}</div>`;
+  const nb=el.querySelector('[data-next]');nb.textContent='Swipe up ↑';nb.classList.add('go');
+  setTimeout(()=>{el.querySelector('.fb').scrollIntoView({behavior:'smooth',block:'nearest'})},60);
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+function show(first){
+  const c=queue[pos];const el=renderCard(c);
+  $('stage').appendChild(el);
+  const old=cardEl;cardEl=el;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('in');if(old){old.classList.add('out');setTimeout(()=>old.remove(),400)}}));
+}
+function next(){
+  if(busy||!cardEl)return;
+  const c=queue[pos];
+  if(c.t==='q'&&!c._a){cardEl.querySelector('.hint button').classList.remove('shake');void cardEl.offsetWidth;cardEl.querySelector('.hint button').classList.add('shake');return}
+  if(c.t==='end'||c.end||pos>=queue.length-1)return;
+  busy=true;pos++;show();setTimeout(()=>busy=false,380);
 }
 
-function answer(j){
-  if(run.answered)return; run.answered=true;
-  const q=run.qs[run.k]; const pick=q._c[j]; const ok=pick===q.a;
-  app.querySelectorAll(".choice").forEach((b,i)=>{b.disabled=true;const c=q._c[i];if(c===q.a)b.classList.add("right");else if(i===j)b.classList.add("wrong");else b.classList.add("dim")});
-  SYNC.log("answer",q.id,ok?"right":"wrong","first");
-  if(ok){run.correct++;run.streak++;const gain=run.streak>=3?20:10;run.coins+=gain;S.coins+=gain;toast(`+${gain}`)}
-  else{run.streak=0;run.hearts--;run.missed.push(q.id);S.missed[q.id]=(S.missed[q.id]||0)+1;buzz();
-    const qc=$("#qc");qc.classList.remove("shake");void qc.offsetWidth;qc.classList.add("shake");
-    const hs=app.querySelector(".hearts");if(hs)hs.innerHTML=heartsHTML(run.hearts,run.max)}
-  save();
-  const hud0=app.querySelector(".hud .chip");if(hud0)hud0.innerHTML=`<i class="coin"></i>${S.coins}`;
-  const dead=run.hearts<=0; const last=run.k===run.qs.length-1;
-  $("#fb").innerHTML=`<div class="feedback ${ok?"ok":"no"}"><b>${ok?["NAILED IT","CLEAN JUMP","EZ","LET'S GO"][Math.floor(Math.random()*4)]:"OOF"}</b>
-    ${ok?"":`<p><strong>Answer:</strong> ${esc(q.a)}</p>`}<p>${esc(q.ex)}</p>
-    <button class="big" id="nx">${dead?"FELL IN THE LAVA…":last?"FINISH STAGE":"NEXT JUMP"}</button></div>`;
-  $("#nx").onclick=()=>{ if(dead){finish(false)} else if(last){finish(true)} else {run.k++;run.answered=false;render()} };
-  $("#fb").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
-}
+/* gestures */
+let ty=null,tScroll=false;
+document.addEventListener('touchstart',e=>{if(sheetOpen())return;ty=e.touches[0].clientY;const card=e.target.closest('.card');tScroll=!!card&&card.scrollHeight>card.clientHeight+2&&card.scrollTop+card.clientHeight<card.scrollHeight-4},{passive:true});
+document.addEventListener('touchend',e=>{if(ty===null||sheetOpen())return;const dy=e.changedTouches[0].clientY-ty;ty=null;if(dy<-60&&!tScroll)next()},{passive:true});
+let wheelLock=0;
+document.addEventListener('wheel',e=>{if(sheetOpen())return;const card=e.target.closest('.card');if(card&&card.scrollHeight>card.clientHeight+2&&card.scrollTop+card.clientHeight<card.scrollHeight-4)return;if(e.deltaY>30&&Date.now()>wheelLock){wheelLock=Date.now()+700;next()}},{passive:true});
+document.addEventListener('keydown',e=>{if(sheetOpen()){if(e.key==='Escape')closeSheets();return}
+  if(['ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  const c=queue[pos];if(c&&c.t==='q'&&!c._a&&/^[1-4]$/.test(e.key)){const b=cardEl.querySelectorAll('.opts button')[+e.key-1];if(b)b.click()}});
 
-function finish(cleared){
-  const st=run.stage; const rec=S.stages[st.id]||{best:0,bestScore:0,attempts:0,clears:0};
-  rec.attempts++;
-  let stars=0;
-  if(cleared){rec.clears++; stars = run.hearts===run.max?3:(run.hearts>=run.max-1&&run.max>2?2:1); if(stars>rec.best)rec.best=stars; if(run.correct>rec.bestScore)rec.bestScore=run.correct}
-  rec.last=Date.now(); if(cleared)rec.won=Date.now(); S.stages[st.id]=rec;
-  const entry={at:new Date().toISOString(),stage:st.id,stageName:st.name,correct:run.correct,total:run.qs.length,cleared,stars,missed:run.missed.slice()};
-  S.log.unshift(entry); S.log=S.log.slice(0,60); save();
-  if(DB){DB.collection("runs").add(entry).catch(()=>{})}
-  SYNC.log("finish",st.id,cleared?"cleared":"fell",run.correct+"of"+run.qs.length+(cleared?" "+stars+"stars":""));
-  run.stars=stars; run.cleared=cleared; view="end"; render();
+/* sheets */
+function sheetOpen(){return $('sheet').classList.contains('on')||$('words').classList.contains('on')}
+function closeSheets(){$('sheet').classList.remove('on');$('words').classList.remove('on');$('veil').classList.remove('on')}
+function fmtDate(t){if(!t)return'–';const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function openSheet(){
+  const nMiss=Object.keys(S.missed).length;
+  let h=`<div class="grab"></div><h3>Decks</h3><h4>Unit 1 · Chemistry</h4>`;
+  DECKS.forEach(d=>{const s=st(d.id),q=qOf(d).length,r=Object.keys(s.right).length;
+    h+=`<button class="row ${s.done?'fin':''} ${cur===d.id?'cur':''}" data-deck="${d.id}"><span class="c">${s.done?'✓':d.code}</span><span class="t"><b>${d.title}</b><small>${lessonLabel(d.lesson)} · ${q} checks</small></span><span class="s">${s.done?'done':r?r+'/'+q:''}</span></button>`});
+  h+=`<h4>Review</h4><button class="row ${cur==='missed'?'cur':''}" data-deck="missed"><span class="c">↺</span><span class="t"><b>Ones I've missed</b><small>Every question you've got wrong</small></span><span class="s">${nMiss}</span></button>`;
+  h+=`<button class="row dark" data-deck="boss"><span class="c">★</span><span class="t"><b>Unit Review boss</b><small>20 random checks from every lesson</small></span><span class="s">${S.boss.best!=null?'best '+S.boss.best+'/20':''}</span></button>`;
+  // parents
+  let rows='',tot=0,totFirst=0,totRight=0;
+  DECKS.forEach(d=>{const s=st(d.id),q=qOf(d),f=q.filter(x=>x.id in s.first),fr=f.filter(x=>s.first[x.id]).length;tot+=q.length;totFirst+=fr;totRight+=f.length;
+    rows+=`<tr><td>${d.code} ${d.title}</td><td class="n">${s.done?'✓':Object.keys(s.right).length+'/'+q.length}</td><td class="n">${f.length?Math.round(fr/f.length*100)+'%':'–'}</td><td class="n">${fmtDate(s.last)}</td></tr>`});
+  const worst=Object.entries(S.log).filter(([k,v])=>v.w>0&&QMAP[k]).sort((a,b)=>b[1].w-a[1].w||a[1].r-b[1].r).slice(0,8);
+  h+=`<details class="par"><summary>Progress (for parents)</summary><div class="pbody">
+   ${PM.on()?`<div class="pm on"><div class="hd"><span><b>Parent mode</b> · on</span><button id="pmbtn">Turn off</button></div><p>Nothing is being recorded: not to the progress sheet, not to his progress on this device. Answer anything you like. Ends when you tap Turn off or after 30 minutes idle.</p></div>`
+     :`<div class="pm"><div class="hd"><span><b>Parent mode</b> · off</span><button id="pmbtn">Turn on</button></div><p>Want to look through or test the decks? Turn this on first so nothing you do is recorded as his.</p></div>`}
+   <div id="alldev" style="margin:0 0 16px"></div>
+   <p><b>This device only.</b> First-try % counts each question's very first answer.</p>
+   <table><tr><th>Deck</th><th class="n">Right</th><th class="n">1st try</th><th class="n">Last played</th></tr>${rows}</table>
+   <p><b>Overall first try:</b> ${totRight?Math.round(totFirst/totRight*100)+'% of '+totRight+' answered':'nothing yet'} · <b>Boss:</b> ${S.boss.runs?S.boss.runs+' cleared, best '+S.boss.best+'/20':'not cleared yet'} · <b>Missed pile:</b> ${nMiss}</p>
+   ${worst.length?`<p><b>Most missed</b></p><ol>${worst.map(([k,v])=>`<li>${QMAP[k].q} <span style="color:var(--mute)">(${DECK[QDECK[k]].code}, wrong ${v.w}×, right ${v.r}×)</span></li>`).join('')}</ol>`:''}
+   <p style="color:var(--mute)">${SYNC_URL?(()=>{let t=0;try{t=+localStorage.getItem('scienceSyncLast')}catch(e){};const q=SYNC.q().length;return 'Parent sheet: connected · last sent '+(t?fmtDate(t):'not yet')+(q?' · '+q+' waiting to send':'')})():'Parent sheet: not connected'}</p>
+   ${PM.on()?'':'<button class="reset" id="reset">Reset all progress</button>'}</div></details>`;
+  $('sheet').innerHTML=h;
+  if(window.SciParent)SciParent.mount($('alldev'),{app:'chemistry',decks:DECKS.map(d=>[d.id,d.code+' '+d.title]).concat([['boss','★ Unit Review boss']]),qtext:id=>QMAP[id]&&QMAP[id].q});
+  $('sheet').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>startDeck(b.dataset.deck));
+  $('pmbtn').onclick=()=>{if(PM.on())PM.stop();else{PM.start();openSheet();$('sheet').querySelector('details.par').open=true}};
+  let armed=false;if($('reset'))$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase everything';return}S={v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}};save();startDeck(firstUnfinished())};
+  $('sheet').classList.add('on');$('veil').classList.add('on');
 }
-
-function endView(){
-  const st=run.stage; const i=run.i; const next=STAGES[i+1];
-  const missedQs=run.missed.map(id=>st.qs.find(q=>q.id===id));
-  app.innerHTML = hud() + `<div class="run"><div class="card result">
-    ${run.cleared?`<div class="avatar jump"><i class="h"></i><i class="b"></i><i class="l"></i></div><h2>STAGE CLEARED!</h2><div class="stars">${starsHTML(run.stars)}</div>
-      <p>${run.correct}/${run.qs.length} correct · +${run.coins} coins<br><strong>Badge: ${esc(st.badge)}</strong></p>`
-     :`<h2>BACK TO CHECKPOINT</h2><p>You ran out of hearts on jump ${run.k+1}. ${run.correct} correct, +${run.coins} coins kept.<br>Read the Power-Up again, then retry. You'll get it.</p>`}
-    <div class="btnrow">
-      ${run.cleared&&next?`<button class="big" id="nextst">NEXT: ${esc(next.name).toUpperCase()}</button>`:""}
-      <button class="big ${run.cleared&&next?"alt":""}" id="again">${run.cleared?"Replay for 3 stars":"RETRY STAGE"}</button>
-      <button class="big alt" id="map">Map</button></div></div>
-    ${missedQs.length?`<div class="panel"><h2>Review these</h2>${missedQs.map(q=>`<div class="miss">${esc(q.q)}<small>✓ ${esc(q.a)}</small></div>`).join("")}</div>`:""}</div>`;
-  if($("#nextst"))$("#nextst").onclick=()=>startStage(i+1);
-  $("#again").onclick=()=>startStage(i);
-  $("#map").onclick=()=>{view="map";render()};
-  $("#rep").onclick=()=>{view="report";render()};
+function openWords(){
+  $('words').innerHTML=`<div class="grab"></div><h3>Key ideas</h3>`+WORDS.map(([g,pts])=>`<h4>${g}</h4><div class="gl"><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
+  $('words').classList.add('on');$('veil').classList.add('on');
 }
+$('deckbtn').onclick=openSheet;$('sheetbtn').onclick=openSheet;$('wordsbtn').onclick=openWords;$('veil').onclick=closeSheets;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&meta(h))startDeck(h)});
 
-async function reportView(){
-  const allQ={};STAGES.forEach(s=>s.qs.forEach(q=>allQ[q.id]={...q,stage:s.name}));
-  const tough=Object.entries(S.missed).sort((a,b)=>b[1]-a[1]).slice(0,8).filter(([id])=>allQ[id]);
-  const fmt=t=>{try{return new Date(t).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return t}};
-  app.innerHTML = hud() + `<div class="run">
-   <div class="stagehead">PROGRESS REPORT</div>
-   <div class="panel" style="margin-bottom:14px">${PM.box()}<p class="note" style="margin:0">${PM.on()?"All stages are unlocked while Parent mode is on.":"Turning it on also unlocks every stage so you can try any of them."}</p></div>
-   <div class="panel" style="margin-bottom:14px"><div id="alldev"></div></div>
-   <div class="panel"><h2>Stages · this device only</h2><div class="tablewrap"><table><thead><tr><th>Stage</th><th>Stars</th><th>Best</th><th>Tries</th><th>Last</th></tr></thead><tbody>
-   ${STAGES.map(s=>{const r=S.stages[s.id];return `<tr><td>${esc(s.name)}</td><td><span class="stars">${starsHTML(r?r.best:0)}</span></td><td>${r?`${r.bestScore}/${s.qs.length}`:"—"}</td><td>${r?r.attempts:0}</td><td>${r&&r.last?fmt(r.last):"—"}</td></tr>`}).join("")}
-   </tbody></table></div><p class="note">Progress is saved on this device and sent to the parent progress sheet. ${S.log.length} runs played, ${S.coins} coins.<br>${SYNC.status()}</p></div>
-   <div class="panel"><h2>Keeps missing</h2>${tough.length?tough.map(([id,n])=>{const q=allQ[id];return `<div class="miss"><b>${esc(q.stage)}</b> · missed ${n}×<br>${esc(q.q)}<small>✓ ${esc(q.a)}</small></div>`}).join(""):`<p class="note">Nothing missed yet. Play a stage and tricky questions show up here.</p>`}</div>
-   <button class="big alt" id="map">Back to map</button></div>`;
-  $("#map").onclick=()=>{view="map";render()};
-  $("#rep").onclick=()=>{};
-  PM.wire(()=>render());
-  if(window.SciParent)SciParent.mount(document.getElementById("alldev"),{app:"chemistry",decks:STAGES.map(s=>[s.id,s.name]),qtext:id=>allQ[id]&&allQ[id].q});
-}
-
-SYNC.log("open");SYNC.backfill();
-render();
-/* #stageid opens that stage directly (used by the home page exam plan); locked stages stay on the map. */
-function openFromHash(){const id=location.hash.slice(1);const i=STAGES.findIndex(s=>s.id===id);if(i<0)return;if(unlocked(i))startStage(i);else{view="map";render();toast("LOCKED")}}
-openFromHash();window.addEventListener("hashchange",openFromHash);
+document.querySelectorAll('[data-themebtn]').forEach(b=>{b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())});
+PM.badge();SYNC.log('open');SYNC.backfill();
+startDeck(location.hash.slice(1)||firstUnfinished());
 SYNC.flush();
 </script>
-
-
 </body>
 </html>

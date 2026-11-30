@@ -110,7 +110,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     </div>
   </header>
   <div class="grid">
-    <a class="el chem" href="chemistry/"><span class="n">1</span><span class="mass">99</span><span class="sym">Ch</span><span class="name">Chemistry Obby</span><span class="sub">8 stages + boss + bonus</span></a>
+    <a class="el chem" href="chemistry/"><span class="n">1</span><span class="mass">99</span><span class="sym">Ch</span><span class="name">Chemistry Swipe</span><span class="sub">8 lessons + practice test</span></a>
     <a class="el elec" href="electricity/"><span class="n">3</span><span class="mass">137</span><span class="sym">El</span><span class="name">Electricity Swipe</span><span class="sub">11 lessons + review boss</span></a>
     <a class="el bio" href="biology/"><span class="n">4</span><span class="mass">190</span><span class="sym">Bi</span><span class="name">Biology Swipe</span><span class="sub">Ecosystems + practice test</span><span class="badge">New</span></a>
     <a class="el pr" href="https://docs.google.com/spreadsheets/d/1Rtc6M_T3ZX9vv8_f1ttKX1DTiER5Y87N9xdQYwFpS_E/edit" target="_blank" rel="noopener"><span class="n">↗</span><span class="sym">Pr</span><span class="name">For parents</span><span class="sub">Progress sheet: every answer, every device</span></a>
@@ -126,7 +126,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 <script>
 /* Exam plan: oldest unit first (Chemistry), freshest last (Biology), done by Dec 13 in case Science is Dec 14.
    A deck counts as done when it was finished on this device after START, using the finish times each game saves:
-   chemObby.v1 stages[id].won · electricitySwipe.v1 decks[k].fin · biologySwipe.v2 decks[id].fin (boss: boss.last). */
+   chemSwipe.v1 decks[id].fin · electricitySwipe.v1 decks[k].fin · biologySwipe.v2 decks[id].fin (boss: boss.last). */
 (function(){
 const START=new Date(2026,10,29).getTime();
 const NAMES={chem:'chemistry/',elec:'electricity/',bio:'biology/'};
@@ -135,7 +135,7 @@ const PLAN=[
  [[2026,11,1],'Chemistry: changes & atoms',20,[['chem','changes','Properties & Changes'],['chem','models','Atomic Models']]],
  [[2026,11,2],'Chemistry: Bohr & the table',20,[['chem','bohr','Bohr-Rutherford'],['chem','table','Periodic Table']]],
  [[2026,11,3],'Chemistry: bonds & naming',25,[['chem','bonds','Ions & Bonds'],['chem','naming','Naming Compounds']]],
- [[2026,11,4],'Chemistry: traps + boss',25,[['chem','traps','Common Mistakes'],['chem','boss','Boss: Unit Test']]],
+ [[2026,11,4],'Chemistry: test + traps',25,[['chem','test','Practice Test Questions'],['chem','traps','Common Mistakes']]],
  [[2026,11,5],'Electricity: static',25,[['elec','thu','Lessons 3.1–3.3']]],
  [[2026,11,6],'Electricity: circuits',25,[['elec','sat','Lessons 3.4–3.6']]],
  [[2026,11,7],'Electricity: power',40,[['elec','sun','Lessons 3.7–3.11']]],
@@ -147,10 +147,10 @@ const PLAN=[
  [[2026,11,13],'Biology: practice test + boss',35,[['bio','exam','Practice Unit Test'],['bio','boss','Unit Review boss']]]
 ];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
-const C=get('chemObby.v1'),E=get('electricitySwipe.v1'),B=get('biologySwipe.v2');
+const C=get('chemSwipe.v1'),E=get('electricitySwipe.v1'),B=get('biologySwipe.v2');
 const APP={chem:'chemistry',elec:'electricity',bio:'biology'};
 const localT=(g,id)=>{
-  if(g==='chem')return ((C.stages||{})[id]||{}).won||0;
+  if(g==='chem')return id==='boss'?((C.boss||{}).last||0):(((C.decks||{})[id]||{}).fin||0);
   if(g==='elec')return ((E.decks||{})[id]||{}).fin||0;
   return id==='boss'?((B.boss||{}).last||0):(((B.decks||{})[id]||{}).fin||0)};
 /* sheet = summary from the progress sheet (all devices), or null to use this device only */
@@ -169,7 +169,7 @@ PLAN.forEach(([d,title,mins,items])=>{
    <div class="links">${items.map(([g,id,label])=>`<a class="${g}${done(g,id)?' ok':''}" href="${NAMES[g]}#${id}">${label}</a>`).join('')}</div></div></div>`;
 });
 html+=`<div class="day"><div class="dt"><small>DEC</small><big>14+</big></div><div class="tx"><b>Every day until Science</b><div class="meta">About 15 min, the night before each exam day</div>
-  <div class="links"><a class="chem" href="chemistry/#traps">Chemistry traps</a><a class="elec" href="electricity/#missed">Electricity: ones I've missed</a><a class="bio" href="biology/#missed">Biology: ones I've missed</a><a class="bio" href="biology/#exam">Practice test again</a></div></div></div>`;
+  <div class="links"><a class="chem" href="chemistry/#missed">Chemistry: ones I've missed</a><a class="elec" href="electricity/#missed">Electricity: ones I've missed</a><a class="bio" href="biology/#missed">Biology: ones I've missed</a><a class="bio" href="biology/#exam">Practice test again</a></div></div></div>`;
 document.getElementById('days').innerHTML=html;
 const lead=document.getElementById('planlead');lead.innerHTML=lead.dataset.base||(lead.dataset.base=lead.innerHTML);
 const toGo=Math.ceil((new Date(2026,11,14)-today)/864e5);
