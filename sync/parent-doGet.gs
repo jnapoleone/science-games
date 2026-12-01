@@ -40,9 +40,13 @@ function SP_iso(v) {
 
 function doGet(request) {
   try {
-    const want = PropertiesService.getScriptProperties().getProperty('PARENT_KEY') || '';
-    const given = String((request && request.parameter && request.parameter.key) || '');
-    if (want.length < SP_MIN_KEY || given !== want) return SP_reply({ ok: false, error: 'key' });
+    // Spaces or line breaks pasted around the key are ignored on both sides.
+    const want = String(PropertiesService.getScriptProperties().getProperty('PARENT_KEY') || '').trim();
+    const given = String((request && request.parameter && request.parameter.key) || '').trim();
+    // 'hint' says why a key was refused (never the key itself), to help the parent fix the setup.
+    if (!want) return SP_reply({ ok: false, error: 'key', hint: 'PARENT_KEY is not set in this script' });
+    if (want.length < SP_MIN_KEY) return SP_reply({ ok: false, error: 'key', hint: 'PARENT_KEY here is shorter than 12 characters' });
+    if (given !== want) return SP_reply({ ok: false, error: 'key', hint: 'the key does not match PARENT_KEY here' });
     if (!SP_underLimit()) return SP_reply({ ok: false, error: 'busy' });
 
     const book = SpreadsheetApp.getActiveSpreadsheet();
