@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Electricity Swipe</title>
-<script src="../parent.js?v=1"></script>
+<script src="../parent.js?v=3"></script>
 <script>
 /* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
 (function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
@@ -721,6 +721,11 @@ function deckCards(k){
 }
 const deckName=k=>k==="missed"?"Ones I've missed":(PLAN.find(p=>p.k===k)?`${PLAN.find(p=>p.k===k).dow} · ${PLAN.find(p=>p.k===k).name}`:(byId(k).boss?"Unit Review boss":`${byId(k).lesson} ${byId(k).name}`));
 const checksIn=k=>deckCards(k).filter(c=>c.t==="check").length;
+/* Deck list for the parents views (this game's panel and the combined page, which reads it from a hidden frame). */
+window.StudyManifest={subject:"Science",app:"electricity",title:"Electricity Swipe",
+  decks:PLAN.map(p=>({id:p.k,name:p.dow+" "+p.dom+" · "+p.name+" (day deck)",checks:checksIn(p.k),qids:deckCards(p.k).filter(c=>c.t==="check").map(c=>c.id)}))
+    .concat(STAGES.map(st=>({id:st.id,name:st.boss?"Unit Review boss":st.lesson+" "+st.name,checks:checksIn(st.id),qids:deckCards(st.id).filter(c=>c.t==="check").map(c=>c.id)}))),
+  items:Object.fromEntries(CARDS.filter(c=>c.t==="check").map(c=>[c.id,c.q]))};
 
 
 /* ============ PARENT MODE ============
@@ -766,7 +771,7 @@ const SYNC={
     clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),2500);
   },
   flush(){
-    if(!SYNC_URL||this.busy)return;const a=this.q();if(!a.length)return;
+    if(!SYNC_URL||this.busy||(window.SciParent&&SciParent.isParent()))return;const a=this.q();if(!a.length)return;
     const batch=a.slice(0,200);this.busy=true;
     fetch(SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({events:batch}),keepalive:true})
       .then(()=>{const ids=new Set(batch.map(e=>e.event_id));this.setq(this.q().filter(e=>!ids.has(e.event_id)));try{localStorage.setItem('scienceSyncLast',Date.now())}catch(e){}})
@@ -925,15 +930,15 @@ document.getElementById("statsbtn").onclick=()=>{
   const fmt=d=>d?new Date(d).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
   const topics=Object.entries(S.topics).filter(([k])=>byId(k)).map(([k,v])=>[k,v,v.r/(v.r+v.w)]).sort((a,b)=>a[2]-b[2]);
   const misses=Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([id])=>CARDS.find(c=>c.id===id)).filter(Boolean);
-  st.innerHTML=PM.box()+`<div id="alldev" style="margin:0 0 16px"></div><p class="small" style="margin:0 4px 4px"><b>This device only</b></p><div class="statrow"><span>Sessions</span><span>${S.sessions}</span></div>
+  st.innerHTML=PM.box()+`<div id="alldev" style="margin:0 0 16px"></div><details class="dev"><summary class="small" style="cursor:pointer;margin:0 4px 4px;font-weight:600">This device only ▾</summary><div class="statrow"><span>Sessions</span><span>${S.sessions}</span></div>
     <div class="statrow"><span>Last active</span><span>${fmt(S.last)}</span></div>
     ${PLAN.map(p=>{const d=S.decks[p.k];return `<div class="statrow"><span>${p.dow} · ${esc(p.name)}</span><span>${dayDone(p)?(d&&d.runs?`done · best ${d.best}%`:"done (by lesson)"):`${p.lessons.filter(finished).length}/${p.lessons.length} lessons`}</span></div>`}).join("")}
     ${topics.length?`<p class="small" style="margin:14px 4px 4px">By lesson, weakest first (all answers, including second tries):</p>`+topics.map(([k,v,p])=>{const s=byId(k);return `<div class="statrow"><span>${esc(s.boss?"Unit Review boss":s.lesson+" "+s.name)}</span><span>${Math.round(p*100)}% of ${v.r+v.w}</span></div>`}).join(""):'<p class="small" style="margin:14px 4px">No answers yet.</p>'}
     ${misses.length?`<p class="small" style="margin:14px 4px 4px">Still missing:</p>`+misses.map(c=>`<div class="statrow"><span>${esc(c.q)}</span><span>${esc(c.topic)}</span></div>`).join(""):""}
-    <p class="small" style="margin:12px 4px 0">Saved on this device and sent to the parent progress sheet.<br>${SYNC.status()}</p>`;
+    <p class="small" style="margin:12px 4px 0">Saved on this device and sent to the parent progress sheet.<br>${SYNC.status()}</p></details>`;
   st.hidden=false;
   PM.wire(()=>{const b=document.getElementById("pmbox");if(b){b.outerHTML=PM.box();PM.wire()}});
-  if(window.SciParent)SciParent.mount(document.getElementById("alldev"),{app:"electricity",decks:PLAN.map(p=>[p.k,p.dow+" "+p.dom+" · "+p.name]).concat(STAGES.map(st=>[st.id,st.boss?"Unit Review boss":st.lesson+" "+st.name])),qtext:id=>{const c=CARDS.find(c=>c.id===id);return c&&c.q}});
+  if(window.SciParent)SciParent.mount(document.getElementById("alldev"),window.StudyManifest);
 };
 
 let first=todayPlan().k;

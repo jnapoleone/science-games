@@ -5,6 +5,7 @@
  * Leave the existing doPost exactly as it is: answers keep being recorded the same way.
  * (If the script already has a function called doGet, delete that one first.)
  *
+ * Same summary shape as the Geography and English sheets, so one parent key and one parents page cover every subject.
  * doGet returns a SUMMARY only (per deck, per question, answers per day), with no device ids and no raw rows,
  * and only to a request that carries the parent key. The key lives in
  * Project Settings > Script properties as PARENT_KEY (12+ characters), never in the public site's code.
@@ -59,12 +60,14 @@ function doGet(request) {
       const result = String(r[6]), value = String(r[7]);
       if (!at || !SP_WORD.test(app) || !SP_WORD.test(kind) || !SP_WORD.test(item)) return;
 
-      if (kind === 'finish') {
-        // value is "7of10" (Chemistry adds " 3stars"); Chemistry's result is "cleared" or "fell".
+      if (kind === 'start' || kind === 'finish') {
+        const d = out.decks[app + ':' + item] ||
+          (out.decks[app + ':' + item] = { opened: 0, runs: 0, best: 0, lastScore: '', lastAt: '', lastDoneAt: '' });
+        // 'opened' counts start rows. Games log a start whenever they open on a default deck, so don't show it to the parent.
+        if (kind === 'start') { d.opened++; return; }
+        // value is "7of10" (the old Chemistry game added " 3stars"; its result "fell" meant not cleared).
         const m = /^(\d+)of(\d+)/.exec(value);
         if (!m || Number(m[2]) <= 0) return;
-        const d = out.decks[app + ':' + item] ||
-          (out.decks[app + ':' + item] = { runs: 0, best: 0, lastScore: '', lastAt: '', lastDoneAt: '' });
         d.runs++;
         d.best = Math.max(d.best, Math.round(100 * Number(m[1]) / Number(m[2])));
         if (at > d.lastAt) { d.lastAt = at; d.lastScore = m[1] + '/' + m[2]; }

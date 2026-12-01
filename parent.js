@@ -1,18 +1,21 @@
 /* Science Games: parent view of progress from ALL devices.
    The progress Sheet's Apps Script answers GET requests carrying the parent key with a summary (sync/parent-doGet.gs).
-   The key is typed in once on a parent's device and kept only in that browser ("scienceParent.key"; the English and
-   Geography sites use their own keys on this shared origin). A device with a key saved never records answers, so
+   The key is typed in once on a parent's device and kept only in that browser under "parent.key". That name is shared
+   with the Geography and English sites (same origin), so one key unlocks every subject; the combined parents page is
+   https://jnapoleone.github.io/geography-games/parents/. An older Science-only key ("scienceParent.key") is moved over. A device with a key saved never records answers, so
    checking and testing can't get mixed into his record. Nothing here changes the games' own saved progress. */
 (function(){
 var URL='https://script.google.com/macros/s/AKfycbyfIdk8HRTSDfdA7hsgoI2300RxOVMcJEwDwO5XCWy9UzwEuO-qoDtfjjCl3mnFQDtc5A/exec';
-var K='scienceParent.key',WARN='#e0662f',cache=null;
+var K='parent.key',OLD='scienceParent.key',WARN='#e0662f',cache=null;
+try{var o=localStorage.getItem(OLD);if(o){if(!localStorage.getItem(K))localStorage.setItem(K,o);localStorage.removeItem(OLD)}if(localStorage.getItem(K))localStorage.removeItem('scienceSyncQueue')}catch(e){}
 function get(){try{return localStorage.getItem(K)||''}catch(e){return ''}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmt(iso){if(!iso)return '';var d=new Date(iso);return d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'})}
 function day(iso){return new Date(iso).toLocaleDateString('en-CA',{month:'short',day:'numeric'})}
 
 var P={
-  key:function(v){if(v===undefined)return get();try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}cache=null;return get()},
+  /* Saving a key also drops anything this device had queued to send: a parent's device never counts toward his record. */
+  key:function(v){if(v===undefined)return get();try{if(v){localStorage.setItem(K,v);localStorage.removeItem('scienceSyncQueue')}else localStorage.removeItem(K)}catch(e){}cache=null;return get()},
   isParent:function(){return !!get()},
   /* Resolves to the summary {ok, decks, items, days, lastActive} or {ok:false, error}. Cached for a minute. */
   progress:function(){
@@ -29,8 +32,8 @@ var P={
       '<button type="submit" style="font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer">Save</button></form>';
     el.querySelector('form').onsubmit=function(e){e.preventDefault();var v=el.querySelector('input').value.trim();if(v.length<12){el.querySelector('input').value='';el.querySelector('input').placeholder='At least 12 characters';return}P.key(v);onSaved&&onSaved()};
   },
-  /* "All devices" section for one game.
-     opts: {app:'biology', decks:[[id,label],...], qtext:function(id){return question text}} */
+  /* "All devices" section for one game, drawn from its window.StudyManifest:
+     {subject, app, title, decks:[{id, name, checks, qids?, quiz?}], items:{questionId: text}} */
   mount:function(el,opts){
     if(!el)return;
     var head='<p style="margin:0 0 8px"><b>All devices</b> <span style="opacity:.7;font-size:13px">(from the progress sheet)</span></p>';
@@ -49,16 +52,21 @@ var P={
         h+='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;text-align:center;font-size:12px">'+days.map(function(d){
           var k=d.toLocaleDateString('en-CA'),n=(s.days||{})[k]||0;
           return '<div style="border:1.5px solid currentColor;border-radius:8px;padding:4px 0;'+(n?'':'opacity:.45')+'"><div style="font-size:10px;opacity:.75">'+d.toLocaleDateString('en-CA',{weekday:'short'})+'</div><b style="font-size:15px">'+n+'</b></div>'}).join('')+'</div>';
-        // Decks
+        // Decks: same wording as the combined parents page
+        var items=s.items||{};
         h+='<table style="width:100%;border-collapse:collapse;font-size:14px">'+opts.decks.map(function(dk){
-          var r=(s.decks||{})[app+':'+dk[0]];
-          var v=r&&r.runs?'best '+r.best+'% · last '+esc(r.lastScore)+' · '+esc(day(r.lastAt)):'<span style="color:'+WARN+'">not finished yet</span>';
-          return '<tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid rgba(127,127,127,.25)">'+esc(dk[1])+'</td><td style="padding:5px 0;border-bottom:1px solid rgba(127,127,127,.25);text-align:right;white-space:nowrap">'+v+'</td></tr>'}).join('')+'</table>';
+          var r=(s.decks||{})[app+':'+dk.id]||{},v,warn=false;
+          var a=Math.min((dk.qids||[]).filter(function(q){return items[app+':'+q]}).length,dk.checks||0);
+          if(dk.quiz)v=r.runs?r.runs+' round'+(r.runs>1?'s':'')+' · best '+r.best+'% · '+esc(day(r.lastAt)):(warn=true,'no round finished yet');
+          else if(r.runs)v='best '+r.best+'% · '+a+'/'+dk.checks+' answered · '+esc(day(r.lastAt));
+          else if(a)v=(warn=true,a+'/'+dk.checks+' answered, not finished');
+          else v=(warn=true,'nothing answered yet');
+          return '<tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid rgba(127,127,127,.25)">'+esc(dk.name)+'</td><td style="padding:5px 0;border-bottom:1px solid rgba(127,127,127,.25);text-align:right;white-space:nowrap'+(warn?';color:'+WARN:'')+'">'+v+'</td></tr>'}).join('')+'</table>';
         // Most missed first tries in this game
         var miss=Object.keys(s.items||{}).filter(function(k){return k.indexOf(app+':')===0&&s.items[k].w>0}).map(function(k){return [k.slice(app.length+1),s.items[k]]})
           .sort(function(a,b){return b[1].w-a[1].w||a[1].r-b[1].r}).slice(0,6);
         if(miss.length)h+='<p style="margin:12px 0 4px"><b>Most missed (first try)</b></p><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.4">'+miss.map(function(m){
-          var q=opts.qtext&&opts.qtext(m[0]);return '<li style="margin-bottom:4px">'+esc(q||m[0])+' <span style="opacity:.7">(wrong '+m[1].w+'×, right '+m[1].r+'×)</span></li>'}).join('')+'</ol>';
+          var q=opts.items&&opts.items[m[0]];return '<li style="margin-bottom:4px">'+esc(q||m[0])+' <span style="opacity:.7">(wrong '+m[1].w+'×, right '+m[1].r+'×)</span></li>'}).join('')+'</ol>';
         el.innerHTML=head+h+forget;
       }
       var f=el.querySelector('[data-forget]');if(f)f.onclick=function(e){e.preventDefault();P.key('');P.mount(el,opts)};

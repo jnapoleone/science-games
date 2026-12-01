@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0f12">
 <title>Biology Swipe · Sustainable Ecosystems</title>
-<script src="../parent.js?v=1"></script>
+<script src="../parent.js?v=3"></script>
 <script>
 /* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
 (function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
@@ -104,6 +104,7 @@ details.par{margin-top:18px;border:1px solid var(--line);border-radius:15px;back
 .row .c{background:var(--lime-bg);color:var(--lime);border:1.5px solid var(--edge)}
 .opts button{border-width:1.5px}
 #pmbadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:30;background:#ffd84a;color:#14161b;border:0;border-radius:999px;padding:8px 16px;font:700 14px 'Space Grotesk',sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
+details.dev{margin-top:6px}details.dev summary{cursor:pointer;font:600 14px 'Space Grotesk',sans-serif;color:var(--mute);padding:6px 0;list-style:none}details.dev summary:after{content:" ▸"}details.dev[open] summary:after{content:" ▾"}
 details.par summary{padding:14px;font:600 15px 'Space Grotesk',sans-serif;cursor:pointer;list-style:none}
 details.par summary:after{content:" ▸";color:var(--mute)}details.par[open] summary:after{content:" ▾"}
 .pbody{padding:0 14px 14px;font-size:14px;color:var(--soft)}
@@ -447,7 +448,7 @@ const SYNC={
     clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),2500);
   },
   flush(){
-    if(!SYNC_URL||this.busy)return;const a=this.q();if(!a.length)return;
+    if(!SYNC_URL||this.busy||(window.SciParent&&SciParent.isParent()))return;const a=this.q();if(!a.length)return;
     const batch=a.slice(0,200);this.busy=true;
     fetch(SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({events:batch}),keepalive:true})
       .then(()=>{const ids=new Set(batch.map(e=>e.event_id));this.setq(this.q().filter(e=>!ids.has(e.event_id)));try{localStorage.setItem('scienceSyncLast',Date.now())}catch(e){}})
@@ -473,6 +474,12 @@ DECKS.forEach(d=>d.cards.forEach(c=>{if(c.t==='q'){QMAP[c.id]=c;QDECK[c.id]=d.id
 const DECK=Object.fromEntries(DECKS.map(d=>[d.id,d]));
 const qOf=d=>d.cards.filter(c=>c.t==='q');
 const lessonLabel=l=>/^\d/.test(l)?'Lesson '+l:l;
+const plainText=h=>String(h).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+/* Deck list for the parents views (this game's panel and the combined page, which reads it from a hidden frame).
+   Built from the decks themselves so it never goes stale. qids lets 'a/b answered' work with these short question ids. */
+window.StudyManifest={subject:'Science',app:'biology',title:'Biology Swipe',
+  decks:DECKS.map(d=>({id:d.id,name:d.code+' '+d.title,checks:qOf(d).length,qids:qOf(d).map(q=>q.id)})).concat([{id:'boss',name:'★ Unit Review boss (20 random)',checks:20,quiz:true}]),
+  items:Object.fromEntries(ALLQ.map(q=>[q.id,plainText(q.q)]))};
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return s}catch(e){}return{v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}}}
 let S=load();
@@ -629,14 +636,15 @@ function openSheet(){
    ${PM.on()?`<div class="pm on"><div class="hd"><span><b>Parent mode</b> · on</span><button id="pmbtn">Turn off</button></div><p>Nothing is being recorded: not to the progress sheet, not to his progress on this device. Answer anything you like. Ends when you tap Turn off or after 30 minutes idle.</p></div>`
      :`<div class="pm"><div class="hd"><span><b>Parent mode</b> · off</span><button id="pmbtn">Turn on</button></div><p>Want to look through or test the decks? Turn this on first so nothing you do is recorded as his.</p></div>`}
    <div id="alldev" style="margin:0 0 16px"></div>
-   <p><b>This device only.</b> First-try % counts each question's very first answer.</p>
+   <details class="dev"><summary>This device only</summary>
+   <p>First-try % counts each question's very first answer.</p>
    <table><tr><th>Deck</th><th class="n">Right</th><th class="n">1st try</th><th class="n">Last played</th></tr>${rows}</table>
    <p><b>Overall first try:</b> ${totRight?Math.round(totFirst/totRight*100)+'% of '+totRight+' answered':'nothing yet'} · <b>Boss:</b> ${S.boss.runs?S.boss.runs+' cleared, best '+S.boss.best+'/20':'not cleared yet'} · <b>Missed pile:</b> ${nMiss}</p>
    ${worst.length?`<p><b>Most missed</b></p><ol>${worst.map(([k,v])=>`<li>${QMAP[k].q} <span style="color:var(--mute)">(${DECK[QDECK[k]].code}, wrong ${v.w}×, right ${v.r}×)</span></li>`).join('')}</ol>`:''}
    <p style="color:var(--mute)">${SYNC_URL?(()=>{let t=0;try{t=+localStorage.getItem('scienceSyncLast')}catch(e){};const q=SYNC.q().length;return 'Parent sheet: connected · last sent '+(t?fmtDate(t):'not yet')+(q?' · '+q+' waiting to send':'')})():'Parent sheet: not connected'}</p>
-   ${PM.on()?'':'<button class="reset" id="reset">Reset all progress</button>'}</div></details>`;
+   ${PM.on()?'':'<button class="reset" id="reset">Reset all progress</button>'}</details></div></details>`;
   $('sheet').innerHTML=h;
-  if(window.SciParent)SciParent.mount($('alldev'),{app:'biology',decks:DECKS.map(d=>[d.id,d.code+' '+d.title]).concat([['boss','★ Unit Review boss']]),qtext:id=>QMAP[id]&&QMAP[id].q});
+  if(window.SciParent)SciParent.mount($('alldev'),window.StudyManifest);
   $('sheet').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>startDeck(b.dataset.deck));
   $('pmbtn').onclick=()=>{if(PM.on())PM.stop();else{PM.start();openSheet();$('sheet').querySelector('details.par').open=true}};
   let armed=false;if($('reset'))$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase everything';return}S={v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}};save();startDeck(firstUnfinished())};
