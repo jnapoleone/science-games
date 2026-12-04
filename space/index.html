@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f12">
+<title>Earth &amp; Space Swipe</title>
+<script src="../parent.js?v=3"></script>
+<script>
+/* Light/dark theme shared by every page on the site: follows the device unless the ☀/☾ button saved a choice. */
+(function(){try{var t=localStorage.getItem('scienceTheme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
+function themeNow(){var t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function themeIcon(){return themeNow()==='dark'?'☀':'☾'}
+function themeLabel(){return themeNow()==='dark'?'Switch to light mode':'Switch to dark mode'}
+function toggleTheme(){var n=themeNow()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('scienceTheme',n)}catch(e){}
+  document.querySelectorAll('[data-themebtn]').forEach(function(b){b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())})}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-themebtn]');if(b)toggleTheme()});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Periodic-table lab theme (matches home page). --lime is Earth & Space's subject colour (purple; the variable name comes from Biology's engine). Light/dark: follows the device unless
+   the ☀/☾ button saved a choice in localStorage "scienceTheme" (shared across the site). */
+:root{--bg:#f6f7f9;--grid:#dfe3e9;--card:#fff;--card2:#f1f3f6;--line:#d9dde4;--edge:#14171f;--drop:#14171f;--ink:#14171f;--soft:#3d4552;--mute:#5b6472;--lime:#5b3fd6;--on-lime:#fff;--lime-bg:#efedff;--red:#d93a2b;--fb:#f1f3f6;--sheet:#fff;--rowdark:#efedff;--pm-b:#c9a227;--pm-bg:#fff4c2;color-scheme:light;--top:calc(env(safe-area-inset-top) + 74px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--edge:#3a414d;--drop:#000;--ink:#eef1f5;--soft:#d3d6dc;--mute:#9aa3b0;--lime:#a99bff;--on-lime:#14171f;--lime-bg:#1e1a33;--red:#ff7a6b;--fb:#13171c;--sheet:#14181d;--rowdark:#17142a;--pm-b:#6b5a22;--pm-bg:#2a2412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--edge:#3a414d;--drop:#000;--ink:#eef1f5;--soft:#d3d6dc;--mute:#9aa3b0;--lime:#a99bff;--on-lime:#14171f;--lime-bg:#1e1a33;--red:#ff7a6b;--fb:#13171c;--sheet:#14181d;--rowdark:#17142a;--pm-b:#6b5a22;--pm-bg:#2a2412;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto}
+.deckbtn{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left;padding:2px 0}
+.deckbtn .k{font:600 11px/1.2 'Space Grotesk',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--lime)}
+.deckbtn .n{font:600 18px/1.3 'Space Grotesk',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.deckbtn .n:after{content:" ▾";color:var(--mute);font-size:13px}
+.ic{width:42px;height:42px;border-radius:13px;background:var(--card);border:1px solid var(--line);font:700 15px 'Space Grotesk',sans-serif;display:grid;place-items:center;flex:none}
+.bar{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:14px;right:14px;max-width:572px;margin:0 auto;height:4px;border-radius:4px;background:var(--line);z-index:5;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .35s}
+.card{position:fixed;top:var(--top);bottom:calc(env(safe-area-inset-bottom) + 14px);left:14px;right:14px;max-width:572px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px 22px 84px;display:flex;flex-direction:column;overflow-y:auto;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s}
+.card.in{transform:translateY(105%);opacity:0}
+.card.out{transform:translateY(-108%);opacity:0;pointer-events:none}
+.card.warn{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}
+.tag{font:600 12px/1 'Space Grotesk',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--lime);margin-bottom:14px}
+.tag.m{color:var(--mute)}
+h2{font:700 27px/1.15 'Space Grotesk',sans-serif;margin-bottom:16px;letter-spacing:-.01em}
+h2.q{font-size:22px;line-height:1.3;font-weight:600}
+.scene{font-size:15px;line-height:1.45;color:var(--soft);background:var(--card2);border-left:3px solid var(--lime);border-radius:0 10px 10px 0;padding:8px 12px;margin:0 0 12px;font-style:italic}
+.gl ul{padding-left:20px;margin:0 0 6px}.gl li{margin:4px 0;line-height:1.45}
+.card p,.card li{font-size:17px;line-height:1.5;color:var(--soft)}
+.card p+p{margin-top:12px}
+.card ul,.card ol{padding-left:22px;margin-top:8px}.card li{margin:6px 0}
+.card b{color:var(--ink)}
+.big{font:700 54px/1 'Space Grotesk',sans-serif;color:var(--lime);margin:6px 0 14px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font:600 15px 'Space Grotesk',sans-serif}
+.chain span{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.chain em{color:var(--lime);font-style:normal}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.opts button{text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:15px 16px;font-size:16px;line-height:1.35;transition:background .15s,border-color .15s}
+.opts button:active{transform:scale(.99)}
+.opts button.ok{background:var(--lime);border-color:var(--lime);color:var(--on-lime);font-weight:600}
+.opts button.bad{border-color:var(--red);color:var(--red)}
+.opts.done button:not(.ok):not(.bad){opacity:.45}
+.fb{margin-top:16px;padding:15px 16px;border-radius:15px;background:var(--fb);border:1px solid var(--line);font-size:15.5px;line-height:1.5;color:var(--soft);animation:pop .25s}
+.fb .v{font:700 16px 'Space Grotesk',sans-serif;display:block;margin-bottom:4px}
+.fb .v.y{color:var(--lime)}.fb .v.n{color:var(--red)}
+.fb .back{display:block;margin-top:8px;color:var(--mute);font-size:14px}
+.work{margin-top:8px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
+.work dt{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-top:3px}
+.work dd{font-family:'Space Grotesk',sans-serif;color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hint{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center}
+.hint button{font:600 14px 'Space Grotesk',sans-serif;color:var(--mute);padding:10px 18px;border-radius:30px;border:1px solid var(--line);background:var(--card)}
+.hint button.go{color:var(--on-lime);background:var(--lime);border-color:var(--lime);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.btn{padding:15px;border-radius:15px;font:600 16px 'Space Grotesk',sans-serif;background:var(--card2);border:1px solid var(--line);text-align:center}
+.btn.p{background:var(--lime);color:var(--on-lime);border-color:var(--lime)}
+/* sheets */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;z-index:11;padding:10px 16px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 14px}
+.sheet h3{font:700 22px 'Space Grotesk',sans-serif;margin:4px 4px 12px}
+.sheet h4{font:600 12px 'Space Grotesk',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:20px 4px 8px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 12px;border-radius:15px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.row.cur{border-color:var(--lime)}
+.row .c{font:700 13px 'Space Grotesk',sans-serif;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card2);flex:none}
+.row.fin .c{background:var(--lime);color:var(--on-lime)}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font:600 16px 'Space Grotesk',sans-serif}.row .t small{color:var(--mute);font-size:13px}
+.row .s{font:600 13px 'Space Grotesk',sans-serif;color:var(--mute)}
+.row.dark{background:var(--rowdark);border-color:var(--lime)}
+.row.dark .c{background:var(--lime);color:var(--on-lime)}
+details.par{margin-top:18px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.pm{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
+.pm.on{border-color:var(--pm-b);background:var(--pm-bg)}
+.pm .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pm button{font:600 14px 'Space Grotesk',sans-serif;padding:6px 14px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+.pm p{margin:8px 0 0;color:var(--mute);font-size:14px}
+/* Element-tile details (periodic-table theme) */
+.card{border:2px solid var(--edge);box-shadow:0 5px 0 var(--drop)}
+.ic{border:2px solid var(--edge);box-shadow:0 3px 0 var(--drop);color:var(--ink)}
+.ic:active{transform:translateY(3px);box-shadow:none}
+.row .c{background:var(--lime-bg);color:var(--lime);border:1.5px solid var(--edge)}
+.opts button{border-width:1.5px}
+#pmbadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:30;background:#ffd84a;color:#14161b;border:0;border-radius:999px;padding:8px 16px;font:700 14px 'Space Grotesk',sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
+details.dev{margin-top:6px}details.dev summary{cursor:pointer;font:600 14px 'Space Grotesk',sans-serif;color:var(--mute);padding:6px 0;list-style:none}details.dev summary:after{content:" ▸"}details.dev[open] summary:after{content:" ▾"}
+details.par summary{padding:14px;font:600 15px 'Space Grotesk',sans-serif;cursor:pointer;list-style:none}
+details.par summary:after{content:" ▸";color:var(--mute)}details.par[open] summary:after{content:" ▾"}
+.pbody{padding:0 14px 14px;font-size:14px;color:var(--soft)}
+.pbody table{width:100%;border-collapse:collapse;margin-top:4px}
+.pbody td,.pbody th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:13.5px}
+.pbody th{color:var(--mute);font-weight:500}
+.pbody td.n,.pbody th.n{text-align:right}
+.pbody ol{padding-left:18px}.pbody li{margin:6px 0;line-height:1.4}
+.pbody p{margin:10px 0;line-height:1.5}
+.reset{margin-top:12px;color:var(--red);font-size:13px;padding:8px 0}
+.gl dt{font:600 16px 'Space Grotesk',sans-serif;margin:12px 4px 2px;color:var(--ink)}
+.gl dd{font-size:14.5px;line-height:1.45;color:var(--soft);margin:0 4px}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="ic" href="../" aria-label="Back to all science games" style="color:inherit;text-decoration:none">‹</a>
+  <button class="deckbtn" id="deckbtn" aria-label="Pick a deck"><span class="k" id="dk">Unit 4</span><span class="n" id="dn">Earth &amp; Space</span></button>
+  <button class="ic" data-themebtn aria-label="Switch light or dark mode">☾</button>
+  <button class="ic" id="wordsbtn" aria-label="Key ideas">Aa</button>
+  <button class="ic" id="sheetbtn" aria-label="Decks">☰</button>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<div id="stage"></div>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet"></div>
+<div class="sheet" id="words"></div>
+
+<script>
+/* ============ CONTENT (from the teacher's SNC1W Unit 4: Earth and Space lesson notes, 4.1-4.4) ============
+   Two decks per lesson. Questions test the notes; the notes' classwork and homework questions are not copied. */
+const DECKS=[
+{id:"sky",code:"4.1a",lesson:"4.1",title:"Day, Night & Seasons",cards:[
+ {t:'r',h:"Earth is always moving",b:"<ul><li><b>Rotation</b>: Earth spinning on its <b>axis</b> (the line from North Pole to South Pole). One turn ≈ <b>24 hours</b> = one day.</li><li><b>Revolution</b>: Earth travelling in its orbit around the Sun. One trip ≈ <b>365 days</b> = one year.</li><li>The Sun lights only the half of Earth facing it. Rotation carries you into the light (sunrise) and back out (sunset).</li><li>Earth rotates <b>west to east</b>, so the Sun, Moon and stars all appear to rise in the east and set in the west.</li></ul>"},
+ {t:'q',id:"sky1",q:"What causes day and night?",o:["Earth rotating on its axis", "Earth revolving around the Sun", "The Sun moving across the sky", "The Moon blocking the Sun"],why:"One full rotation (about 24 hours) is one day. The Sun only looks like it moves."},
+ {t:'q',id:"sky2",q:"How long does one revolution of Earth take?",o:["About 365 days (one year)", "About 24 hours", "About 29.5 days", "About 7 days"],why:"Revolution = one orbit of the Sun = one year. Rotation is the 24-hour one."},
+ {t:'q',id:"sky3",q:"Why do the Sun and stars appear to rise in the east?",o:["Earth rotates from west to east", "The Sun orbits Earth from east to west", "Earth's axis is tilted", "Earth revolves toward the east"],why:"We're standing on a spinning planet; the sky only looks like it moves."},
+ {t:'r',h:"The real reason for seasons",b:"<ul><li>Earth's axis is <b>tilted about 23.5°</b> and always points the same way in space, toward <b>Polaris</b>.</li><li>Tipped <b>toward</b> the Sun: the Sun is higher, its rays hit more directly (same energy on a <b>smaller area</b>), and days are <b>longer</b>. That's summer.</li><li>Tipped <b>away</b>: slanting rays spread over a larger area and short days. That's winter.</li><li><b>Not distance!</b> Earth is closest to the Sun in early <b>January</b> (about 147 million km) and farthest in early <b>July</b> (about 152 million km).</li><li>The two hemispheres always have <b>opposite</b> seasons.</li></ul>"},
+ {t:'q',id:"sky4",q:"What really causes the seasons?",o:["Earth's axis is tilted about 23.5°", "Earth gets closer to the Sun in summer", "The Sun gets hotter in summer", "The Moon's gravity changes through the year"],why:"The tilt changes how directly sunlight hits us and how long the days are."},
+ {t:'q',id:"sky5",q:"Earth is CLOSEST to the Sun in…",o:["Early January", "Early July", "March", "September"],why:"Closest in January, in Canada's winter. So distance can't be what causes the seasons."},
+ {t:'q',id:"sky6",q:"Why does the ground heat up more in summer?",o:["The Sun is higher, so its rays hit more directly on a smaller area, and the days are longer", "Earth is closer to the Sun", "The Sun is bigger in summer", "There is less air in summer"],why:"Direct rays + more hours of daylight = more heating."},
+ {t:'q',id:"sky7",q:"When it's winter in Toronto, what season is it in Australia?",o:["Summer", "Winter", "Spring", "The same season everywhere"],why:"The hemispheres always have opposite seasons: when one is tipped toward the Sun, the other is tipped away."},
+ {t:'r',h:"Solstices and equinoxes",b:"<ul><li><b>June 21 · summer solstice</b>: longest day; North Pole tipped most toward the Sun.</li><li><b>December 21 · winter solstice</b>: shortest day; North Pole tipped most away.</li><li><b>March 21 · spring (vernal) equinox</b> and <b>September 23 · fall (autumnal) equinox</b>: day and night both about 12 hours everywhere.</li><li>Closer to the poles = bigger change in daylight. At the equator it's about 12 hours all year; inside the Arctic Circle the Sun doesn't rise for part of winter or set for part of summer.</li></ul>"},
+ {t:'q',id:"sky8",q:"What happens on an equinox?",o:["Day and night are both about 12 hours everywhere on Earth", "It's the longest day of the year", "Earth is closest to the Sun", "The Moon blocks the Sun"],why:"Equinox = \"equal night\". Around March 21 and September 23."},
+ {t:'q',id:"sky9",q:"Which date is the summer solstice in the Northern Hemisphere?",o:["About June 21", "About December 21", "About March 21", "About September 23"],why:"June 21: North Pole tipped most toward the Sun, longest day."},
+ {t:'q',id:"sky10",q:"Inside the Arctic Circle in winter…",o:["The Sun doesn't rise at all for part of the season", "Day and night are always 12 hours", "The Sun never sets", "It is summer"],why:"Near the poles the tilt makes daylight swing to extremes: 24-hour dark in winter, 24-hour light in summer."}
+]},
+{id:"moon",code:"4.1b",lesson:"4.1",title:"Moon, Eclipses & Stars",cards:[
+ {t:'r',h:"The Moon",b:"<ul><li>The Moon is Earth's only natural <b>satellite</b> (an object that orbits a planet).</li><li>About <b>384 000 km</b> away (about 30 Earths). Measured by bouncing lasers off mirrors Apollo astronauts left in 1969.</li><li>Probably formed when a Mars-sized object, <b>Theia</b>, crashed into the young Earth; the debris clumped into the Moon.</li><li>Its gravity causes the <b>tides</b>. It makes no light of its own: moonlight is reflected sunlight.</li></ul>"},
+ {t:'q',id:"moon1",q:"About how far away is the Moon?",o:["About 384 000 km", "About 150 million km", "About 4.2 light years", "About 1 AU"],why:"Roughly 30 Earths lined up. 150 million km (1 AU) is the Sun."},
+ {t:'q',id:"moon2",q:"How do scientists think the Moon formed?",o:["A Mars-sized object (Theia) crashed into the young Earth, and the debris clumped together", "It was a passing asteroid captured by Earth", "It broke off the Sun", "It formed in the Kuiper belt and drifted in"],why:"The giant-impact idea: debris thrown into orbit became the Moon."},
+ {t:'q',id:"moon3",q:"The Moon's gravity causes…",o:["The ocean tides", "The seasons", "Day and night", "The northern lights"],why:"Seasons = tilt, day/night = rotation, aurora = the Sun's particles."},
+ {t:'r',h:"Phases of the Moon",b:"<ul><li>The Sun always lights <b>half</b> of the Moon. As it orbits, we see different amounts of that lit half.</li><li>One <b>lunar cycle</b> (new moon to new moon) takes about <b>29.5 days</b>.</li><li><b>Waxing</b> = growing · <b>waning</b> = shrinking · <b>gibbous</b> = more than half lit · <b>crescent</b> = less than half.</li><li>Order: new → waxing crescent → first quarter → waxing gibbous → full → waning gibbous → third quarter → waning crescent.</li><li>In the Northern Hemisphere a <b>waxing</b> moon is lit on the <b>right</b>, a <b>waning</b> moon on the <b>left</b>.</li></ul>"},
+ {t:'q',id:"moon4",q:"About how long is one lunar cycle?",o:["About 29.5 days", "About 24 hours", "About 7 days", "About 365 days"],why:"That's where the idea of a month comes from."},
+ {t:'q',id:"moon5",q:"More than half of the Moon is lit, and it's growing each night. Which phase?",o:["Waxing gibbous", "Waning gibbous", "Waxing crescent", "First quarter"],why:"Gibbous = more than half; waxing = growing."},
+ {t:'q',id:"moon6",q:"Tonight the Moon is lit on the left and less than half is lit. Which phase?",o:["Waning crescent: it will be smaller tomorrow", "Waxing crescent: it will be bigger tomorrow", "Waning gibbous", "Third quarter"],why:"Left side = waning (shrinking); less than half = crescent. Next comes the new moon."},
+ {t:'q',id:"moon7",q:"Where is the Moon at a FULL moon?",o:["On the far side of Earth from the Sun (Earth is between them)", "Between Earth and the Sun", "A quarter of the way around its orbit", "Behind the Sun"],why:"We see the whole lit face because Earth sits between the Sun and the Moon. At new moon, the Moon is between Earth and the Sun."},
+ {t:'r',h:"Eclipses",b:"<ul><li>A shadow has two parts: the <b>umbra</b> (dark centre, all light blocked) and the <b>penumbra</b> (lighter outer part, some light blocked).</li><li><b>Solar eclipse</b>: the Moon passes between the Sun and Earth; its shadow falls on Earth. Only at a <b>new moon</b>. Never look at one without eclipse glasses.</li><li><b>Lunar eclipse</b>: Earth passes between the Sun and the Moon; Earth's shadow falls on the Moon. Only at a <b>full moon</b>. The Moon often turns red (a blood moon): Earth's atmosphere bends red sunlight onto it.</li><li>No eclipse every month because the Moon's orbit is <b>tilted about 5°</b>, so the shadows usually miss.</li></ul>"},
+ {t:'q',id:"moon8",q:"A solar eclipse happens when…",o:["The Moon passes directly between the Sun and Earth", "Earth passes between the Sun and the Moon", "The Sun passes behind the Moon at full moon", "Earth's shadow falls on the Moon"],why:"The Moon's shadow falls on Earth, so it can only happen at a new moon."},
+ {t:'q',id:"moon9",q:"What is the umbra?",o:["The dark centre of a shadow, where all the light is blocked", "The lighter outer part of a shadow", "The Moon's lit side", "The Sun's outer atmosphere"],why:"Penumbra = the lighter outer part where only some light is blocked."},
+ {t:'q',id:"moon10",q:"Why don't we get an eclipse every month?",o:["The Moon's orbit is tilted about 5°, so its shadow usually misses", "The Moon is too small to make a shadow", "Eclipses only happen in winter", "Earth's atmosphere blocks them"],why:"An eclipse needs an exact line-up of Sun, Earth and Moon."},
+ {t:'r',h:"Constellations and Polaris",b:"<ul><li>A <b>constellation</b> is a pattern of stars seen from Earth. There are <b>88</b> official ones. The stars only <i>look</i> close together.</li><li>Because Earth revolves around the Sun, we face different parts of space through the year, so the constellations change with the seasons.</li><li><b>Polaris</b> (North Star) sits almost exactly above the North Pole, in line with Earth's axis. Every other star seems to circle it. Face Polaris and you face <b>north</b>. It is <b>not</b> the brightest star.</li><li>To find it: follow the two <b>pointer stars</b> at the end of the Big Dipper's cup about <b>five times</b> their distance. Polaris is the end of the Little Dipper's handle.</li><li><b>Circumpolar stars</b>: stars near Polaris that never set from where we live.</li></ul>"},
+ {t:'q',id:"moon11",q:"How many official constellations is the sky divided into?",o:["88", "12", "50", "200"],why:"Astronomers divide the whole sky into 88."},
+ {t:'q',id:"moon12",q:"What makes Polaris special?",o:["It sits almost exactly above Earth's North Pole, so it shows which way is north", "It's the brightest star in the sky", "It's the closest star to Earth", "It's a planet, not a star"],why:"As Earth spins, the whole sky seems to turn around Polaris while it barely moves."},
+ {t:'q',id:"moon13",q:"How do you find Polaris?",o:["Follow the two pointer stars of the Big Dipper's cup about five times their distance", "Follow the three stars of Orion's belt", "Look for the brightest star in the southern sky", "Look straight up at midnight in summer"],why:"You land on the end of the Little Dipper's handle."},
+ {t:'q',id:"moon14",q:"What are circumpolar stars?",o:["Stars near Polaris that never set below our horizon", "Stars seen only in summer", "Stars inside our Solar System", "Stars that orbit the Moon"],why:"They're visible every night of the year, circling Polaris."}
+]},
+{id:"sun",code:"4.2a",lesson:"4.2",title:"How the Solar System Formed & the Sun",cards:[
+ {t:'r',h:"Solar nebula theory",b:"<ul><li>About <b>4.6 billion years ago</b> a <b>nebula</b> (giant cloud of gas and dust) collapsed under its own gravity.</li><li>It spun and flattened into a <b>disc</b>. Most material fell to the centre and formed a hot, dense <b>protostar</b>; when fusion started, the <b>Sun</b> was born.</li><li>In the disc, rock and dust stuck together into clumps. Near the Sun they became the small <b>rocky planets</b>.</li><li>The young Sun pushed light gases (hydrogen, helium) farther out, where they built the <b>gas giants</b>.</li><li>That's why the planets orbit the same way, in roughly one flat plane, rocky inside and gassy outside.</li></ul>"},
+ {t:'q',id:"sun1",q:"About when did the Solar System form?",o:["About 4.6 billion years ago", "About 13.8 billion years ago", "About 4.6 million years ago", "About 10 000 years ago"],why:"13.8 billion years is the age of the whole universe."},
+ {t:'q',id:"sun2",q:"Why are the rocky planets close to the Sun?",o:["The young Sun pushed light gases farther out, leaving rock and metal close in", "Gravity pulled the gas toward the Sun", "The rocky planets formed far away, then moved in", "The Sun's heat turned gas into rock"],why:"Gas was gathered up farther out into the giant planets."},
+ {t:'q',id:"sun3",q:"Why do all the planets orbit in the same direction, in roughly one flat plane?",o:["They all formed from the same spinning, flattened disc", "Jupiter's gravity lined them up", "It happened by chance", "The Sun pushes them into line"],why:"The spinning nebula flattened like pizza dough spun in the air."},
+ {t:'r',h:"The Sun",b:"<ul><li>The Sun is an <b>average-sized star</b>, but it holds about <b>99.8%</b> of the Solar System's mass. Over a million Earths could fit inside. Mostly hydrogen and helium.</li><li><b>Nuclear fusion</b>: in the core (about <b>15 million °C</b>), hydrogen atoms are squeezed together into <b>helium</b>, releasing huge energy.</li><li>Layers, inside out: <b>core</b> (fusion) → <b>radiative zone</b> (energy creeps out, up to a million years) → <b>convective zone</b> (hot gas rises and sinks like boiling water) → <b>photosphere</b> (the visible surface, about 5500 °C) → <b>chromosphere and corona</b> (atmosphere; the corona is much hotter than the surface).</li></ul>"},
+ {t:'q',id:"sun4",q:"How does the Sun produce its energy?",o:["Nuclear fusion: hydrogen fuses into helium in its core", "It burns like a giant campfire", "It reflects light from other stars", "Radioactive iron breaks apart"],why:"Enormous temperature and pressure squeeze hydrogen atoms together."},
+ {t:'q',id:"sun5",q:"Which layer of the Sun do we actually see?",o:["The photosphere", "The core", "The radiative zone", "The convective zone"],why:"Light escapes into space from the photosphere, about 5500 °C."},
+ {t:'q',id:"sun6",q:"In which layer does nuclear fusion happen?",o:["The core", "The photosphere", "The corona", "The convective zone"],why:"About 15 million °C in the core."},
+ {t:'q',id:"sun7",q:"About how much of the Solar System's mass is in the Sun?",o:["About 99.8%", "About 50%", "About 75%", "About 10%"],why:"Everything else, planets included, is the last 0.2%."},
+ {t:'r',h:"Sunspots, flares and the aurora",b:"<ul><li><b>Sunspots</b>: dark patches on the photosphere; darker because they're <b>cooler</b>; caused by twisted magnetic fields.</li><li><b>Solar flares</b>: sudden explosions near sunspots that blast gas and charged particles into space. <b>Solar wind</b>: the stream of charged particles from the Sun.</li><li><b>Aurora</b> (northern lights): Earth's magnetic field steers the Sun's charged particles to the poles, where they hit gases in the atmosphere and make them glow.</li><li>Big solar storms can disrupt radio and GPS, damage satellites and overload power grids. In 1989 one cut power to most of Quebec for about 9 hours.</li><li>Of sunlight reaching Earth: about <b>30%</b> reflected, <b>50%</b> absorbed by ground and oceans, <b>20%</b> by clouds and air. Solar panels turn about 10–20% into electricity.</li></ul>"},
+ {t:'q',id:"sun8",q:"Why do sunspots look dark?",o:["They are cooler than the surface around them", "They are holes in the Sun", "They are shadows of planets", "They give off no light at all"],why:"Cooler areas glow less brightly, so they look dark next to the rest."},
+ {t:'q',id:"sun9",q:"What causes the northern lights?",o:["Charged particles from the Sun are steered to the poles and make gases in the atmosphere glow", "Sunlight reflecting off polar ice", "Lightning in the upper atmosphere", "Moonlight shining through clouds"],why:"Aurora borealis: the Sun's particles + Earth's magnetic field + atmospheric gases."},
+ {t:'q',id:"sun10",q:"What could a huge solar storm do on Earth today?",o:["Knock out power grids and disrupt GPS and satellites", "Cause earthquakes", "Change the seasons", "Change the Moon's phase"],why:"In 1989 a solar storm cut power to most of Quebec."},
+ {t:'q',id:"sun11",q:"About how much of the sunlight reaching Earth is reflected back into space?",o:["About 30%", "About 50%", "About 20%", "About 90%"],why:"About 50% is absorbed by the ground and oceans, 20% by clouds and the atmosphere."}
+]},
+{id:"planets",code:"4.2b",lesson:"4.2",title:"Planets & Other Objects",cards:[
+ {t:'r',h:"Distances and the eight planets",b:"<ul><li><b>Astronomical unit (AU)</b>: the average Earth–Sun distance, about <b>150 million km</b>. Earth = 1 AU; Jupiter ≈ 5 AU (5 times as far).</li><li>Order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune: \"My Very Excellent Mother Just Served Us Nachos.\"</li><li>The <b>asteroid belt</b> splits them. <b>Inner (terrestrial)</b>: small, rocky with a solid surface, few or no moons, no rings. <b>Outer (gas giants)</b>: huge, mostly hydrogen and helium, no solid surface, many moons, all have rings, very cold.</li></ul>"},
+ {t:'q',id:"pl1",q:"What is 1 astronomical unit (AU)?",o:["The average Earth–Sun distance, about 150 million km", "The distance light travels in a year", "The width of Earth", "The distance to the Moon"],why:"AU compares distances to Earth's own distance from the Sun."},
+ {t:'q',id:"pl2",q:"Neptune is about 30 AU from the Sun. About how many km is that?",o:["About 4.5 billion km", "About 30 million km", "About 150 million km", "About 4.5 million km"],why:"30 × 150 million km = 4500 million km = 4.5 billion km. It's 30 times farther than Earth."},
+ {t:'q',id:"pl3",q:"Which list is in order from the Sun?",o:["Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune", "Mercury, Venus, Mars, Earth, Jupiter, Saturn, Neptune, Uranus", "Venus, Mercury, Earth, Mars, Saturn, Jupiter, Uranus, Neptune", "Mercury, Earth, Venus, Mars, Jupiter, Uranus, Saturn, Neptune"],why:"My Very Excellent Mother Just Served Us Nachos."},
+ {t:'q',id:"pl4",q:"The inner planets are…",o:["Small and rocky, with few or no moons and no rings", "Huge balls of gas with rings", "Icy objects beyond Neptune", "Very cold with many moons"],why:"Mercury, Venus, Earth, Mars: rock and metal with a solid surface."},
+ {t:'q',id:"pl5",q:"What separates the inner planets from the outer planets?",o:["The asteroid belt", "The Kuiper belt", "The Oort cloud", "The Moon's orbit"],why:"The asteroid belt lies between Mars and Jupiter."},
+ {t:'r',h:"Planet facts",b:"<ul><li><b>Mercury</b>: smallest, closest; no atmosphere, so 427 °C by day and −173 °C at night.</li><li><b>Venus</b>: <b>hottest</b> (about 462 °C) from a thick CO₂ atmosphere's runaway greenhouse effect; Earth's \"evil twin\"; brightest planet in our sky.</li><li><b>Earth</b>: only planet known with liquid surface water and life. <b>Mars</b>: red from iron oxide (rust) soil; polar ice caps; signs water once flowed; two small moons.</li><li><b>Jupiter</b>: largest; Great Red Spot storm bigger than Earth. <b>Saturn</b>: huge bright rings of ice and dust; would float in a giant bathtub.</li><li><b>Uranus</b>: spins on its side (about 90°), blue-green. <b>Neptune</b>: farthest and coldest (about −214 °C), fastest winds (up to about 2000 km/h).</li></ul>"},
+ {t:'q',id:"pl6",q:"Which planet is the hottest?",o:["Venus", "Mercury", "Mars", "Jupiter"],why:"Its thick carbon dioxide atmosphere traps heat: a runaway greenhouse effect."},
+ {t:'q',id:"pl7",q:"Which planet spins tipped on its side?",o:["Uranus", "Neptune", "Saturn", "Venus"],why:"About 90°, probably after a huge collision."},
+ {t:'q',id:"pl8",q:"Why is Mars red?",o:["Its soil is rich in iron oxide (rust)", "It is covered in hot lava", "Its atmosphere is red gas", "It reflects red light from the Sun"],why:"Rusty soil gives the red planet its colour."},
+ {t:'q',id:"pl9",q:"Which planet is the largest and has the Great Red Spot?",o:["Jupiter", "Saturn", "Mars", "Neptune"],why:"The Great Red Spot is a storm bigger than Earth that has lasted hundreds of years."},
+ {t:'q',id:"pl10",q:"Which planet is the farthest and coldest, with the fastest winds?",o:["Neptune", "Uranus", "Saturn", "Mercury"],why:"About −214 °C, winds up to about 2000 km/h."},
+ {t:'r',h:"Other objects",b:"<ul><li><b>Dwarf planet</b>: orbits the Sun and is round but hasn't cleared other objects from its orbit. Pluto was reclassified in 2006; others: Ceres, Eris, Haumea, Makemake.</li><li><b>Asteroid</b>: rock and metal orbiting the Sun, mostly in the asteroid belt (really very far apart). <b>Comet</b>: a \"dirty snowball\" of ice and dust with a long orbit; near the Sun it grows a glowing tail that always points <b>away from the Sun</b>. Halley's Comet: every ~76 years (1986, next 2061).</li><li><b>Meteoroid</b> = rock in space · <b>meteor</b> = the streak of light as it burns up in the atmosphere · <b>meteorite</b> = a piece that reaches the ground.</li><li><b>Kuiper belt</b>: ring of icy objects beyond Neptune (Pluto lives here). <b>Oort cloud</b>: giant shell of icy objects much farther out, the edge of the Sun's gravity; many comets come from it.</li></ul>"},
+ {t:'q',id:"pl11",q:"What is a meteor?",o:["The streak of light when a meteoroid burns up in the atmosphere", "A rock travelling through space", "A rock that lands on the ground", "A small, nearby star"],why:"Meteoroid in space → meteor in the sky → meteorite on the ground."},
+ {t:'q',id:"pl12",q:"Which way does a comet's tail point?",o:["Always away from the Sun", "Toward the Sun", "Behind the comet, whatever direction it moves", "Toward Earth"],why:"The tail forms as ice near the Sun turns to gas and is pushed outward."},
+ {t:'q',id:"pl13",q:"Why is Pluto a dwarf planet and not a planet?",o:["It hasn't cleared other objects out of its orbit", "It isn't round", "It doesn't orbit the Sun", "It has no moons"],why:"A dwarf planet is round and orbits the Sun, but shares its orbit with other objects."},
+ {t:'q',id:"pl14",q:"Which is farthest from the Sun?",o:["The Oort cloud", "The Kuiper belt", "The asteroid belt", "Neptune"],why:"The Oort cloud surrounds the whole Solar System, far beyond the Kuiper belt."},
+ {t:'q',id:"pl15",q:"About how often does Halley's Comet come back?",o:["About every 76 years", "Every year", "About every 1000 years", "About every 12 years"],why:"Last seen in 1986; it returns in 2061."}
+]},
+{id:"light",code:"4.3a",lesson:"4.3",title:"Light Years & Star Colours",cards:[
+ {t:'r',h:"How far are the stars?",b:"<ul><li>Light travels about <b>300 000 km every second</b>.</li><li><b>Light year (ly)</b>: the distance light travels in one year, about <b>9.5 trillion km</b>. It's a <b>distance</b>, not a time.</li><li>Moon ≈ 1.3 light seconds · Sun ≈ <b>8 light minutes</b> · <b>Proxima Centauri</b> (closest star after the Sun) ≈ 4.2 ly · Vega ≈ 25 ly · Andromeda Galaxy ≈ 2.5 million ly.</li><li>Light takes time to arrive, so looking far into space means seeing things <b>as they were</b> long ago.</li></ul>"},
+ {t:'q',id:"li1",q:"What does a light year measure?",o:["Distance: how far light travels in one year", "Time: how long a year is in space", "How bright a star is", "How fast a star moves"],why:"About 9.5 trillion km. The word \"year\" tricks people."},
+ {t:'q',id:"li2",q:"How long does sunlight take to reach Earth?",o:["About 8 minutes", "About 8 seconds", "About 8 hours", "About 1 year"],why:"So if the Sun vanished, we wouldn't know for about 8 minutes."},
+ {t:'q',id:"li3",q:"What is the closest star after the Sun?",o:["Proxima Centauri, about 4.2 light years away", "Vega", "Polaris", "Betelgeuse"],why:"Vega is about 25 ly away; Betelgeuse about 550 ly."},
+ {t:'q',id:"li4",q:"Betelgeuse is about 550 light years away. When did the light we see tonight leave it?",o:["About 550 years ago", "Last night", "About 550 days ago", "About 5.5 years ago"],why:"If it exploded last year, we couldn't see that for centuries."},
+ {t:'q',id:"li5",q:"Why is looking far into space like looking back in time?",o:["The light took a very long time to reach us, so we see objects as they were", "Distant stars are all very old", "Telescopes slow light down", "Gravity bends time near Earth"],why:"The farther away, the older the light."},
+ {t:'r',h:"Colour, brightness and mass",b:"<ul><li>Colour shows surface temperature: <b>blue</b> hottest (over 20 000 °C, Rigel) → <b>white</b> (~10 000 °C, Sirius, Vega) → <b>yellow</b> (~5500 °C, the Sun) → <b>orange</b> (~4000 °C, Arcturus) → <b>red</b> coolest (~3000 °C, Betelgeuse, Proxima Centauri). Opposite of tap colours!</li><li><b>Luminosity</b>: total energy a star gives off each second, compared to the Sun (Sun = 1; Sirius ≈ 25).</li><li><b>Solar mass</b>: a star's mass compared to the Sun. Stars range from about 0.08 to over 100 solar masses.</li><li>The <b>H-R diagram</b> plots brightness against temperature. Most stars, including the Sun, are on the <b>main sequence</b>. Giants are top right (cool but bright, because huge); white dwarfs bottom left (hot but dim, because tiny).</li></ul>"},
+ {t:'q',id:"li6",q:"Which star colour is the hottest?",o:["Blue", "Red", "Yellow", "Orange"],why:"In space blue means hottest: the opposite of a tap."},
+ {t:'q',id:"li7",q:"What kind of star is the Sun?",o:["A yellow, medium-temperature star (about 5500 °C)", "A blue, very hot star", "A red, cool star", "A white dwarf"],why:"An average main sequence star."},
+ {t:'q',id:"li8",q:"Which list goes from hottest to coolest?",o:["Blue, white, yellow, orange, red", "Red, orange, yellow, white, blue", "White, blue, yellow, red, orange", "Yellow, blue, white, orange, red"],why:"Like metal in a fire: red, then orange, then yellow-white, and blue hottest."},
+ {t:'q',id:"li9",q:"What is luminosity?",o:["The total energy a star gives off each second, compared to the Sun", "How bright a star looks from Earth", "How far away a star is", "How much mass a star has"],why:"The Sun's luminosity is 1. A star can be very luminous yet look faint if it's far away."},
+ {t:'q',id:"li10",q:"Sirius gives off about 25 times more energy than the Sun. Why does the Sun look so much brighter?",o:["The Sun is much closer to us", "Sirius is a cooler star", "The Sun is a bigger star", "Sirius is hidden by the Moon"],why:"How bright a star looks depends on distance as well as luminosity."},
+ {t:'q',id:"li11",q:"Where are white dwarfs on the H-R diagram?",o:["Bottom left: hot but dim", "Top right: cool but bright", "On the main sequence", "Top left: hot and bright"],why:"Tiny stars can be hot yet give off little energy."},
+ {t:'q',id:"li12",q:"Most stars, including the Sun, lie on the H-R diagram's…",o:["Main sequence", "Giant branch", "White dwarf region", "Supergiant line"],why:"The diagonal band where stars spend most of their lives fusing hydrogen."}
+]},
+{id:"life",code:"4.3b",lesson:"4.3",title:"Life Cycles of Stars",cards:[
+ {t:'r',h:"How a star is born",b:"<ul><li><b>Nebula</b>: a huge cloud of gas (mostly hydrogen) and dust, a star nursery.</li><li><b>Protostar</b>: gravity pulls parts of the nebula into dense, spinning clumps that get smaller, denser and hotter.</li><li><b>Main sequence star</b>: when the core reaches about <b>15 million °C</b>, fusion turns on. Most of a star's life is spent fusing hydrogen into helium.</li><li>A star is a tug of war: <b>gravity pulls in</b>, <b>fusion energy pushes out</b>. When the fuel runs out, gravity wins and the star starts to die.</li></ul>"},
+ {t:'q',id:"lf1",q:"What is the first stage of every star's life?",o:["Nebula", "Protostar", "Red giant", "White dwarf"],why:"Nebula → protostar → main sequence star."},
+ {t:'q',id:"lf2",q:"When does a protostar become a main sequence star?",o:["When its core gets hot enough (about 15 million °C) for fusion to start", "When it turns red", "When it runs out of hydrogen", "When it explodes"],why:"Fusion switching on is the birth of the star."},
+ {t:'q',id:"lf3",q:"Which two forces balance in a main sequence star?",o:["Gravity pulling inward and fusion energy pushing outward", "Magnetism and gravity", "Fusion and the solar wind", "Heat and cold"],why:"While there's hydrogen to burn, they stay balanced."},
+ {t:'r',h:"Mass decides everything",b:"<ul><li><b>Red dwarf</b> (less than 1 solar mass): lives <b>trillions</b> of years. About <b>70%</b> of stars; none has died yet (the universe is only 13.8 billion years old).</li><li><b>Sun-like star</b> (1–10 solar masses): about <b>10 billion</b> years.</li><li><b>Massive blue star</b> (over 10 solar masses): only about <b>10 million</b> years. Big stars die young: they're so hot they burn their fuel extremely fast.</li></ul>"},
+ {t:'q',id:"lf4",q:"Which kind of star lives the longest?",o:["A red dwarf", "A Sun-like star", "A massive blue star", "A red supergiant"],why:"Red dwarfs sip their fuel slowly and live for trillions of years."},
+ {t:'q',id:"lf5",q:"Massive stars have more fuel. Why do they die young?",o:["They're so hot they burn through their fuel extremely fast", "They actually have less fuel", "Other stars push them apart", "They spin too fast"],why:"About 10 million years for a massive blue star vs 10 billion for the Sun."},
+ {t:'q',id:"lf6",q:"About what fraction of all stars are red dwarfs?",o:["About 70%", "About 10%", "About 50%", "About 99%"],why:"Small, cool and dim, and the most common kind."},
+ {t:'r',h:"Sun-like stars",b:"<ul><li><b>Red giant</b>: out of hydrogen in its core, the core shrinks and heats while the outer layers swell and cool. In about <b>5 billion years</b> the Sun will become one, big enough to swallow Mercury and Venus.</li><li><b>Planetary nebula</b>: the red giant gently puffs its outer layers into space as a glowing shell. Nothing to do with planets!</li><li><b>White dwarf</b>: the leftover core: about the size of <b>Earth</b>, very hot and dense but dim; it slowly cools and fades.</li></ul>"},
+ {t:'q',id:"lf7",q:"What happens to a Sun-like star after the main sequence?",o:["Red giant → planetary nebula → white dwarf", "Red supergiant → supernova → black hole", "Protostar → nebula → red dwarf", "White dwarf → red giant → neutron star"],why:"Gentle ending: no supernova for a star like the Sun."},
+ {t:'q',id:"lf8",q:"What will happen to the Sun in about 5 billion years?",o:["It will swell into a red giant", "It will become a black hole", "It will explode as a supernova", "It will turn into a blue star"],why:"Big enough to swallow Mercury and Venus."},
+ {t:'q',id:"lf9",q:"A white dwarf is about the size of…",o:["Earth", "A city", "The Sun", "Jupiter"],why:"Small and dense; a neutron star is the city-sized one."},
+ {t:'r',h:"Massive stars",b:"<ul><li><b>Red supergiant</b>: hundreds of times wider than the Sun (Betelgeuse in Orion). It fuses heavier and heavier elements in layers, like an onion, until its core is <b>iron</b>.</li><li><b>Supernova</b>: fusing iron releases no energy, so the core collapses and the star blows apart. It can outshine a whole galaxy, makes elements like gold and silver, and scatters them to build new stars and planets.</li><li><b>Neutron star</b> (10–20 solar masses): a ball of neutrons about <b>20 km</b> across with more mass than the Sun.</li><li><b>Black hole</b> (over 20 solar masses): nothing, not even light, escapes. The boundary where escape becomes impossible is the <b>event horizon</b>.</li></ul>"},
+ {t:'q',id:"lf10",q:"A new star has 25 solar masses. How will its life end?",o:["As a black hole", "As a neutron star", "As a white dwarf", "As a red dwarf"],why:"Nebula → protostar → main sequence → red supergiant → supernova → black hole (over 20 solar masses)."},
+ {t:'q',id:"lf11",q:"A neutron star is roughly…",o:["About 20 km across, but with more mass than the Sun", "About the size of Earth", "About the size of Jupiter", "Lighter than the Moon"],why:"A teaspoon would weigh billions of tonnes."},
+ {t:'q',id:"lf12",q:"Why do supernovas matter for planets like Earth?",o:["They make heavy elements like gold and scatter them into space to form new stars and planets", "They keep Earth warm", "They create the seasons", "They push planets into orbit"],why:"The atoms in your body were made inside stars."},
+ {t:'q',id:"lf13",q:"What is a black hole's event horizon?",o:["The boundary where escape becomes impossible", "The edge of the universe", "The edge of the Solar System", "A star's visible surface"],why:"Not even light can get back out once inside."},
+ {t:'q',id:"lf14",q:"A massive star's core collapses once its core is made of…",o:["Iron", "Hydrogen", "Helium", "Gold"],why:"Fusing iron releases no energy, so nothing holds gravity back."}
+]},
+{id:"galaxy",code:"4.4a",lesson:"4.4",title:"Galaxies & Our Address",cards:[
+ {t:'r',h:"Clusters and galaxies",b:"<ul><li><b>Star cluster</b>: a group of stars held together by gravity (the Pleiades).</li><li><b>Galaxy</b>: a huge collection of stars, gas, dust and dark matter held together by gravity: millions to trillions of stars. About <b>2 trillion</b> galaxies in the observable universe.</li><li>Types: <b>elliptical</b> (round/oval, no arms, old stars, little gas; the <b>most common</b>) · <b>spiral</b> (flat disc, central bulge, arms with gas, dust and young stars; Milky Way and Andromeda) · <b>lenticular</b> (bulge and disc, no arms, lens-shaped; spirals that lost their gas and dust) · <b>irregular</b> (no clear shape, often pulled around by nearby galaxies; at least 10%).</li></ul>"},
+ {t:'q',id:"ga1",q:"What's the difference between a star cluster and a galaxy?",o:["A cluster is a group of stars; a galaxy is a huge collection of millions to trillions of stars plus gas, dust and dark matter", "They're the same thing", "A galaxy is smaller than a cluster", "A cluster has dark matter but a galaxy doesn't"],why:"The Pleiades is a cluster; the Milky Way is a galaxy."},
+ {t:'q',id:"ga2",q:"Which is the most common type of galaxy?",o:["Elliptical", "Spiral", "Irregular", "Lenticular"],why:"Round or oval, mostly old stars and very little gas."},
+ {t:'q',id:"ga3",q:"What type of galaxy is the Milky Way?",o:["Spiral", "Elliptical", "Irregular", "Lenticular"],why:"Andromeda is a spiral too."},
+ {t:'q',id:"ga4",q:"A galaxy has a bulge and a disc but no arms, like a lens. Which type?",o:["Lenticular", "Elliptical", "Spiral", "Irregular"],why:"Thought to be spirals that lost their gas and dust."},
+ {t:'q',id:"ga5",q:"About how many galaxies are in the observable universe?",o:["About 2 trillion", "About 200", "About 2 million", "88"],why:"88 is the number of constellations."},
+ {t:'r',h:"The Milky Way and our address",b:"<ul><li>The <b>Milky Way</b>: over <b>200 billion</b> stars, about <b>100 000 light years</b> across. The faint band across a dark sky is its disc seen from inside.</li><li>The Sun sits in a spiral arm about <b>26 000–30 000 ly</b> from the centre. At the centre is a <b>supermassive black hole</b>: we see stars near it whipping around very fast.</li><li>The <b>Local Group</b>: more than 50 galaxies. Biggest: <b>Andromeda</b>, about 2.5 million ly away, heading our way; the two will collide and merge in about 4–5 billion years. The Local Group is part of the <b>Virgo Supercluster</b>.</li><li>Address: Earth → Solar System → Milky Way → Local Group → Virgo Supercluster → observable universe.</li></ul>"},
+ {t:'q',id:"ga6",q:"About how wide is the Milky Way?",o:["About 100 000 light years", "About 100 light years", "About 2.5 million light years", "About 13.8 billion light years"],why:"2.5 million ly is the distance to Andromeda."},
+ {t:'q',id:"ga7",q:"How do astronomers know there's a supermassive black hole at the Milky Way's centre?",o:["They see stars near the centre whipping around it very fast", "They photographed it glowing brightly", "It's the brightest object in the sky", "It pulls Earth toward it every night"],why:"We can't see it directly, but its gravity shows in the stars' motion."},
+ {t:'q',id:"ga8",q:"What will happen to the Milky Way and Andromeda in about 4–5 billion years?",o:["They will collide and merge", "They will drift apart forever", "Andromeda will become a black hole", "Nothing; they're not moving"],why:"Andromeda is moving toward us."},
+ {t:'q',id:"ga9",q:"Which is Earth's address in the right order?",o:["Earth → Solar System → Milky Way → Local Group → Virgo Supercluster → observable universe", "Earth → Milky Way → Solar System → Local Group → Virgo Supercluster → observable universe", "Earth → Solar System → Local Group → Milky Way → Virgo Supercluster → observable universe", "Earth → Solar System → Milky Way → Virgo Supercluster → Local Group → observable universe"],why:"Each one sits inside the next, bigger one."},
+ {t:'q',id:"ga10",q:"What is the Local Group?",o:["Our small group of 50+ galaxies, including the Milky Way and Andromeda", "The stars closest to the Sun", "The eight planets", "The Kuiper belt and Oort cloud"],why:"It belongs to the much larger Virgo Supercluster."}
+]},
+{id:"bigbang",code:"4.4b",lesson:"4.4",title:"The Big Bang",cards:[
+ {t:'r',h:"An expanding universe",b:"<ul><li>Before the 1920s most scientists thought the universe was unchanging and the Milky Way was all of it.</li><li><b>Edwin Hubble</b> showed Andromeda is a separate galaxy, then found almost every galaxy is moving away from us, and <b>the farther away, the faster</b>. The universe is <b>expanding</b>.</li><li><b>Doppler effect</b>: a moving source changes the frequency we receive. An ambulance siren sounds higher coming toward you, lower going away.</li><li>Light does it too: moving away → waves stretched → <b>red shift</b>. Moving toward us → waves squashed → <b>blue shift</b>.</li></ul>"},
+ {t:'q',id:"bb1",q:"What did Edwin Hubble discover about galaxies?",o:["Almost all are moving away from us, and farther ones faster, so the universe is expanding", "They are all standing still", "They all orbit the Sun", "The Milky Way is the whole universe"],why:"He also showed Andromeda is a separate galaxy."},
+ {t:'q',id:"bb2",q:"A galaxy's light is red shifted. What does that tell you?",o:["It is moving away from us", "It is moving toward us", "It is very hot", "It is very young"],why:"Moving away stretches the light waves toward red."},
+ {t:'q',id:"bb3",q:"A galaxy's light is blue shifted. What does that tell you?",o:["It is moving toward us", "It is moving away from us", "It is a cool galaxy", "It is spinning backward"],why:"Moving closer squashes the waves toward blue."},
+ {t:'q',id:"bb4",q:"How does an ambulance siren sound as it drives AWAY from you?",o:["Lower, because the sound waves behind it are stretched out", "Higher, because the waves get squashed", "Exactly the same", "Louder"],why:"The Doppler effect: the same idea as red shift."},
+ {t:'r',h:"The Big Bang theory",b:"<ul><li><b>Balloon model</b>: dots on an inflating balloon all move apart, and from any dot the others seem to rush away. Galaxies aren't flying through space: <b>space itself is stretching</b>. We are not at the centre.</li><li><b>Big Bang theory</b>: the universe began about <b>13.8 billion years ago</b> from an extremely hot, dense state and has been expanding and cooling ever since.</li><li>It wasn't an explosion of stuff into empty space: it was the <b>beginning of space and time</b> themselves. As it cooled: atoms, then stars, then galaxies, then planets.</li></ul>"},
+ {t:'q',id:"bb5",q:"Every galaxy seems to move away from us. Does that put Earth at the centre?",o:["No: like dots on an inflating balloon, every galaxy sees all the others moving away", "Yes, Earth is at the centre", "Only the Milky Way is at the centre", "Yes, but only for the Local Group"],why:"Space itself is stretching everywhere."},
+ {t:'q',id:"bb6",q:"About when did the universe begin?",o:["About 13.8 billion years ago", "About 4.6 billion years ago", "About 100 000 years ago", "About 5 billion years ago"],why:"4.6 billion years is the age of the Solar System."},
+ {t:'q',id:"bb7",q:"Why isn't the Big Bang really an explosion into empty space?",o:["It was the beginning of space and time themselves", "It was completely silent", "It happened inside a galaxy", "It was too small to see"],why:"There was no \"outside\" for it to explode into."},
+ {t:'r',h:"Evidence, and what we can't see",b:"<ul><li>Evidence 1: the <b>red shift of galaxies</b>: almost all are moving apart, so the universe was once much smaller.</li><li>Evidence 2: <b>cosmic microwave background radiation (CMB)</b>: faint leftover heat from the Big Bang coming from every direction. Detected by accident in 1965 by Penzias and Wilson; some old-TV static is this radiation.</li><li><b>Observable universe</b>: the part whose light has had time to reach us in 13.8 billion years.</li><li>Everything we can see is only about <b>5%</b>. <b>Dark matter</b> (about <b>27%</b>): unseen; we know it's there from its gravity holding fast-spinning galaxies together. <b>Dark energy</b> (about <b>68%</b>): speeding up the expansion. Nobody knows yet what they are.</li></ul>"},
+ {t:'q',id:"bb8",q:"What are the two main pieces of evidence for the Big Bang?",o:["The red shift of galaxies and the cosmic microwave background radiation", "Sunspots and the northern lights", "Comets and meteorites", "Black holes and neutron stars"],why:"Expansion now + leftover heat from the start."},
+ {t:'q',id:"bb9",q:"What is the cosmic microwave background radiation?",o:["Faint leftover heat from the Big Bang, coming from every direction", "Microwaves from kitchen ovens", "Light from the Sun bouncing off the Moon", "Radio signals from satellites"],why:"Found by accident in 1965 by Penzias and Wilson."},
+ {t:'q',id:"bb10",q:"What is the observable universe?",o:["The part of the universe whose light has had time to reach us", "The whole universe", "Our Solar System", "The galaxies astronauts have visited"],why:"There is probably much more beyond it."},
+ {t:'q',id:"bb11",q:"How do scientists know dark matter exists if they can't see it?",o:["From its gravity: galaxies spin so fast they'd fly apart without extra unseen mass", "It glows in the dark", "Telescopes photograph it directly", "It reflects sunlight"],why:"About 27% of the universe."},
+ {t:'q',id:"bb12",q:"What does dark energy do?",o:["Speeds up the expansion of the universe", "Pulls galaxies together", "Makes stars shine", "Lights the dark side of the Moon"],why:"About 68% of the universe."},
+ {t:'q',id:"bb13",q:"About how much of the universe is normal matter (stars, planets, gas, dust)?",o:["About 5%", "About 27%", "About 68%", "About 100%"],why:"The rest is dark matter (about 27%) and dark energy (about 68%)."}
+]}
+];
+const BOSS={id:'boss',code:'★',title:'Unit Review'};
+const MISSED={id:'missed',code:'↺',title:"Ones I've missed"};
+/* Key ideas sheet (the Aa button): every recap card's points. */
+const WORDS=[
+["4.1a · Earth is always moving",["<b>Rotation</b>: Earth spinning on its <b>axis</b> (the line from North Pole to South Pole). One turn ≈ <b>24 hours</b> = one day.", "<b>Revolution</b>: Earth travelling in its orbit around the Sun. One trip ≈ <b>365 days</b> = one year.", "The Sun lights only the half of Earth facing it. Rotation carries you into the light (sunrise) and back out (sunset).", "Earth rotates <b>west to east</b>, so the Sun, Moon and stars all appear to rise in the east and set in the west."]],
+["4.1a · The real reason for seasons",["Earth's axis is <b>tilted about 23.5°</b> and always points the same way in space, toward <b>Polaris</b>.", "Tipped <b>toward</b> the Sun: the Sun is higher, its rays hit more directly (same energy on a <b>smaller area</b>), and days are <b>longer</b>. That's summer.", "Tipped <b>away</b>: slanting rays spread over a larger area and short days. That's winter.", "<b>Not distance!</b> Earth is closest to the Sun in early <b>January</b> (about 147 million km) and farthest in early <b>July</b> (about 152 million km).", "The two hemispheres always have <b>opposite</b> seasons."]],
+["4.1a · Solstices and equinoxes",["<b>June 21 · summer solstice</b>: longest day; North Pole tipped most toward the Sun.", "<b>December 21 · winter solstice</b>: shortest day; North Pole tipped most away.", "<b>March 21 · spring (vernal) equinox</b> and <b>September 23 · fall (autumnal) equinox</b>: day and night both about 12 hours everywhere.", "Closer to the poles = bigger change in daylight. At the equator it's about 12 hours all year; inside the Arctic Circle the Sun doesn't rise for part of winter or set for part of summer."]],
+["4.1b · The Moon",["The Moon is Earth's only natural <b>satellite</b> (an object that orbits a planet).", "About <b>384 000 km</b> away (about 30 Earths). Measured by bouncing lasers off mirrors Apollo astronauts left in 1969.", "Probably formed when a Mars-sized object, <b>Theia</b>, crashed into the young Earth; the debris clumped into the Moon.", "Its gravity causes the <b>tides</b>. It makes no light of its own: moonlight is reflected sunlight."]],
+["4.1b · Phases of the Moon",["The Sun always lights <b>half</b> of the Moon. As it orbits, we see different amounts of that lit half.", "One <b>lunar cycle</b> (new moon to new moon) takes about <b>29.5 days</b>.", "<b>Waxing</b> = growing · <b>waning</b> = shrinking · <b>gibbous</b> = more than half lit · <b>crescent</b> = less than half.", "Order: new → waxing crescent → first quarter → waxing gibbous → full → waning gibbous → third quarter → waning crescent.", "In the Northern Hemisphere a <b>waxing</b> moon is lit on the <b>right</b>, a <b>waning</b> moon on the <b>left</b>."]],
+["4.1b · Eclipses",["A shadow has two parts: the <b>umbra</b> (dark centre, all light blocked) and the <b>penumbra</b> (lighter outer part, some light blocked).", "<b>Solar eclipse</b>: the Moon passes between the Sun and Earth; its shadow falls on Earth. Only at a <b>new moon</b>. Never look at one without eclipse glasses.", "<b>Lunar eclipse</b>: Earth passes between the Sun and the Moon; Earth's shadow falls on the Moon. Only at a <b>full moon</b>. The Moon often turns red (a blood moon): Earth's atmosphere bends red sunlight onto it.", "No eclipse every month because the Moon's orbit is <b>tilted about 5°</b>, so the shadows usually miss."]],
+["4.1b · Constellations and Polaris",["A <b>constellation</b> is a pattern of stars seen from Earth. There are <b>88</b> official ones. The stars only <i>look</i> close together.", "Because Earth revolves around the Sun, we face different parts of space through the year, so the constellations change with the seasons.", "<b>Polaris</b> (North Star) sits almost exactly above the North Pole, in line with Earth's axis. Every other star seems to circle it. Face Polaris and you face <b>north</b>. It is <b>not</b> the brightest star.", "To find it: follow the two <b>pointer stars</b> at the end of the Big Dipper's cup about <b>five times</b> their distance. Polaris is the end of the Little Dipper's handle.", "<b>Circumpolar stars</b>: stars near Polaris that never set from where we live."]],
+["4.2a · Solar nebula theory",["About <b>4.6 billion years ago</b> a <b>nebula</b> (giant cloud of gas and dust) collapsed under its own gravity.", "It spun and flattened into a <b>disc</b>. Most material fell to the centre and formed a hot, dense <b>protostar</b>; when fusion started, the <b>Sun</b> was born.", "In the disc, rock and dust stuck together into clumps. Near the Sun they became the small <b>rocky planets</b>.", "The young Sun pushed light gases (hydrogen, helium) farther out, where they built the <b>gas giants</b>.", "That's why the planets orbit the same way, in roughly one flat plane, rocky inside and gassy outside."]],
+["4.2a · The Sun",["The Sun is an <b>average-sized star</b>, but it holds about <b>99.8%</b> of the Solar System's mass. Over a million Earths could fit inside. Mostly hydrogen and helium.", "<b>Nuclear fusion</b>: in the core (about <b>15 million °C</b>), hydrogen atoms are squeezed together into <b>helium</b>, releasing huge energy.", "Layers, inside out: <b>core</b> (fusion) → <b>radiative zone</b> (energy creeps out, up to a million years) → <b>convective zone</b> (hot gas rises and sinks like boiling water) → <b>photosphere</b> (the visible surface, about 5500 °C) → <b>chromosphere and corona</b> (atmosphere; the corona is much hotter than the surface)."]],
+["4.2a · Sunspots, flares and the aurora",["<b>Sunspots</b>: dark patches on the photosphere; darker because they're <b>cooler</b>; caused by twisted magnetic fields.", "<b>Solar flares</b>: sudden explosions near sunspots that blast gas and charged particles into space. <b>Solar wind</b>: the stream of charged particles from the Sun.", "<b>Aurora</b> (northern lights): Earth's magnetic field steers the Sun's charged particles to the poles, where they hit gases in the atmosphere and make them glow.", "Big solar storms can disrupt radio and GPS, damage satellites and overload power grids. In 1989 one cut power to most of Quebec for about 9 hours.", "Of sunlight reaching Earth: about <b>30%</b> reflected, <b>50%</b> absorbed by ground and oceans, <b>20%</b> by clouds and air. Solar panels turn about 10–20% into electricity."]],
+["4.2b · Distances and the eight planets",["<b>Astronomical unit (AU)</b>: the average Earth–Sun distance, about <b>150 million km</b>. Earth = 1 AU; Jupiter ≈ 5 AU (5 times as far).", "Order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune: \"My Very Excellent Mother Just Served Us Nachos.\"", "The <b>asteroid belt</b> splits them. <b>Inner (terrestrial)</b>: small, rocky with a solid surface, few or no moons, no rings. <b>Outer (gas giants)</b>: huge, mostly hydrogen and helium, no solid surface, many moons, all have rings, very cold."]],
+["4.2b · Planet facts",["<b>Mercury</b>: smallest, closest; no atmosphere, so 427 °C by day and −173 °C at night.", "<b>Venus</b>: <b>hottest</b> (about 462 °C) from a thick CO₂ atmosphere's runaway greenhouse effect; Earth's \"evil twin\"; brightest planet in our sky.", "<b>Earth</b>: only planet known with liquid surface water and life. <b>Mars</b>: red from iron oxide (rust) soil; polar ice caps; signs water once flowed; two small moons.", "<b>Jupiter</b>: largest; Great Red Spot storm bigger than Earth. <b>Saturn</b>: huge bright rings of ice and dust; would float in a giant bathtub.", "<b>Uranus</b>: spins on its side (about 90°), blue-green. <b>Neptune</b>: farthest and coldest (about −214 °C), fastest winds (up to about 2000 km/h)."]],
+["4.2b · Other objects",["<b>Dwarf planet</b>: orbits the Sun and is round but hasn't cleared other objects from its orbit. Pluto was reclassified in 2006; others: Ceres, Eris, Haumea, Makemake.", "<b>Asteroid</b>: rock and metal orbiting the Sun, mostly in the asteroid belt (really very far apart). <b>Comet</b>: a \"dirty snowball\" of ice and dust with a long orbit; near the Sun it grows a glowing tail that always points <b>away from the Sun</b>. Halley's Comet: every ~76 years (1986, next 2061).", "<b>Meteoroid</b> = rock in space · <b>meteor</b> = the streak of light as it burns up in the atmosphere · <b>meteorite</b> = a piece that reaches the ground.", "<b>Kuiper belt</b>: ring of icy objects beyond Neptune (Pluto lives here). <b>Oort cloud</b>: giant shell of icy objects much farther out, the edge of the Sun's gravity; many comets come from it."]],
+["4.3a · How far are the stars?",["Light travels about <b>300 000 km every second</b>.", "<b>Light year (ly)</b>: the distance light travels in one year, about <b>9.5 trillion km</b>. It's a <b>distance</b>, not a time.", "Moon ≈ 1.3 light seconds · Sun ≈ <b>8 light minutes</b> · <b>Proxima Centauri</b> (closest star after the Sun) ≈ 4.2 ly · Vega ≈ 25 ly · Andromeda Galaxy ≈ 2.5 million ly.", "Light takes time to arrive, so looking far into space means seeing things <b>as they were</b> long ago."]],
+["4.3a · Colour, brightness and mass",["Colour shows surface temperature: <b>blue</b> hottest (over 20 000 °C, Rigel) → <b>white</b> (~10 000 °C, Sirius, Vega) → <b>yellow</b> (~5500 °C, the Sun) → <b>orange</b> (~4000 °C, Arcturus) → <b>red</b> coolest (~3000 °C, Betelgeuse, Proxima Centauri). Opposite of tap colours!", "<b>Luminosity</b>: total energy a star gives off each second, compared to the Sun (Sun = 1; Sirius ≈ 25).", "<b>Solar mass</b>: a star's mass compared to the Sun. Stars range from about 0.08 to over 100 solar masses.", "The <b>H-R diagram</b> plots brightness against temperature. Most stars, including the Sun, are on the <b>main sequence</b>. Giants are top right (cool but bright, because huge); white dwarfs bottom left (hot but dim, because tiny)."]],
+["4.3b · How a star is born",["<b>Nebula</b>: a huge cloud of gas (mostly hydrogen) and dust, a star nursery.", "<b>Protostar</b>: gravity pulls parts of the nebula into dense, spinning clumps that get smaller, denser and hotter.", "<b>Main sequence star</b>: when the core reaches about <b>15 million °C</b>, fusion turns on. Most of a star's life is spent fusing hydrogen into helium.", "A star is a tug of war: <b>gravity pulls in</b>, <b>fusion energy pushes out</b>. When the fuel runs out, gravity wins and the star starts to die."]],
+["4.3b · Mass decides everything",["<b>Red dwarf</b> (less than 1 solar mass): lives <b>trillions</b> of years. About <b>70%</b> of stars; none has died yet (the universe is only 13.8 billion years old).", "<b>Sun-like star</b> (1–10 solar masses): about <b>10 billion</b> years.", "<b>Massive blue star</b> (over 10 solar masses): only about <b>10 million</b> years. Big stars die young: they're so hot they burn their fuel extremely fast."]],
+["4.3b · Sun-like stars",["<b>Red giant</b>: out of hydrogen in its core, the core shrinks and heats while the outer layers swell and cool. In about <b>5 billion years</b> the Sun will become one, big enough to swallow Mercury and Venus.", "<b>Planetary nebula</b>: the red giant gently puffs its outer layers into space as a glowing shell. Nothing to do with planets!", "<b>White dwarf</b>: the leftover core: about the size of <b>Earth</b>, very hot and dense but dim; it slowly cools and fades."]],
+["4.3b · Massive stars",["<b>Red supergiant</b>: hundreds of times wider than the Sun (Betelgeuse in Orion). It fuses heavier and heavier elements in layers, like an onion, until its core is <b>iron</b>.", "<b>Supernova</b>: fusing iron releases no energy, so the core collapses and the star blows apart. It can outshine a whole galaxy, makes elements like gold and silver, and scatters them to build new stars and planets.", "<b>Neutron star</b> (10–20 solar masses): a ball of neutrons about <b>20 km</b> across with more mass than the Sun.", "<b>Black hole</b> (over 20 solar masses): nothing, not even light, escapes. The boundary where escape becomes impossible is the <b>event horizon</b>."]],
+["4.4a · Clusters and galaxies",["<b>Star cluster</b>: a group of stars held together by gravity (the Pleiades).", "<b>Galaxy</b>: a huge collection of stars, gas, dust and dark matter held together by gravity: millions to trillions of stars. About <b>2 trillion</b> galaxies in the observable universe.", "Types: <b>elliptical</b> (round/oval, no arms, old stars, little gas; the <b>most common</b>) · <b>spiral</b> (flat disc, central bulge, arms with gas, dust and young stars; Milky Way and Andromeda) · <b>lenticular</b> (bulge and disc, no arms, lens-shaped; spirals that lost their gas and dust) · <b>irregular</b> (no clear shape, often pulled around by nearby galaxies; at least 10%)."]],
+["4.4a · The Milky Way and our address",["The <b>Milky Way</b>: over <b>200 billion</b> stars, about <b>100 000 light years</b> across. The faint band across a dark sky is its disc seen from inside.", "The Sun sits in a spiral arm about <b>26 000–30 000 ly</b> from the centre. At the centre is a <b>supermassive black hole</b>: we see stars near it whipping around very fast.", "The <b>Local Group</b>: more than 50 galaxies. Biggest: <b>Andromeda</b>, about 2.5 million ly away, heading our way; the two will collide and merge in about 4–5 billion years. The Local Group is part of the <b>Virgo Supercluster</b>.", "Address: Earth → Solar System → Milky Way → Local Group → Virgo Supercluster → observable universe."]],
+["4.4b · An expanding universe",["Before the 1920s most scientists thought the universe was unchanging and the Milky Way was all of it.", "<b>Edwin Hubble</b> showed Andromeda is a separate galaxy, then found almost every galaxy is moving away from us, and <b>the farther away, the faster</b>. The universe is <b>expanding</b>.", "<b>Doppler effect</b>: a moving source changes the frequency we receive. An ambulance siren sounds higher coming toward you, lower going away.", "Light does it too: moving away → waves stretched → <b>red shift</b>. Moving toward us → waves squashed → <b>blue shift</b>."]],
+["4.4b · The Big Bang theory",["<b>Balloon model</b>: dots on an inflating balloon all move apart, and from any dot the others seem to rush away. Galaxies aren't flying through space: <b>space itself is stretching</b>. We are not at the centre.", "<b>Big Bang theory</b>: the universe began about <b>13.8 billion years ago</b> from an extremely hot, dense state and has been expanding and cooling ever since.", "It wasn't an explosion of stuff into empty space: it was the <b>beginning of space and time</b> themselves. As it cooled: atoms, then stars, then galaxies, then planets."]],
+["4.4b · Evidence, and what we can't see",["Evidence 1: the <b>red shift of galaxies</b>: almost all are moving apart, so the universe was once much smaller.", "Evidence 2: <b>cosmic microwave background radiation (CMB)</b>: faint leftover heat from the Big Bang coming from every direction. Detected by accident in 1965 by Penzias and Wilson; some old-TV static is this radiation.", "<b>Observable universe</b>: the part whose light has had time to reach us in 13.8 billion years.", "Everything we can see is only about <b>5%</b>. <b>Dark matter</b> (about <b>27%</b>): unseen; we know it's there from its gravity holding fast-spinning galaxies together. <b>Dark energy</b> (about <b>68%</b>): speeding up the expansion. Nobody knows yet what they are."]]
+];
+
+/* ============ PARENT SYNC → the Science progress Google Sheet ============
+   Same columns as the English and Geography sheets: received_at, at, device, app, kind, item, result, value, event_id.
+   Paste the Apps Script web-app URL (ends in /exec) between the quotes. Empty = no syncing; the game still works. */
+const SYNC_URL='https://script.google.com/macros/s/AKfycbyfIdk8HRTSDfdA7hsgoI2300RxOVMcJEwDwO5XCWy9UzwEuO-qoDtfjjCl3mnFQDtc5A/exec';
+const SYNC_APP='space';
+
+/* ============ PARENT MODE ============
+   For looking through and testing decks. While on, NOTHING is recorded: no events go to the progress sheet
+   and his saved progress in this browser isn't changed (answers only live in memory). Answering does not end it.
+   Ends when you tap Turn off / the yellow pill, or after 30 minutes idle; his real progress is then reloaded. */
+const PM={
+  K:'spaceSwipe.parentUntil',IDLE:30*60000,last:0,
+  on(){let u=0;try{u=+localStorage.getItem(this.K)||0}catch(e){}return u>Date.now()},
+  start(){SYNC.flush();try{localStorage.setItem(this.K,String(Date.now()+this.IDLE))}catch(e){}this.last=Date.now();this.badge()},
+  stop(){try{localStorage.removeItem(this.K)}catch(e){}this.badge();
+    if(typeof load==='function'){S=load();closeSheets();startDeck(firstUnfinished())}},
+  bump(){if(!this.on()){if(document.getElementById('pmbadge'))this.stop();return}const n=Date.now();if(n-this.last<20000)return;this.last=n;try{localStorage.setItem(this.K,String(n+this.IDLE))}catch(e){}},
+  badge(){let b=document.getElementById('pmbadge');if(this.on()){if(!b){b=document.createElement('button');b.id='pmbadge';b.textContent='Parent mode · nothing recorded · tap to turn off';b.onclick=()=>this.stop();document.body.appendChild(b)}}else if(b)b.remove()}
+};
+['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,()=>PM.bump(),{passive:true,capture:true}));
+setInterval(()=>{if(document.getElementById('pmbadge')&&!PM.on())PM.stop()},30000);
+const SYNC={
+  dev:(()=>{try{let d=localStorage.getItem('scienceDevice');if(!d){d=[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('scienceDevice',d)}return d}catch(e){return 'nostorage000'}})(),
+  n:0,t:null,
+  q(){try{return JSON.parse(localStorage.getItem('scienceSyncQueue'))||[]}catch(e){return[]}},
+  setq(a){try{localStorage.setItem('scienceSyncQueue',JSON.stringify(a.slice(-2000)))}catch(e){}},
+  log(kind,item,result,value,id,at){
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;
+    const ev={at:at||new Date().toISOString(),device:this.dev,app:SYNC_APP,kind,item:item||'',result:result||'',value:value==null?'':String(value),event_id:id||(this.dev+'-'+Date.now().toString(36)+'-'+(this.n++))};
+    const a=this.q();a.push(ev);this.setq(a);
+    clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),2500);
+  },
+  flush(){
+    if(!SYNC_URL||this.busy||(window.SciParent&&SciParent.isParent()))return;const a=this.q();if(!a.length)return;
+    const batch=a.slice(0,200);this.busy=true;
+    fetch(SYNC_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({events:batch}),keepalive:true})
+      .then(()=>{const ids=new Set(batch.map(e=>e.event_id));this.setq(this.q().filter(e=>!ids.has(e.event_id)));try{localStorage.setItem('scienceSyncLast',Date.now())}catch(e){}})
+      .catch(()=>{}).finally(()=>{this.busy=false;if(this.q().length&&this.q().length!==a.length)setTimeout(()=>this.flush(),1000)});
+  },
+  backfill(){ // one-time copy of progress made before syncing was switched on
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
+    const at=new Date().toISOString(),bf=k=>'bf-'+this.dev+'-'+k+'-'+SYNC_APP;let any=false;
+    DECKS.forEach(d=>{const s=S.decks[d.id];if(!s)return;let r=0,w=0;qOf(d).forEach(q=>{const L=S.log[q.id];if(L){r+=L.r;w+=L.w}});
+      if(r+w){any=true;this.log('past_topic',d.id,'','r'+r+'w'+w,bf('past_topic-'+d.id),at)}
+      const f=qOf(d).filter(q=>q.id in s.first);if(f.length)this.log('past_deck',d.id,'','best'+Math.round(f.filter(q=>s.first[q.id]).length/f.length*100)+'runs'+(s.runs||0),bf('past_deck-'+d.id),at)});
+    Object.keys(S.missed).forEach(id=>this.log('past_miss',id,'',1,bf('past_miss-'+id),at));
+    if(any)this.log('past_sessions','','',DECKS.reduce((a,d)=>a+((S.decks[d.id]||{}).runs||0),0),bf('past_sessions'),at);
+    try{localStorage.setItem('scienceSyncBackfill.'+SYNC_APP,'1')}catch(e){}
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')SYNC.flush()});
+
+/* ============ ENGINE ============ */
+const KEY='spaceSwipe.v1';
+const QMAP={},QDECK={},ALLQ=[];
+DECKS.forEach(d=>d.cards.forEach(c=>{if(c.t==='q'){QMAP[c.id]=c;QDECK[c.id]=d.id;ALLQ.push(c)}}));
+const DECK=Object.fromEntries(DECKS.map(d=>[d.id,d]));
+const qOf=d=>d.cards.filter(c=>c.t==='q');
+const lessonLabel=l=>/^\d/.test(l)?'Lesson '+l:l;
+const plainText=h=>String(h).replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+/* Deck list for the parents views (this game's panel and the combined page, which reads it from a hidden frame).
+   Built from the decks themselves so it never goes stale. qids lets 'a/b answered' work with these short question ids. */
+window.StudyManifest={subject:'Science',app:'space',title:'Earth & Space Swipe',
+  decks:DECKS.map(d=>({id:d.id,name:d.code+' '+d.title,checks:qOf(d).length,qids:qOf(d).map(q=>q.id)})).concat([{id:'boss',name:'★ Unit Review boss (20 random)',checks:20,quiz:true}]),
+  items:Object.fromEntries(ALLQ.map(q=>[q.id,plainText(q.q)]))};
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return s}catch(e){}return migrate()||{v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}}}
+function migrate(){return null} // new game: no older save to carry over
+let S=load();
+function save(){if(PM.on())return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function st(id){return S.decks[id]||(S.decks[id]={right:{},first:{},done:false,runs:0,last:0})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=id=>document.getElementById(id);
+
+let cur=null,queue=[],pos=0,sess={total:0,right:{},firstRight:0,firstSeen:{}},busy=false,cardEl=null;
+
+function firstUnfinished(){const d=DECKS.find(d=>!st(d.id).done);return d?d.id:'boss'}
+function meta(id){return id==='boss'?BOSS:id==='missed'?MISSED:DECK[id]}
+function nextDeckAfter(id){const i=DECKS.findIndex(d=>d.id===id);if(i<0)return null;const n=DECKS.slice(i+1).find(d=>!st(d.id).done)||DECKS.find(d=>!st(d.id).done);return n?n.id:'boss'}
+
+function startDeck(id){
+  if(!meta(id))id=firstUnfinished();
+  cur=id;try{history.replaceState(null,'','#'+id)}catch(e){}
+  const m=meta(id);
+  $('dk').textContent=id==='boss'?'Boss':id==='missed'?'Review':lessonLabel(m.lesson);
+  $('dn').textContent=(id==='boss'||id==='missed'?'':m.code+' · ')+m.title;
+  let cards;
+  if(id==='boss'){
+    const pick=shuffle(ALLQ.slice()).slice(0,20);
+    cards=[{t:'r',tag:'Unit review',h:'Boss round',b:`<p><b>20 questions</b> from every lesson, no recap cards.</p><p>Miss one and it comes back a few cards later. Clear them all to win.</p>`}].concat(pick);
+  }else if(id==='missed'){
+    const ids=Object.keys(S.missed).filter(i=>QMAP[i]);
+    cards=ids.length?[{t:'r',tag:"Ones I've missed",h:ids.length+' to fix',b:`<p>Every question you've missed, in one deck. Get one right the first time here and it leaves the pile.</p>`}].concat(shuffle(ids.map(i=>QMAP[i]))):[{t:'r',tag:"Ones I've missed",h:'Nothing here',b:`<p>No missed questions right now. Nice.</p>`,end:1}];
+  }else{
+    const d=DECK[id],s=st(id);
+    if(s.done){s.right={};s.done=false}
+    const partial=Object.keys(s.right).length>0;
+    cards=d.cards.filter(c=>c.t!=='q'||!(partial&&s.right[c.id]));
+    if(partial)cards.unshift({t:'r',tag:'Welcome back',h:'Picking up where you left off',b:`<p>${Object.keys(s.right).length} of ${qOf(d).length} already done. Quick recap, then the rest.</p>`});
+    s.runs++;s.last=Date.now();save();
+  }
+  queue=cards.map(c=>Object.assign({},c,{_a:false}));
+  if(!(queue.length===1&&queue[0].end))queue.push({t:'end'});
+  pos=0;sess={total:queue.filter(c=>c.t==='q').length,right:{},firstRight:0,firstSeen:{}};
+  closeSheets();show(true);updateBar();
+  SYNC.log('start',id);
+}
+
+function updateBar(){
+  let p;
+  if(DECK[cur]){const d=DECK[cur],s=st(cur);p=Object.keys(s.right).length/qOf(d).length}
+  else p=sess.total?Object.keys(sess.right).length/sess.total:1;
+  $('bar').style.width=Math.round(p*100)+'%';
+}
+
+function renderCard(c){
+  const el=document.createElement('section');el.className='card in';
+  const m=meta(cur);
+  const tag=c.tag||(c.t==='w'?'⚠ From your notes':c.t==='q'?(cur==='boss'||cur==='missed'?lessonLabel(DECK[QDECK[c.id]].lesson)+' · quick check':'Quick check'):m.title);
+  if(c.t==='r'||c.t==='w'){
+    if(c.t==='w')el.classList.add('warn');
+    el.innerHTML=`<div class="tag">${tag}</div><h2>${c.h}</h2>${c.b}<div class="hint"><button class="go" data-next>${c.end?'Pick a deck':'Swipe up ↑'}</button></div>`;
+    if(c.end)el.querySelector('[data-next]').onclick=e=>{e.stopPropagation();openSheet()};
+  }else if(c.t==='q'){
+    if(!c._ord)c._ord=shuffle(c.o.map((_,i)=>i));
+    el.innerHTML=`<div class="tag ${c.retry?'':'m'}">${c.retry?'↺ Back again':tag}</div>${c.sc?`<p class="scene">${c.sc}</p>`:''}<h2 class="q">${c.q}</h2><div class="opts">${c._ord.map(i=>`<button data-i="${i}">${c.o[i]}</button>`).join('')}</div><div class="fbw"></div><div class="hint"><button data-next>Answer to continue</button></div>`;
+    el.querySelectorAll('.opts button').forEach(b=>b.onclick=e=>{e.stopPropagation();answer(c,+b.dataset.i,el)});
+  }else{ // end
+    SYNC.log('finish',cur,'',sess.firstRight+'of'+sess.total);
+    if(DECK[cur]){st(cur).fin=Date.now();save()} // read by the home page exam plan
+    el.innerHTML=endHTML();
+    el.querySelectorAll('[data-deck]').forEach(b=>b.onclick=e=>{e.stopPropagation();startDeck(b.dataset.deck)});
+    const sb=el.querySelector('[data-sheet]');if(sb)sb.onclick=e=>{e.stopPropagation();openSheet()};
+  }
+  const nb=el.querySelector('[data-next]');if(nb&&!c.end&&c.t!=='end')nb.onclick=e=>{e.stopPropagation();next()};
+  return el;
+}
+
+function endHTML(){
+  const nMiss=Object.keys(S.missed).length;
+  let h,sub,btns='';
+  if(DECK[cur]){
+    const d=DECK[cur],s=st(cur),q=qOf(d),ft=q.filter(x=>s.first[x.id]===true).length;
+    h=`${d.code} done ✓`;sub=`<div class="big">${sess.firstRight}/${sess.total}</div><p>right on the first try this round.</p>`;
+    const n=nextDeckAfter(cur);
+    if(n)btns+=`<button class="btn p" data-deck="${n}">Next: ${meta(n).title}</button>`;
+  }else if(cur==='boss'){
+    h='Boss cleared ★';sub=`<div class="big">${sess.firstRight}/${sess.total}</div><p>right on the first try.</p>`;
+    btns+=`<button class="btn p" data-deck="boss">New boss round</button>`;
+  }else{
+    h='Pile cleared';sub=`<p>${nMiss?nMiss+' still in the pile (missed again this round).':'Nothing left in the pile.'}</p>`;
+  }
+  if(nMiss&&cur!=='missed')btns+=`<button class="btn" data-deck="missed">Ones I've missed (${nMiss})</button>`;
+  btns+=`<button class="btn" data-sheet>All decks</button>`;
+  return `<div class="tag">Finished</div><h2>${h}</h2>${sub}<div class="btns">${btns}</div>`;
+}
+
+function answer(c,i,el){
+  if(c._a)return;c._a=true;
+  const ok=i===0;
+  const L=S.log[c.id]||(S.log[c.id]={r:0,w:0});ok?L.r++:L.w++;
+  const first=!c.retry&&!sess.firstSeen[c.id];sess.firstSeen[c.id]=1;
+  if(ok&&first)sess.firstRight++;
+  SYNC.log('answer',c.id,ok?'right':'wrong',first?'first':'second');
+  if(DECK[cur]){const s=st(cur);if(!(c.id in s.first))s.first[c.id]=ok;if(ok)s.right[c.id]=1;s.last=Date.now();
+    if(qOf(DECK[cur]).every(q=>s.right[q.id]))s.done=true;}
+  if(ok){sess.right[c.id]=1;if(cur==='missed'&&first)delete S.missed[c.id];
+    if(cur==='boss'&&queue.slice(pos+1).every(x=>x.t!=='q')){S.boss.runs++;S.boss.best=Math.max(S.boss.best||0,sess.firstRight);S.boss.last=Date.now()}}
+  else{S.missed[c.id]=1;const at=Math.min(pos+4,queue.length-1);queue.splice(at,0,Object.assign({},QMAP[c.id],{_a:false,retry:true}));}
+  save();updateBar();
+  const opts=el.querySelector('.opts');opts.classList.add('done');
+  opts.querySelectorAll('button').forEach(b=>{const k=+b.dataset.i;if(k===0)b.classList.add('ok');else if(k===i)b.classList.add('bad');b.disabled=true});
+  el.querySelector('.fbw').innerHTML=`<div class="fb"><span class="v ${ok?'y':'n'}">${ok?pick(['Nice.','Got it.','Yes.','Exactly.','Correct.']):'Not quite.'}</span>${c.why}${ok?'':'<span class="back">This one comes back in a few cards.</span>'}</div>`;
+  const nb=el.querySelector('[data-next]');nb.textContent='Swipe up ↑';nb.classList.add('go');
+  setTimeout(()=>{el.querySelector('.fb').scrollIntoView({behavior:'smooth',block:'nearest'})},60);
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+function show(first){
+  const c=queue[pos];const el=renderCard(c);
+  $('stage').appendChild(el);
+  const old=cardEl;cardEl=el;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('in');if(old){old.classList.add('out');setTimeout(()=>old.remove(),400)}}));
+}
+function next(){
+  if(busy||!cardEl)return;
+  const c=queue[pos];
+  if(c.t==='q'&&!c._a){cardEl.querySelector('.hint button').classList.remove('shake');void cardEl.offsetWidth;cardEl.querySelector('.hint button').classList.add('shake');return}
+  if(c.t==='end'||c.end||pos>=queue.length-1)return;
+  busy=true;pos++;show();setTimeout(()=>busy=false,380);
+}
+
+/* gestures */
+let ty=null,tScroll=false;
+document.addEventListener('touchstart',e=>{if(sheetOpen())return;ty=e.touches[0].clientY;const card=e.target.closest('.card');tScroll=!!card&&card.scrollHeight>card.clientHeight+2&&card.scrollTop+card.clientHeight<card.scrollHeight-4},{passive:true});
+document.addEventListener('touchend',e=>{if(ty===null||sheetOpen())return;const dy=e.changedTouches[0].clientY-ty;ty=null;if(dy<-60&&!tScroll)next()},{passive:true});
+let wheelLock=0;
+document.addEventListener('wheel',e=>{if(sheetOpen())return;const card=e.target.closest('.card');if(card&&card.scrollHeight>card.clientHeight+2&&card.scrollTop+card.clientHeight<card.scrollHeight-4)return;if(e.deltaY>30&&Date.now()>wheelLock){wheelLock=Date.now()+700;next()}},{passive:true});
+document.addEventListener('keydown',e=>{if(sheetOpen()){if(e.key==='Escape')closeSheets();return}
+  if(['ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  const c=queue[pos];if(c&&c.t==='q'&&!c._a&&/^[1-4]$/.test(e.key)){const b=cardEl.querySelectorAll('.opts button')[+e.key-1];if(b)b.click()}});
+
+/* sheets */
+function sheetOpen(){return $('sheet').classList.contains('on')||$('words').classList.contains('on')}
+function closeSheets(){$('sheet').classList.remove('on');$('words').classList.remove('on');$('veil').classList.remove('on')}
+function fmtDate(t){if(!t)return'–';const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function openSheet(){
+  const nMiss=Object.keys(S.missed).length;
+  let h=`<div class="grab"></div><h3>Decks</h3><h4>Unit 4 · Earth and Space</h4>`;
+  DECKS.forEach(d=>{const s=st(d.id),q=qOf(d).length,r=Object.keys(s.right).length;
+    h+=`<button class="row ${s.done?'fin':''} ${cur===d.id?'cur':''}" data-deck="${d.id}"><span class="c">${s.done?'✓':d.code}</span><span class="t"><b>${d.title}</b><small>${lessonLabel(d.lesson)} · ${q} checks</small></span><span class="s">${s.done?'done':r?r+'/'+q:''}</span></button>`});
+  h+=`<h4>Review</h4><button class="row ${cur==='missed'?'cur':''}" data-deck="missed"><span class="c">↺</span><span class="t"><b>Ones I've missed</b><small>Every question you've got wrong</small></span><span class="s">${nMiss}</span></button>`;
+  h+=`<button class="row dark" data-deck="boss"><span class="c">★</span><span class="t"><b>Unit Review boss</b><small>20 random checks from every lesson</small></span><span class="s">${S.boss.best!=null?'best '+S.boss.best+'/20':''}</span></button>`;
+  // parents
+  let rows='',tot=0,totFirst=0,totRight=0;
+  DECKS.forEach(d=>{const s=st(d.id),q=qOf(d),f=q.filter(x=>x.id in s.first),fr=f.filter(x=>s.first[x.id]).length;tot+=q.length;totFirst+=fr;totRight+=f.length;
+    rows+=`<tr><td>${d.code} ${d.title}</td><td class="n">${s.done?'✓':Object.keys(s.right).length+'/'+q.length}</td><td class="n">${f.length?Math.round(fr/f.length*100)+'%':'–'}</td><td class="n">${fmtDate(s.last)}</td></tr>`});
+  const worst=Object.entries(S.log).filter(([k,v])=>v.w>0&&QMAP[k]).sort((a,b)=>b[1].w-a[1].w||a[1].r-b[1].r).slice(0,8);
+  h+=`<details class="par"><summary>Progress (for parents)</summary><div class="pbody">
+   ${PM.on()?`<div class="pm on"><div class="hd"><span><b>Parent mode</b> · on</span><button id="pmbtn">Turn off</button></div><p>Nothing is being recorded: not to the progress sheet, not to his progress on this device. Answer anything you like. Ends when you tap Turn off or after 30 minutes idle.</p></div>`
+     :`<div class="pm"><div class="hd"><span><b>Parent mode</b> · off</span><button id="pmbtn">Turn on</button></div><p>Want to look through or test the decks? Turn this on first so nothing you do is recorded as his.</p></div>`}
+   <div id="alldev" style="margin:0 0 16px"></div>
+   <details class="dev"><summary>This device only</summary>
+   <p>First-try % counts each question's very first answer.</p>
+   <table><tr><th>Deck</th><th class="n">Right</th><th class="n">1st try</th><th class="n">Last played</th></tr>${rows}</table>
+   <p><b>Overall first try:</b> ${totRight?Math.round(totFirst/totRight*100)+'% of '+totRight+' answered':'nothing yet'} · <b>Boss:</b> ${S.boss.runs?S.boss.runs+' cleared, best '+S.boss.best+'/20':'not cleared yet'} · <b>Missed pile:</b> ${nMiss}</p>
+   ${worst.length?`<p><b>Most missed</b></p><ol>${worst.map(([k,v])=>`<li>${QMAP[k].q} <span style="color:var(--mute)">(${DECK[QDECK[k]].code}, wrong ${v.w}×, right ${v.r}×)</span></li>`).join('')}</ol>`:''}
+   <p style="color:var(--mute)">${SYNC_URL?(()=>{let t=0;try{t=+localStorage.getItem('scienceSyncLast')}catch(e){};const q=SYNC.q().length;return 'Parent sheet: connected · last sent '+(t?fmtDate(t):'not yet')+(q?' · '+q+' waiting to send':'')})():'Parent sheet: not connected'}</p>
+   ${PM.on()?'':'<button class="reset" id="reset">Reset all progress</button>'}</details></div></details>`;
+  $('sheet').innerHTML=h;
+  if(window.SciParent)SciParent.mount($('alldev'),window.StudyManifest);
+  $('sheet').querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>startDeck(b.dataset.deck));
+  $('pmbtn').onclick=()=>{if(PM.on())PM.stop();else{PM.start();openSheet();$('sheet').querySelector('details.par').open=true}};
+  let armed=false;if($('reset'))$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase everything';return}S={v:2,decks:{},missed:{},log:{},boss:{runs:0,best:null}};save();startDeck(firstUnfinished())};
+  $('sheet').classList.add('on');$('veil').classList.add('on');
+}
+function openWords(){
+  $('words').innerHTML=`<div class="grab"></div><h3>Key ideas</h3>`+WORDS.map(([g,pts])=>`<h4>${g}</h4><div class="gl"><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
+  $('words').classList.add('on');$('veil').classList.add('on');
+}
+$('deckbtn').onclick=openSheet;$('sheetbtn').onclick=openSheet;$('wordsbtn').onclick=openWords;$('veil').onclick=closeSheets;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&meta(h))startDeck(h)});
+
+document.querySelectorAll('[data-themebtn]').forEach(b=>{b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())});
+PM.badge();SYNC.log('open');SYNC.backfill();
+startDeck(location.hash.slice(1)||firstUnfinished());
+SYNC.flush();
+</script>
+</body>
+</html>
