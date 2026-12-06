@@ -777,6 +777,18 @@ const SYNC={
       .then(()=>{const ids=new Set(batch.map(e=>e.event_id));this.setq(this.q().filter(e=>!ids.has(e.event_id)));try{localStorage.setItem('scienceSyncLast',Date.now())}catch(e){}})
       .catch(()=>{}).finally(()=>{this.busy=false;if(this.q().length&&this.q().length!==a.length)setTimeout(()=>this.flush(),1000)});
   },
+  /* One-time catch-up: from Dec 1 to Dec 6 the sheet's script wasn't recording, so work done then exists only
+     on the device. This sends each deck finished on this device (best score, at its finish time) as a normal
+     finish row, so the parents views can show it. Fixed event ids make repeats harmless. */
+  resend(){
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;
+    const F='scienceSyncResend1.'+SYNC_APP;try{if(localStorage.getItem(F))return}catch(e){return}
+    const rid=k=>'rs-'+this.dev+'-'+SYNC_APP+'-'+k;
+    Object.entries(S.decks||{}).forEach(([k,d])=>{if(!d||!d.runs||!(PLAN.find(p=>p.k===k)||byId(k)))return;
+      const at=d.fin||Date.parse(S.last||'');if(!at)return;const n=checksIn(k);if(!n)return;
+      this.log('finish',k,'',Math.round((d.best||0)*n/100)+'of'+n,rid('f-'+k),new Date(at).toISOString())});
+    try{localStorage.setItem(F,'1')}catch(e){}
+  },
   backfill(){ // one-time copy of progress made before syncing was switched on
     if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
     const at=new Date().toISOString(),bf=k=>'bf-'+this.dev+'-'+k+'-'+SYNC_APP;
@@ -945,7 +957,7 @@ let first=todayPlan().k;
 const h=location.hash.slice(1);if(h&&(h==="missed"||PLAN.find(p=>p.k===h)||byId(h)))first=h;
 window.addEventListener("hashchange",()=>{const d=location.hash.slice(1);if(d!==cur&&(d==="missed"||PLAN.find(p=>p.k===d)||byId(d)))start(d)});
 document.querySelectorAll("[data-themebtn]").forEach(b=>{b.textContent=themeIcon();b.setAttribute("aria-label",themeLabel())});
-SYNC.log("open");SYNC.backfill();
+SYNC.log("open");SYNC.backfill();SYNC.resend();
 start(first);
 SYNC.flush();
 </script>

@@ -349,6 +349,21 @@ const SYNC={
       .then(()=>{const ids=new Set(batch.map(e=>e.event_id));this.setq(this.q().filter(e=>!ids.has(e.event_id)));try{localStorage.setItem('scienceSyncLast',Date.now())}catch(e){}})
       .catch(()=>{}).finally(()=>{this.busy=false;if(this.q().length&&this.q().length!==a.length)setTimeout(()=>this.flush(),1000)});
   },
+  /* One-time catch-up: from Dec 1 to Dec 6 the sheet's script wasn't recording, so work done then exists only
+     on the device. This sends each deck finished on this device (with its first-try answers) at its original time,
+     as normal finish/answer rows, so the parents views can show it. Fixed event ids make repeats harmless. */
+  resend(){
+    if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;
+    const F='scienceSyncResend1.'+SYNC_APP;try{if(localStorage.getItem(F))return}catch(e){return}
+    const iso=t=>new Date(t).toISOString(),rid=k=>'rs-'+this.dev+'-'+SYNC_APP+'-'+k;
+    DECKS.forEach(d=>{const s=S.decks[d.id];if(!s)return;const qs=qOf(d);
+      const ids=Object.keys(s.first||{}).filter(q=>QMAP[q]&&QDECK[q]===d.id);
+      const aAt=s.last||s.fin;if(aAt)ids.forEach(q=>this.log('answer',q,s.first[q]?'right':'wrong','first',rid('a-'+q),iso(aAt)));
+      const fAt=s.fin||(s.done?s.last:0);
+      if(fAt){const n=ids.length?ids.filter(q=>s.first[q]).length:Object.keys(s.right||{}).length;this.log('finish',d.id,'',Math.min(n,qs.length)+'of'+qs.length,rid('f-'+d.id),iso(fAt))}});
+    if(S.boss&&S.boss.runs&&S.boss.last)this.log('finish','boss','',(S.boss.best||0)+'of20',rid('f-boss'),iso(S.boss.last));
+    try{localStorage.setItem(F,'1')}catch(e){}
+  },
   backfill(){ // one-time copy of progress made before syncing was switched on
     if(!SYNC_URL||PM.on()||(window.SciParent&&SciParent.isParent()))return;try{if(localStorage.getItem('scienceSyncBackfill.'+SYNC_APP))return}catch(e){return}
     const at=new Date().toISOString(),bf=k=>'bf-'+this.dev+'-'+k+'-'+SYNC_APP;let any=false;
@@ -554,7 +569,7 @@ $('deckbtn').onclick=openSheet;$('sheetbtn').onclick=openSheet;$('wordsbtn').onc
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur&&meta(h))startDeck(h)});
 
 document.querySelectorAll('[data-themebtn]').forEach(b=>{b.textContent=themeIcon();b.setAttribute('aria-label',themeLabel())});
-PM.badge();SYNC.log('open');SYNC.backfill();
+PM.badge();SYNC.log('open');SYNC.backfill();SYNC.resend();
 startDeck(location.hash.slice(1)||firstUnfinished());
 SYNC.flush();
 </script>
