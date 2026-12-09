@@ -120,14 +120,14 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   </div>
   <section class="plan" aria-labelledby="planh">
     <h2 id="planh">Exam plan</h2>
-    <p class="lead" id="planlead">Exams: English <b>Mon Dec 14</b>, Geography <b>Tue Dec 15</b>, Science <b>Thu Dec 17</b>.</p>
+    <p class="lead" id="planlead">Exams: Geography <b>Mon Dec 14</b>, English <b>Tue Dec 15</b>, Science <b>Thu Dec 17, 9:15 am</b>.</p>
     <div id="days"></div>
     <p class="foot" id="planfoot"></p>
     <div id="plankey" class="foot" hidden></div>
   </section>
 </div>
 <script>
-/* Exam plan: oldest unit first (Chemistry), freshest last (Biology), done by Dec 13 in case Science is Dec 14.
+/* Exam plan: oldest unit first (Chemistry), freshest last (Biology), done by Dec 13; Science exam Thu Dec 17 9:15.
    A deck counts as done when it was finished on this device after START, using the finish times each game saves:
    chemSwipe.v1 decks[id].fin · spaceSwipe.v1 decks[id].fin · electricitySwipe.v1 decks[k].fin · biologySwipe.v2 decks[id].fin (boss: boss.last). */
 (function(){
@@ -148,8 +148,8 @@ const PLAN=[
  [[2026,11,11],'Biology: math, cycles, change',40,[['bio','energymath','1.2b Energy Math'],['bio','nitrogen','1.3 Nitrogen'],['bio','carbon','1.4 Carbon'],['bio','succession','1.5 Succession']]],
  [[2026,11,12],'Biology: people, sustainability, notes',40,[['bio','hippo','1.6 Human Impacts'],['bio','sustain','1.7 Sustainability'],['bio','extras','From the Slides'],['bio','fixnotes','Fix My Notes']]],
  [[2026,11,13],'Practice test + every boss',45,[['bio','exam','Biology Practice Test'],['bio','boss','Biology boss'],['chem','boss','Chemistry boss'],['space','boss','Space boss']]],
- [[2026,11,14],'English exam today · light Science',15,[['space','boss','Space boss round']],1],
- [[2026,11,15],'Geography exam today · light Science',15,[['chem','boss','Chemistry boss round']],1],
+ [[2026,11,14],'Geography exam today · light Science',15,[['space','boss','Space boss round']],1],
+ [[2026,11,15],'English exam today · light Science',15,[['chem','boss','Chemistry boss round']],1],
  [[2026,11,16],'Science review day: all four units',60,[['bio','exam','Biology Practice Test'],['chem','test','Chemistry Practice Test'],['elec','boss','Electricity boss'],['bio','boss','Biology boss'],['space','boss','Space boss']],1]
 ];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
