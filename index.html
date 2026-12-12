@@ -111,6 +111,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
       <div class="key"><div><i style="background:var(--chem)"></i>Chemistry</div><div><i style="background:var(--elec)"></i>Physics</div><div><i style="background:var(--bio)"></i>Biology</div><div><i style="background:var(--space)"></i>Earth &amp; Space</div></div>
     </div>
   </header>
+  <a href="/geography-games/today/" style="display:block;margin:0 0 14px;padding:14px 16px;border:2px solid currentColor;border-radius:14px;color:inherit;text-decoration:none">
+    <b style="font-size:1.15rem">Today's list →</b><br><span style="opacity:.75">Exam week, all subjects: what to do today, in order. Start here.</span></a>
   <div class="grid">
     <a class="el chem" href="chemistry/"><span class="n">1</span><span class="mass">99</span><span class="sym">Ch</span><span class="name">Chemistry Swipe</span><span class="sub">8 lessons + practice test</span></a>
     <a class="el elec" href="electricity/"><span class="n">3</span><span class="mass">137</span><span class="sym">El</span><span class="name">Electricity Swipe</span><span class="sub">11 lessons + review boss</span></a>
@@ -118,7 +120,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     <a class="el space" href="space/"><span class="n">4</span><span class="mass">99</span><span class="sym">Es</span><span class="name">Earth &amp; Space</span><span class="sub">8 lessons + review boss</span></a>
     <a class="el pr" href="https://docs.google.com/spreadsheets/d/1Rtc6M_T3ZX9vv8_f1ttKX1DTiER5Y87N9xdQYwFpS_E/edit" target="_blank" rel="noopener"><span class="n">↗</span><span class="sym">Pr</span><span><span class="name" style="display:block">For parents · Progress sheet</span><span class="sub" style="display:block">Every answer, every device</span></span></a>
   </div>
-  <section class="plan" aria-labelledby="planh">
+  <section class="plan" aria-labelledby="planh" hidden><!-- replaced by Today's list (geography-games/today/) -->
     <h2 id="planh">Exam plan</h2>
     <p class="lead" id="planlead">Exams: Geography <b>Mon Dec 14</b>, English <b>Tue Dec 15</b>, Science <b>Thu Dec 17, 9:15 am</b>.</p>
     <div id="days"></div>
