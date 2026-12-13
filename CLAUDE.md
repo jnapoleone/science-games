@@ -82,3 +82,7 @@ To test backfill, seed the game's localStorage key before the first load with `a
 ## Workflow
 
 The live site deploys from `main`. The parent has given standing permission: after a change is committed and pushed to the working branch, fast-forward merge it into `main` and push, without asking first. Then tell them it's live.
+
+## Today's Science (exam week)
+
+`today/index.html` is the exam-week checklist for this subject only. The same file lives in geography-games/today/ and the other subject repo, differing only in `SUBJECT`; keep the copies identical otherwise. See geography-games' CLAUDE.md. The day-by-day exam plan on this site is hidden in favour of it.
