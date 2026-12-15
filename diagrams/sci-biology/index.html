@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Science: Biology in pictures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Biology Watch page (Unit: Sustainable Ecosystems).
+   A Watch page: animated pictures of the unit's key ideas, then 6 quick checks. Facts follow the unit's Swipe deck.
+   Saves nothing but diagrams.v1["sci-biology/"] (and its score) once every check is answered, so Today's Science list ticks it off. */
+:root{--bg:#f6f7f9;--grid:#e4e7ec;--card:#fff;--card2:#f1f3f6;--line:#d9dde4;--text:#14171f;--dim:#5b6472;--faint:#7a8390;
+  --accent:#1f8a5a;--good:#1f9d5b;--bad:#d93a2b;--good-bg:#dcf5e7;--bad-bg:#fde3df;
+  --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--text:#eef1f5;--dim:#9aa3b0;--faint:#6b7280;
+  --accent:#56e39f;--good:#4ade80;--bad:#ff6b6b;--good-bg:rgba(74,222,128,.12);--bad-bg:rgba(255,107,107,.1)}}
+:root[data-theme="dark"]{--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--text:#eef1f5;--dim:#9aa3b0;--faint:#6b7280;
+  --accent:#56e39f;--good:#4ade80;--bad:#ff6b6b;--good-bg:rgba(74,222,128,.12);--bad-bg:rgba(255,107,107,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;
+  color:var(--text);font:16px/1.5 var(--body);padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left))}
+.wrap{max-width:560px;margin:0 auto}
+a.back{color:var(--accent);text-decoration:none;font-weight:600;font-size:14px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:18px 0 0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1.05;margin:8px 0 10px}
+.lede{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.card .k{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.card h2{font-family:var(--display);font-size:22px;margin:2px 0 4px;line-height:1.2}
+.card p{margin:8px 0 0}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:3px 0}
+.rule{border-left:4px solid var(--accent);background:var(--card2);border-radius:10px;padding:9px 12px;margin:10px 0 0}
+.rule b{color:var(--accent)}
+h2.sec{font-family:var(--display);font-size:24px;margin:26px 0 10px}
+/* pictures: always on a dark panel so the colours read the same in light and dark mode */
+svg{display:block;width:100%;height:auto;border-radius:12px;background:#11161f;margin-top:10px}
+svg text{font:600 12px var(--body);fill:#e9edf3}
+svg .sm{font-size:10px;font-weight:500;fill:#b7c0cc}
+svg .big{font:700 15px var(--display)}
+.pop,.grow,.spin,.bob{transform-box:fill-box;transform-origin:center}
+.pop{animation:pop 6s ease-in-out infinite}
+@keyframes pop{0%,8%{opacity:0;transform:scale(.6)}18%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.d1{animation-delay:.6s}.d2{animation-delay:1.2s}.d3{animation-delay:1.8s}.d4{animation-delay:2.4s}.d5{animation-delay:3s}.d6{animation-delay:3.6s}
+.pop.d1,.pop.d2,.pop.d3,.pop.d4,.pop.d5,.pop.d6{opacity:0}
+.spin{animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.blink{animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+.tabs{display:flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-top:10px}
+.tabs button{flex:1;font:600 13px/1.2 var(--body);color:var(--dim);background:transparent;border:0;border-radius:9px;padding:9px 2px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .tabs button[aria-selected="true"]{color:#14171f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button[aria-selected="true"]{color:#14171f}}
+.say{min-height:3em;margin:8px 2px 0;color:var(--dim);font-size:15px}
+.say b{color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.two>div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.two b{color:var(--accent)}
+.two>div>b:first-child{display:block;font-family:var(--display);font-size:17px}
+/* checks */
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.q p{margin:0 0 8px}.q p.s{font-weight:600}
+.opts{display:grid;grid-template-columns:1fr;gap:6px}
+.opts button{font:500 15px var(--body);text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
+.opts button.right{border-color:var(--good);color:var(--good);background:var(--good-bg);font-weight:600}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.why{margin:8px 0 0!important;color:var(--dim);font-size:14px}
+.score{color:var(--good);font-weight:600;font-size:17px}
+@media (prefers-reduced-motion:reduce){.pop,.spin,.bob,.blink{animation:none;opacity:1}}
+</style>
+<script>try{const t=localStorage.getItem("scienceTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/science-games/">← Science</a>
+<p class="eyebrow">Biology · Sustainable Ecosystems</p>
+<h1>Ecosystems in pictures</h1>
+<p class="lede">Seven pictures, about 8 minutes. Watch each one move, tap the buttons, then answer 6 quick questions at the bottom.</p>
+
+<div class="card">
+<p class="k">1 · Levels of organization</p>
+<h2>Small to big: individual → biome</h2>
+<svg viewBox="0 0 340 230" role="img" aria-label="Nested boxes: individual, population, community, ecosystem, biome">
+ <rect class="pop d4" x="4" y="4" width="332" height="222" rx="14" fill="#16331f" stroke="#56e39f" stroke-width="1.5"/>
+ <text class="pop d4" x="14" y="22">BIOME · boreal forest (a big climate region)</text>
+ <g class="pop d3"><rect x="18" y="32" width="304" height="180" rx="12" fill="#13283a" stroke="#6fb8ff"/>
+  <text x="28" y="50">ECOSYSTEM · community + non-living</text>
+  <circle cx="296" cy="56" r="11" fill="#ffd54a"/><text class="sm" x="268" y="82">sunlight</text>
+  <rect x="28" y="184" width="290" height="20" rx="6" fill="#2a5d8a"/><text class="sm" x="36" y="198">water · mud · temperature (abiotic)</text></g>
+ <g class="pop d2"><rect x="32" y="58" width="230" height="118" rx="10" fill="#1f2a1a" stroke="#c8e86b"/>
+  <text x="42" y="76">COMMUNITY · all the species</text>
+  <ellipse cx="190" cy="120" rx="16" ry="11" fill="#8d6e4a"/><ellipse cx="216" cy="140" rx="16" ry="11" fill="#8d6e4a"/><text class="sm" x="180" y="166">turtles</text>
+  <circle cx="230" cy="96" r="9" fill="#e86fa8"/><circle cx="246" cy="110" r="7" fill="#e86fa8"/><text class="sm" x="214" y="90">lilies</text></g>
+ <g class="pop d1"><rect x="44" y="84" width="122" height="84" rx="9" fill="#173a2a" stroke="#56e39f"/>
+  <text x="52" y="100">POPULATION</text><text class="sm" x="52" y="160">30 frogs = a number</text>
+  <circle cx="90" cy="122" r="8" fill="#56e39f"/><circle cx="112" cy="132" r="8" fill="#56e39f"/><circle cx="134" cy="118" r="8" fill="#56e39f"/><circle cx="150" cy="140" r="8" fill="#56e39f"/></g>
+ <g class="pop"><circle cx="66" cy="132" r="10" fill="#56e39f" stroke="#fff" stroke-width="2"/><text class="sm" x="50" y="114">1 frog</text></g>
+</svg>
+<div class="rule"><b>Population</b> = one species (always a number). <b>Community</b> = every species together. <b>Ecosystem</b> = the community <b>plus the non-living</b> stuff.</div>
+</div>
+
+<div class="card">
+<p class="k">2 · Energy flow</p>
+<h2>The 10% rule</h2>
+<svg viewBox="0 0 340 220" role="img" aria-label="Energy drops by ten times at each level of a food chain">
+ <g>
+  <rect x="20" y="170" width="300" height="34" rx="8" fill="#2f7d3a"/><text x="30" y="192">Grass</text><text class="big" x="250" y="193">1000 J</text>
+  <rect x="70" y="124" width="200" height="34" rx="8" fill="#9a7b4f"/><text x="80" y="146">Rabbit</text><text class="big" x="204" y="147">100 J</text>
+  <rect x="110" y="78" width="120" height="34" rx="8" fill="#6f8f3a"/><text x="118" y="100">Snake</text><text class="big" x="182" y="101">10 J</text>
+  <rect x="145" y="32" width="50" height="34" rx="8" fill="#b4683a"/><text x="150" y="54">Hawk</text><text class="big" x="204" y="54">1 J</text>
+ </g>
+ <circle r="5" fill="#ffd54a"><animateMotion dur="4s" repeatCount="indefinite" path="M60 170 L110 158 L150 112 L170 66"/></circle>
+ <g fill="none" stroke="#ff8a65" stroke-width="2" stroke-linecap="round" opacity=".8">
+  <path d="M40 166 q-6 -10 0 -20 q6 -10 0 -20"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/></path>
+  <path d="M90 120 q-6 -10 0 -20 q6 -10 0 -20"><animate attributeName="opacity" values="0;1;0" dur="2s" begin=".7s" repeatCount="indefinite"/></path>
+  <path d="M124 74 q-6 -10 0 -20 q6 -10 0 -20"><animate attributeName="opacity" values="0;1;0" dur="2s" begin="1.4s" repeatCount="indefinite"/></path>
+ </g>
+ <text class="sm" x="8" y="20" fill="#ff8a65" style="fill:#ff8a65">~ 90% is used to live or lost as heat</text>
+ <text x="262" y="60" style="fill:#ffd54a">up: × 0.1</text><text x="262" y="78" style="fill:#6fb8ff">down: × 10</text>
+</svg>
+<div class="rule">Count the <b>arrows</b> between the two. Each arrow going <b>up</b> the chain is <b>× 0.1</b>. Going back <b>down</b> is <b>× 10</b>. 2 arrows = 100 times, 3 arrows = 1000 times.</div>
+<p>Arrows in a food chain point <b>to the eater</b>: that's the way the energy goes. The <b>producer</b> (a plant) is always first.</p>
+</div>
+
+<div class="card">
+<p class="k">3 · The nitrogen cycle</p>
+<h2>Tap each step</h2>
+<div class="tabs" data-for="nit">
+ <button data-v="fix" aria-selected="true" data-say="<b>Fixation</b>: bacteria (in soil and in bean and pea root nodules) or <b>lightning</b> change N₂ gas into <b>ammonium</b>. Air → soil.">Fix</button>
+ <button data-v="nitr" data-say="<b>Nitrification</b>: bacteria change ammonium → nitrites → <b>nitrates</b>.">Nitrify</button>
+ <button data-v="ass" data-say="<b>Assimilation</b>: plants <b>absorb nitrates through their roots</b>. Then animals eat the plants.">Absorb</button>
+ <button data-v="dec" data-say="<b>Decomposition</b>: decomposers break down dead things and waste and return the nitrogen to the soil.">Decay</button>
+ <button data-v="den" data-say="<b>Denitrification</b>: bacteria change nitrates back into <b>N₂ gas</b>. Soil → air. The loop is closed.">Back</button>
+</div>
+<svg id="nit" viewBox="0 0 340 230" role="img" aria-label="Nitrogen cycle">
+ <style>#nit .a{stroke:#4a5566;stroke-width:3;fill:none;marker-end:url(#ah)}#nit .dot{opacity:0}
+ #nit[data-v="fix"] .fix,#nit[data-v="nitr"] .nitr,#nit[data-v="ass"] .ass,#nit[data-v="dec"] .dec,#nit[data-v="den"] .den{stroke:#56e39f;stroke-width:4}
+ #nit[data-v="fix"] .dot.fix,#nit[data-v="nitr"] .dot.nitr,#nit[data-v="ass"] .dot.ass,#nit[data-v="dec"] .dot.dec,#nit[data-v="den"] .dot.den{opacity:1}</style>
+ <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a96a8"/></marker></defs>
+ <rect x="0" y="160" width="340" height="70" fill="#3b2d22"/><text class="sm" x="8" y="224">SOIL</text>
+ <ellipse cx="170" cy="34" rx="62" ry="22" fill="#2b3a52"/><text x="128" y="31">AIR: N₂ gas</text><text class="sm" x="136" y="45">78% of the air</text>
+ <rect x="18" y="172" width="104" height="36" rx="8" fill="#5a4636"/><text x="28" y="194">Ammonium</text>
+ <rect x="218" y="172" width="104" height="36" rx="8" fill="#5a4636"/><text x="236" y="194">Nitrates</text>
+ <g transform="translate(170 108)"><rect x="-4" y="0" width="8" height="40" fill="#3f7d3a"/><circle cx="0" cy="-6" r="18" fill="#4caf50"/><circle cx="-12" cy="4" r="10" fill="#4caf50"/><circle cx="12" cy="4" r="10" fill="#4caf50"/></g>
+ <text x="190" y="102">plants → animals</text>
+ <path id="p-fix" class="a fix" d="M110 50 Q50 90 64 166"/>
+ <path id="p-nitr" class="a nitr" d="M124 190 L214 190"/>
+ <path id="p-ass" class="a ass" d="M250 170 Q230 140 192 140"/>
+ <path id="p-dec" class="a dec" d="M150 146 Q110 150 96 168"/>
+ <path id="p-den" class="a den" d="M290 168 Q320 90 232 42"/>
+ <circle class="dot fix" r="6" fill="#ffd54a"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#p-fix"/></animateMotion></circle>
+ <circle class="dot nitr" r="6" fill="#ffd54a"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#p-nitr"/></animateMotion></circle>
+ <circle class="dot ass" r="6" fill="#ffd54a"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#p-ass"/></animateMotion></circle>
+ <circle class="dot dec" r="6" fill="#ffd54a"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#p-dec"/></animateMotion></circle>
+ <circle class="dot den" r="6" fill="#ffd54a"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#p-den"/></animateMotion></circle>
+ <path d="M60 60 l10 14 h-8 l10 16" stroke="#ffd54a" stroke-width="3" fill="none" class="blink"/>
+</svg>
+<p class="say" id="nit-say"></p>
+<div class="rule">Living things need nitrogen for <b>DNA and proteins</b>, but they can't use N₂ gas straight from the air. It has to be <b>fixed</b> first.</div>
+</div>
+
+<div class="card">
+<p class="k">4 · The carbon cycle</p>
+<h2>Two mirror reactions</h2>
+<svg viewBox="0 0 340 200" role="img" aria-label="A tree takes in carbon dioxide; a fox and a factory give it off">
+ <rect x="0" y="168" width="340" height="32" fill="#2c3a24"/>
+ <g transform="translate(70 100)"><rect x="-6" y="0" width="12" height="68" fill="#6d4c33"/><circle cy="-10" r="34" fill="#3f9b4a"/><circle cx="-24" cy="10" r="20" fill="#3f9b4a"/><circle cx="24" cy="10" r="20" fill="#3f9b4a"/></g>
+ <text x="22" y="194">Photosynthesis</text>
+ <g transform="translate(212 150)"><ellipse rx="22" ry="12" fill="#e07a3a"/><circle cx="22" cy="-8" r="9" fill="#e07a3a"/><path d="M-22 -2 q-14 -6 -18 6" stroke="#e07a3a" stroke-width="6" fill="none"/></g>
+ <text x="180" y="194">Respiration</text>
+ <g transform="translate(292 120)"><rect x="-18" y="0" width="36" height="48" fill="#596273"/><rect x="2" y="-30" width="10" height="30" fill="#596273"/></g>
+ <text x="262" y="194">Burning</text>
+ <g style="font:700 11px Inter,sans-serif">
+  <g><text style="fill:#b7c0cc" x="0" y="0">CO₂</text><animateMotion dur="3s" repeatCount="indefinite" path="M150 20 Q110 40 86 70"/><animate attributeName="opacity" values="0;1;1;0" dur="3s" repeatCount="indefinite"/></g>
+  <g><text style="fill:#b7c0cc" x="0" y="0">CO₂</text><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M10 20 Q30 40 50 70"/><animate attributeName="opacity" values="0;1;1;0" dur="3s" begin="1.5s" repeatCount="indefinite"/></g>
+  <g><text style="fill:#ff8a65" x="0" y="0">CO₂</text><animateMotion dur="3s" repeatCount="indefinite" path="M232 136 Q236 90 220 40"/><animate attributeName="opacity" values="0;1;1;0" dur="3s" repeatCount="indefinite"/></g>
+  <g><text style="fill:#ff8a65" x="0" y="0">CO₂</text><animateMotion dur="3s" begin="1s" repeatCount="indefinite" path="M300 86 Q300 50 316 16"/><animate attributeName="opacity" values="0;1;1;0" dur="3s" begin="1s" repeatCount="indefinite"/></g>
+ </g>
+ <text class="sm" x="108" y="64">takes CO₂ IN</text><text class="sm" x="212" y="70">puts CO₂ OUT</text>
+</svg>
+<div class="two">
+ <div><b>Photosynthesis</b>CO₂ + water + light → glucose + oxygen. Plants and algae. <b>Removes</b> CO₂.</div>
+ <div><b>Respiration</b>glucose + oxygen → CO₂ + water + energy. <b>All</b> living things. <b>Adds</b> CO₂.</div>
+</div>
+<div class="rule"><b>Carbon sinks</b> store carbon. Short-term: living things, the air, the ocean. Long-term: fossil fuels, soil, sedimentary rock. Burning fossil fuels puts old carbon back in the air → more heat trapped → <b>climate change</b>.</div>
+</div>
+
+<div class="card">
+<p class="k">5 · Succession</p>
+<h2>What grows back, and in what order</h2>
+<div class="tabs" data-for="suc">
+ <button data-v="p" aria-selected="true" data-say="<b>Primary</b>: starts on <b>bare rock, no soil</b> (after a volcano or a glacier). Pioneers: <b>lichens and mosses</b> build the soil. Very slow: hundreds to thousands of years.">Primary</button>
+ <button data-v="s" data-say="<b>Secondary</b>: starts on <b>soil that's already there</b> (after a fire, flood or farming). Pioneers: <b>grasses and weeds</b>. Faster: decades.">Secondary</button>
+</div>
+<svg id="suc" viewBox="0 0 340 150" role="img" aria-label="Succession stages from bare rock to a climax forest">
+ <style>#suc[data-v="s"] .ponly{opacity:.15}#suc[data-v="p"] .sonly{opacity:0}</style>
+ <rect x="0" y="118" width="340" height="32" fill="#3b2d22"/>
+ <g class="ponly"><rect x="6" y="100" width="56" height="20" rx="6" fill="#7b818c"/><circle cx="22" cy="100" r="5" fill="#c8e86b"/><circle cx="42" cy="99" r="4" fill="#9ccc65"/><text class="sm" x="6" y="142">rock+lichen</text></g>
+ <g class="sonly"><text class="sm" x="2" y="142" style="fill:#ff8a65">burned, soil left</text></g>
+ <g><path d="M80 118 l4 -18 l4 18 M90 118 l4 -22 l4 22 M100 118 l4 -16 l4 16" stroke="#9ccc65" stroke-width="3" fill="none"/><text class="sm" x="78" y="142">grasses</text></g>
+ <g><circle cx="152" cy="102" r="14" fill="#5d9c45"/><circle cx="170" cy="106" r="11" fill="#5d9c45"/><text class="sm" x="142" y="142">shrubs</text></g>
+ <g><rect x="212" y="84" width="6" height="34" fill="#6d4c33"/><circle cx="215" cy="78" r="16" fill="#3f9b4a"/><text class="sm" x="198" y="142">young trees</text></g>
+ <g><rect x="282" y="62" width="8" height="56" fill="#6d4c33"/><path d="M286 20 l-24 34 h48 z M286 34 l-28 38 h56 z" fill="#2e7d32"/><text class="sm" x="262" y="142">climax forest</text></g>
+ <path d="M10 10 H320" stroke="#56e39f" stroke-width="2" marker-end="url(#ah2)"/>
+ <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#56e39f"/></marker></defs>
+ <text class="sm" x="120" y="28">time →</text>
+</svg>
+<p class="say" id="suc-say"></p>
+<div class="rule">A <b>climax community</b> is the stable end point, like Ontario's mixed forests. Some trees, like <b>jack pine</b>, need fire to open their cones.</div>
+</div>
+
+<div class="card">
+<p class="k">6 · Eutrophication</p>
+<h2>How fertilizer makes a dead zone</h2>
+<svg viewBox="0 0 340 182" role="img" aria-label="A lake turns green with algae, then loses its oxygen">
+ <style>.lake{animation:lake 10s ease-in-out infinite}@keyframes lake{0%,15%{fill:#2a6fb0}35%,50%{fill:#3f9b4a}70%,100%{fill:#4a3f2a}}
+ .bub{animation:bub 10s linear infinite}@keyframes bub{0%,55%{opacity:1}70%,100%{opacity:0}}
+ .fish{animation:fish 10s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes fish{0%,65%{transform:none;opacity:1}80%,100%{transform:rotate(180deg) translateY(30px);opacity:.5}}
+ .step{animation:step 10s linear infinite;opacity:.25}@keyframes step{0%{opacity:1}}
+ .s1{animation-name:s1}@keyframes s1{0%,20%{opacity:1}22%,100%{opacity:.25}}
+ .s2{animation-name:s2}@keyframes s2{0%,20%{opacity:.25}22%,40%{opacity:1}42%,100%{opacity:.25}}
+ .s3{animation-name:s3}@keyframes s3{0%,40%{opacity:.25}42%,60%{opacity:1}62%,100%{opacity:.25}}
+ .s4{animation-name:s4}@keyframes s4{0%,60%{opacity:.25}62%,80%{opacity:1}82%,100%{opacity:.25}}
+ .s5{animation-name:s5}@keyframes s5{0%,80%{opacity:.25}82%,100%{opacity:1}}</style>
+ <path d="M0 40 H120 L130 60 H340 V170 H0Z" fill="#3a5a2a"/>
+ <rect x="10" y="22" width="34" height="22" fill="#d9d2c0"/><text class="sm" x="8" y="16">fertilizer</text>
+ <path d="M44 40 Q90 50 128 66" stroke="#c8e86b" stroke-width="3" stroke-dasharray="4 4" fill="none"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="1s" repeatCount="indefinite"/></path>
+ <path class="lake" d="M120 66 H340 V120 Q230 150 120 120Z"/>
+ <g class="bub" fill="none" stroke="#cfe8ff"><circle cx="200" cy="100" r="3"/><circle cx="230" cy="90" r="2"/><circle cx="270" cy="104" r="3"/><text class="sm" x="290" y="96" style="fill:#cfe8ff">O₂</text></g>
+ <path class="fish" d="M240 108 q14 -10 28 0 q-14 10 -28 0 l-8 -6 v12z" fill="#ffb74d"/>
+ <g style="font:600 10px Inter,sans-serif">
+  <text class="step s1" x="8" y="152" style="fill:#e9edf3">1 runoff</text>
+  <text class="step s2" x="90" y="152" style="fill:#e9edf3">2 algae bloom</text>
+  <text class="step s3" x="200" y="152" style="fill:#e9edf3">3 algae die</text>
+  <text class="step s4" x="8" y="172" style="fill:#e9edf3">4 decomposers use up O₂</text>
+  <text class="step s5" x="160" y="172" style="fill:#ff8a65">5 dead zone: fish can't live</text>
+ </g>
+</svg>
+<div class="rule">Too many nutrients → algae grow fast → they die → <b>decomposers use up the oxygen</b> breaking them down → a <b>dead zone</b>. Ontario example: <b>Lake Erie</b>.</div>
+</div>
+
+<div class="card">
+<p class="k">7 · Limits and human impacts</p>
+<h2>Carrying capacity, and HIPPO-C</h2>
+<svg viewBox="0 0 340 150" role="img" aria-label="A population graph rises then levels off at the carrying capacity">
+ <path d="M30 130 H330 M30 130 V10" stroke="#6b7280" stroke-width="2"/>
+ <text class="sm" x="270" y="146">time</text><text class="sm" x="2" y="20" transform="rotate(-90 12 60)">population</text>
+ <path d="M30 40 H330" stroke="#ff8a65" stroke-width="2" stroke-dasharray="6 5"/><text x="210" y="32" style="fill:#ff8a65">carrying capacity</text>
+ <path d="M30 128 C110 126 130 50 190 44 S290 40 330 41" stroke="#56e39f" stroke-width="4" fill="none" stroke-dasharray="400" stroke-dashoffset="400">
+  <animate attributeName="stroke-dashoffset" values="400;0;0" keyTimes="0;.6;1" dur="5s" repeatCount="indefinite"/></path>
+</svg>
+<div class="rule"><b>Carrying capacity</b> = the largest population an environment can support over time. <b>Limiting factors</b> (food, water, space, predators, disease) keep it there. More food raises it; more predators or disease lowers it.</div>
+<div class="two">
+ <div><b>H I P P O - C</b>Habitat loss · Invasive species · Pollution · Population · Overexploitation · Climate change</div>
+ <div><b>Trophic cascade</b>Wolves return → fewer elk grazing → willows regrow → beavers return. One top predator changes the whole web.</div>
+</div>
+</div>
+
+<h2 class="sec">Quick checks</h2>
+<p class="lede">Six questions. Tap an answer. Nothing is sent anywhere.</p>
+<div id="checks"></div>
+<p class="score" id="score"></p>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="sci-biology/";
+/* [question, options, answer, why] */
+const QS=[
+ ["Grass has 5000 J of energy. About how much reaches the fox in grass → rabbit → fox?",["50 J","500 J","5000 J","500 000 J"],"50 J","2 arrows up, so × 0.1 twice: 5000 → 500 → 50."],
+ ["Which step changes N₂ gas from the air into ammonium?",["Nitrogen fixation","Nitrification","Assimilation","Denitrification"],"Nitrogen fixation","Fixation: bacteria or lightning. Nitrification is the next step (ammonium → nitrates)."],
+ ["Primary succession starts on…",["Bare rock with no soil","Soil left after a forest fire","A farm field that was left alone","A lake filled with fertilizer"],"Bare rock with no soil","No soil yet, so lichens and mosses go first. After a fire the soil is still there: that's secondary."],
+ ["A pond has 30 frogs, 12 turtles and 200 water lilies. The community is…",["The frogs, turtles and lilies together","Only the 30 frogs, the most common animal","The water, mud and sunlight in the pond","All of them plus the water and the mud"],"The frogs, turtles and lilies together","A community is every species. Add the water and mud and it's an ecosystem."],
+ ["Which process takes carbon dioxide OUT of the air?",["Photosynthesis","Cellular respiration","Burning fossil fuels","Decomposition"],"Photosynthesis","Plants take CO₂ in. The other three put CO₂ back into the air."],
+ ["Fertilizer runoff makes a dead zone in a lake because…",["Decomposers use up the oxygen breaking down dead algae","The fertilizer chemicals poison the fish in the water directly","The extra nutrients make the lake water too cold for fish","The algae bloom eats the fish eggs and the small fish"],"Decomposers use up the oxygen breaking down dead algae","Runoff → algae bloom → algae die → decomposers use up O₂ → dead zone."]
+];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let right=0,done=0;
+$("checks").innerHTML=QS.map(([q,opts],i)=>`<div class="q" data-i="${i}"><p class="s">${i+1}. ${esc(q)}</p><div class="opts">${shuffle(opts).map(o=>`<button>${esc(o)}</button>`).join("")}</div></div>`).join("");
+document.querySelectorAll(".q").forEach(box=>{const [, ,ans,why]=QS[box.dataset.i];
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;done++;
+    const ok=b.textContent===ans;if(ok)right++;b.classList.add(ok?"right":"wrong");
+    if(!ok)[...box.querySelectorAll("button")].find(x=>x.textContent===ans).classList.add("right");
+    box.insertAdjacentHTML("beforeend",`<p class="why">${ok?"Yes. ":"Not quite. "}${esc(why)}</p>`);
+    if(done===QS.length){markDone();$("score").textContent=`${right} of ${QS.length} right.`+(right===QS.length?" Nice work.":" Look at that picture once more.")}})});
+/* Today's list ticks this page off once every check is answered (this device only; not on a parent's device or in parent mode). */
+function markDone(){try{if(localStorage.getItem("parent.key"))return;
+  for(const g of ["biologySwipe","chemSwipe","electricitySwipe","spaceSwipe"])if(Number(localStorage.getItem(g+".parentUntil")||0)>Date.now())return;
+  const d=JSON.parse(localStorage.getItem("diagrams.v1")||"{}");d[KEY]=Date.now();d[KEY+"score"]=right+" of "+QS.length;localStorage.setItem("diagrams.v1",JSON.stringify(d))}catch(e){}}
+try{if(sessionStorage.getItem("fromToday")){const b=document.querySelector("a.back");b.href="/science-games/today/";b.textContent="← Back to Today's Science"}}catch(e){}
+/* tab pictures: <div class="tabs" data-for="X"> buttons with data-v; the svg #X gets data-v, the .say#X-say gets the button's data-say */
+document.querySelectorAll(".tabs").forEach(t=>{const bs=[...t.querySelectorAll("button")];
+  const pick=b=>{bs.forEach(x=>x.setAttribute("aria-selected",x===b));const f=t.dataset.for;$(f).dataset.v=b.dataset.v;const s=$(f+"-say");if(s)s.innerHTML=b.dataset.say||"";if(window.onTab)onTab(f,b.dataset.v)};
+  bs.forEach(b=>b.onclick=()=>pick(b));pick(bs.find(b=>b.getAttribute("aria-selected")==="true")||bs[0])});
+
+</script>
+</body>
+</html>
