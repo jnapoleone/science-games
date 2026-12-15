@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Science: Chemistry in pictures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Chemistry Watch page (Unit 1).
+   A Watch page: animated pictures of the unit's key ideas, then 6 quick checks. Facts follow the unit's Swipe deck.
+   Saves nothing but diagrams.v1["sci-chemistry/"] (and its score) once every check is answered, so Today's Science list ticks it off. */
+:root{--bg:#f6f7f9;--grid:#e4e7ec;--card:#fff;--card2:#f1f3f6;--line:#d9dde4;--text:#14171f;--dim:#5b6472;--faint:#7a8390;
+  --accent:#c94a24;--good:#1f9d5b;--bad:#d93a2b;--good-bg:#dcf5e7;--bad-bg:#fde3df;
+  --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--text:#eef1f5;--dim:#9aa3b0;--faint:#6b7280;
+  --accent:#ff8a65;--good:#4ade80;--bad:#ff6b6b;--good-bg:rgba(74,222,128,.12);--bad-bg:rgba(255,107,107,.1)}}
+:root[data-theme="dark"]{--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--text:#eef1f5;--dim:#9aa3b0;--faint:#6b7280;
+  --accent:#ff8a65;--good:#4ade80;--bad:#ff6b6b;--good-bg:rgba(74,222,128,.12);--bad-bg:rgba(255,107,107,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;
+  color:var(--text);font:16px/1.5 var(--body);padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left))}
+.wrap{max-width:560px;margin:0 auto}
+a.back{color:var(--accent);text-decoration:none;font-weight:600;font-size:14px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:18px 0 0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1.05;margin:8px 0 10px}
+.lede{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.card .k{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.card h2{font-family:var(--display);font-size:22px;margin:2px 0 4px;line-height:1.2}
+.card p{margin:8px 0 0}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:3px 0}
+.rule{border-left:4px solid var(--accent);background:var(--card2);border-radius:10px;padding:9px 12px;margin:10px 0 0}
+.rule b{color:var(--accent)}
+h2.sec{font-family:var(--display);font-size:24px;margin:26px 0 10px}
+/* pictures: always on a dark panel so the colours read the same in light and dark mode */
+svg{display:block;width:100%;height:auto;border-radius:12px;background:#11161f;margin-top:10px}
+svg text{font:600 12px var(--body);fill:#e9edf3}
+svg .sm{font-size:10px;font-weight:500;fill:#b7c0cc}
+svg .big{font:700 15px var(--display)}
+.pop,.grow,.spin,.bob{transform-box:fill-box;transform-origin:center}
+.pop{animation:pop 6s ease-in-out infinite}
+@keyframes pop{0%,8%{opacity:0;transform:scale(.6)}18%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.d1{animation-delay:.6s}.d2{animation-delay:1.2s}.d3{animation-delay:1.8s}.d4{animation-delay:2.4s}.d5{animation-delay:3s}.d6{animation-delay:3.6s}
+.pop.d1,.pop.d2,.pop.d3,.pop.d4,.pop.d5,.pop.d6{opacity:0}
+.spin{animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.blink{animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+.tabs{display:flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-top:10px}
+.tabs button{flex:1;font:600 13px/1.2 var(--body);color:var(--dim);background:transparent;border:0;border-radius:9px;padding:9px 2px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .tabs button[aria-selected="true"]{color:#14171f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button[aria-selected="true"]{color:#14171f}}
+.say{min-height:3em;margin:8px 2px 0;color:var(--dim);font-size:15px}
+.say b{color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.two>div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.two b{color:var(--accent)}
+.two>div>b:first-child{display:block;font-family:var(--display);font-size:17px}
+/* checks */
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.q p{margin:0 0 8px}.q p.s{font-weight:600}
+.opts{display:grid;grid-template-columns:1fr;gap:6px}
+.opts button{font:500 15px var(--body);text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
+.opts button.right{border-color:var(--good);color:var(--good);background:var(--good-bg);font-weight:600}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.why{margin:8px 0 0!important;color:var(--dim);font-size:14px}
+.score{color:var(--good);font-weight:600;font-size:17px}
+@media (prefers-reduced-motion:reduce){.pop,.spin,.bob,.blink{animation:none;opacity:1}}
+</style>
+<script>try{const t=localStorage.getItem("scienceTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/science-games/">← Science</a>
+<p class="eyebrow">Chemistry · Unit 1</p>
+<h1>Chemistry in pictures</h1>
+<p class="lede">Six pictures, about 8 minutes. Watch the particles and electrons move, tap the buttons, then answer 6 quick questions at the bottom.</p>
+
+<div class="card">
+<p class="k">1 · Particle theory</p>
+<h2>Solid, liquid, gas</h2>
+<div class="tabs" data-for="st">
+ <button data-v="s" aria-selected="true" data-say="<b>Solid</b>: definite shape, fixed volume. Particles packed tight, <b>vibrating in place</b>.">Solid</button>
+ <button data-v="l" data-say="<b>Liquid</b>: takes the container's shape, fixed volume. Particles close but <b>sliding past each other</b>.">Liquid</button>
+ <button data-v="g" data-say="<b>Gas</b>: fills the whole container. Particles <b>far apart and fast</b>. Hotter = faster in every state.">Gas</button>
+</div>
+<svg id="st" viewBox="0 0 340 170" role="img" aria-label="Particles in a solid, liquid and gas">
+ <style>#st .S,#st .L,#st .G{display:none}#st[data-v="s"] .S,#st[data-v="l"] .L,#st[data-v="g"] .G{display:inline}
+ .vib{animation:vib .25s ease-in-out infinite alternate}@keyframes vib{to{transform:translate(1.5px,-1.5px)}}</style>
+ <rect x="90" y="20" width="160" height="134" rx="6" fill="none" stroke="#8a96a8" stroke-width="3"/>
+ <g class="S" fill="#ff8a65"></g>
+ <g class="L" fill="#6fb8ff"></g>
+ <g class="G" fill="#c8e86b"></g>
+</svg>
+<p class="say" id="st-say"></p>
+<div class="two">
+ <div><b>Energy IN</b>melting (s→l) · evaporation (l→g) · sublimation (s→g)</div>
+ <div><b>Energy OUT</b>freezing (l→s) · condensation (g→l) · deposition (g→s)</div>
+</div>
+<div class="rule">Every change of state is a <b>physical</b> change. Bubbles from boiling water are still water.</div>
+</div>
+
+<div class="card">
+<p class="k">2 · Classifying matter</p>
+<h2>Pure substance or mixture?</h2>
+<svg viewBox="0 0 340 200" role="img" aria-label="Tree: matter splits into pure substances and mixtures">
+ <g stroke="#8a96a8" stroke-width="2" fill="none"><path d="M170 34 V48 H85 V64 M170 48 H255 V64"/><path class="pop d2" d="M85 92 V104 H42 V118 M85 104 H128 V118"/><path class="pop d3" d="M255 92 V104 H212 V118 M255 104 H298 V118"/></g>
+ <rect x="125" y="8" width="90" height="26" rx="8" fill="#3a414d"/><text x="150" y="26">Matter</text>
+ <g class="pop d1"><rect x="25" y="64" width="120" height="28" rx="8" fill="#5a2a1a" stroke="#ff8a65"/><text x="36" y="83">Pure substance</text>
+  <rect x="205" y="64" width="100" height="28" rx="8" fill="#1a3a5a" stroke="#6fb8ff"/><text x="228" y="83">Mixture</text></g>
+ <g class="pop d2"><rect x="2" y="118" width="80" height="26" rx="7" fill="#3a2a22"/><text x="16" y="136">Element</text><text class="sm" x="2" y="160">one kind of atom</text><text class="sm" x="2" y="174">He, Fe, O₂</text>
+  <rect x="90" y="118" width="80" height="26" rx="7" fill="#3a2a22"/><text x="98" y="136">Compound</text><text class="sm" x="92" y="160">elements bonded</text><text class="sm" x="92" y="174">H₂O, NaCl, CO₂</text></g>
+ <g class="pop d3"><rect x="172" y="118" width="80" height="26" rx="7" fill="#1a2a3a"/><text x="174" y="136">Homogen.</text><text class="sm" x="176" y="160">looks the same</text><text class="sm" x="176" y="174">salt water, air</text>
+  <rect x="258" y="118" width="80" height="26" rx="7" fill="#1a2a3a"/><text x="262" y="136">Heterogen.</text><text class="sm" x="262" y="160">parts visible</text><text class="sm" x="262" y="174">soil, trail mix</text></g>
+ <text class="sm pop d4" x="2" y="194" style="fill:#ff8a65">O₂ is still an ELEMENT: only one kind of atom.</text>
+</svg>
+<div class="rule">Physical or chemical change? Ask: <b>is there a new substance?</b> Clues it's chemical: colour change, new smell, <b>gas bubbles</b>, a <b>precipitate</b> (new solid), heat or light, hard to reverse. Dissolving and boiling are <b>physical</b>.</div>
+</div>
+
+<div class="card">
+<p class="k">3 · Inside the atom</p>
+<h2>Build a Bohr-Rutherford diagram</h2>
+<div class="tabs" data-for="br">
+ <button data-v="Na" aria-selected="true" data-say="<b>Sodium</b>, atomic number 11, mass 22.99 → 23. Protons = 11. Electrons = 11 (2, 8, 1). Neutrons = 23 − 11 = <b>12</b>.">Sodium</button>
+ <button data-v="O" data-say="<b>Oxygen</b>, atomic number 8, mass 16.00. Protons = 8. Electrons = 8 (2, 6). Neutrons = 16 − 8 = <b>8</b>.">Oxygen</button>
+ <button data-v="Cl" data-say="<b>Chlorine</b>, atomic number 17, mass 35.45 → 35. Protons = 17. Electrons = 17 (2, 8, 7). Neutrons = 35 − 17 = <b>18</b>.">Chlorine</button>
+</div>
+<svg id="br" viewBox="0 0 340 200" role="img" aria-label="Bohr-Rutherford diagram">
+ <style>@keyframes pin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}</style>
+ <g fill="none" stroke="#5b6472" stroke-width="1.5"><circle cx="120" cy="100" r="40"/><circle cx="120" cy="100" r="62"/><circle id="r3" cx="120" cy="100" r="84"/></g>
+ <circle cx="120" cy="100" r="24" fill="#5a2a1a" stroke="#ff8a65"/>
+ <text id="nuc1" x="104" y="97" style="fill:#ff8a65">11 p⁺</text><text id="nuc2" x="104" y="112" style="fill:#b7c0cc">12 n⁰</text>
+ <g id="els"></g>
+ <g style="font:600 13px Inter,sans-serif">
+  <text x="226" y="40" style="fill:#ff8a65">protons</text><text x="226" y="56" class="sm">= atomic number</text>
+  <text x="226" y="86" style="fill:#ffd54a">electrons</text><text x="226" y="102" class="sm">= protons (neutral)</text><text x="226" y="116" class="sm">shells: 2, 8, 8</text>
+  <text x="226" y="146" style="fill:#b7c0cc">neutrons</text><text x="226" y="162" class="sm">= mass (rounded)</text><text x="226" y="176" class="sm">− atomic number</text>
+ </g>
+</svg>
+<p class="say" id="br-say"></p>
+<div class="rule"><b>Period</b> (row) = number of shells. <b>Group</b> (column) = same valence electrons, so similar properties. Group 1 alkali metals and group 17 halogens are the most reactive; group 18 noble gases don't react.</div>
+</div>
+
+<div class="card">
+<p class="k">4 · Ions</p>
+<h2>Metals give, non-metals take</h2>
+<svg viewBox="0 0 340 170" role="img" aria-label="Sodium gives one electron to chlorine, making Na plus and Cl minus">
+ <g transform="translate(80 80)"><circle r="20" fill="#5a2a1a" stroke="#ff8a65"/><text x="-10" y="5">Na</text><circle r="44" fill="none" stroke="#5b6472"/></g>
+ <g transform="translate(250 80)"><circle r="20" fill="#1a3a2a" stroke="#56e39f"/><text x="-9" y="5">Cl</text><circle r="44" fill="none" stroke="#5b6472"/>
+  <g fill="#ffd54a"><circle cx="0" cy="-44" r="4"/><circle cx="31" cy="-31" r="4"/><circle cx="44" cy="0" r="4"/><circle cx="31" cy="31" r="4"/><circle cx="0" cy="44" r="4"/><circle cx="-31" cy="31" r="4"/><circle cx="-31" cy="-31" r="4"/></g></g>
+ <circle r="5" fill="#ffd54a" stroke="#fff"><animateMotion dur="3s" repeatCount="indefinite" keyTimes="0;.6;1" keyPoints="0;1;1" calcMode="linear" path="M124 80 Q165 40 206 80"/></circle>
+ <text class="big" x="58" y="152" style="fill:#ff8a65">Na⁺ cation</text><text class="sm" x="52" y="166">lost 1 e⁻ → positive</text>
+ <text class="big" x="224" y="152" style="fill:#56e39f">Cl⁻ anion</text><text class="sm" x="214" y="166">gained 1 e⁻ → negative</text>
+ <text class="sm" x="118" y="22">electron TRANSFERRED</text>
+</svg>
+<div class="two">
+ <div><b>Ionic</b>metal + non-metal. Electrons <b>transferred</b>. Solids, high melting point, conduct when dissolved.</div>
+ <div><b>Covalent</b>non-metals only. Electrons <b>shared</b>. Single bond 2, double 4, triple 6.</div>
+</div>
+<div class="rule">Charges by group: 1 → <b>1+</b>, 2 → <b>2+</b>, 13 → <b>3+</b>, 15 → <b>3−</b>, 16 → <b>2−</b>, 17 → <b>1−</b>. Only electrons move; protons never change.</div>
+</div>
+
+<div class="card">
+<p class="k">5 · Formulas</p>
+<h2>The criss-cross</h2>
+<svg viewBox="0 0 340 150" role="img" aria-label="Aluminium 3 plus and oxide 2 minus criss-cross to Al2O3">
+ <g style="font:700 30px 'Space Grotesk',sans-serif">
+  <text x="40" y="60" style="font:700 30px 'Space Grotesk',sans-serif;fill:#e9edf3">Al</text><text x="76" y="40" style="font:700 18px 'Space Grotesk',sans-serif;fill:#ff8a65">3+</text>
+  <text x="180" y="60" style="font:700 30px 'Space Grotesk',sans-serif;fill:#e9edf3">O</text><text x="206" y="40" style="font:700 18px 'Space Grotesk',sans-serif;fill:#6fb8ff">2−</text>
+ </g>
+ <path class="pop d1" d="M92 50 Q150 100 196 86" stroke="#ff8a65" stroke-width="2.5" fill="none" marker-end="url(#ca)"/>
+ <path class="pop d1" d="M226 50 Q150 100 66 86" stroke="#6fb8ff" stroke-width="2.5" fill="none" marker-end="url(#cb)"/>
+ <defs><marker id="ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8a65"/></marker><marker id="cb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6fb8ff"/></marker></defs>
+ <g class="pop d3" style="font:700 30px 'Space Grotesk',sans-serif"><text x="100" y="126" style="font:700 30px 'Space Grotesk',sans-serif;fill:#e9edf3">Al</text><text x="134" y="134" style="font:700 18px 'Space Grotesk',sans-serif;fill:#6fb8ff">2</text><text x="148" y="126" style="font:700 30px 'Space Grotesk',sans-serif;fill:#e9edf3">O</text><text x="174" y="134" style="font:700 18px 'Space Grotesk',sans-serif;fill:#ff8a65">3</text></g>
+ <text class="sm pop d4" x="214" y="112">Reduce if you can:</text><text class="sm pop d4" x="214" y="126">Ca₂O₂ → CaO.</text><text class="sm pop d4" x="214" y="140">Never write a 1.</text>
+</svg>
+<div class="two">
+ <div><b>Ionic names</b>Metal in it? Metal name + non-metal ending in <b>-ide</b>. <b>No prefixes.</b> CaCl₂ = calcium chloride.</div>
+ <div><b>Molecular names</b>Only non-metals? Use <b>prefixes</b>: mono, di, tri, tetra, penta. Never mono first: CO = carbon <b>mon</b>oxide.</div>
+</div>
+</div>
+
+<div class="card">
+<p class="k">6 · Models of the atom</p>
+<h2>Dalton's Team Read Books Carefully</h2>
+<svg viewBox="0 0 340 120" role="img" aria-label="Five atomic models in order">
+ <g class="pop"><circle cx="34" cy="50" r="22" fill="#8a96a8"/><text class="sm" x="12" y="94">Dalton</text><text class="sm" x="12" y="108">1808 ball</text></g>
+ <g class="pop d1"><circle cx="100" cy="50" r="22" fill="#c98a5a"/><g fill="#3b2a1e"><circle cx="92" cy="42" r="3"/><circle cx="108" cy="46" r="3"/><circle cx="98" cy="60" r="3"/><circle cx="110" cy="58" r="3"/></g><text class="sm" x="78" y="94">Thomson</text><text class="sm" x="78" y="108">electron</text></g>
+ <g class="pop d2"><circle cx="166" cy="50" r="22" fill="none" stroke="#5b6472" stroke-dasharray="3 3"/><circle cx="166" cy="50" r="4" fill="#ff8a65"/><text class="sm" x="140" y="94">Rutherford</text><text class="sm" x="140" y="108">nucleus</text></g>
+ <g class="pop d3"><circle cx="232" cy="50" r="22" fill="none" stroke="#5b6472"/><circle cx="232" cy="50" r="12" fill="none" stroke="#5b6472"/><circle cx="232" cy="50" r="4" fill="#ff8a65"/><circle cx="254" cy="50" r="3" fill="#ffd54a"/><text class="sm" x="214" y="94">Bohr</text><text class="sm" x="214" y="108">shells</text></g>
+ <g class="pop d4"><circle cx="298" cy="50" r="6" fill="#ff8a65"/><circle cx="304" cy="54" r="5" fill="#b7c0cc"/><text class="sm" x="276" y="94">Chadwick</text><text class="sm" x="276" y="108">neutron</text></g>
+</svg>
+<div class="rule">Rutherford's <b>gold foil</b> experiment showed a tiny, dense, positive nucleus: the atom is mostly <b>empty space</b>.</div>
+</div>
+
+<h2 class="sec">Quick checks</h2>
+<p class="lede">Six questions. Tap an answer. Nothing is sent anywhere.</p>
+<div id="checks"></div>
+<p class="score" id="score"></p>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="sci-chemistry/";
+/* [question, options, answer, why] */
+const QS=[
+ ["An atom of aluminium has atomic number 13 and atomic mass 26.98. How many neutrons?",["14","13","27","40"],"14","Round the mass to 27, then 27 − 13 = 14."],
+ ["Is O₂ an element or a compound?",["An element: only one kind of atom","A compound: it has two atoms joined","A mixture: it's part of the air","A compound: it's a gas molecule"],"An element: only one kind of atom","Two atoms, but both oxygen. One kind of atom = element."],
+ ["Which one is a chemical change?",["Baking soda and vinegar fizzing","Ice melting into water","Sugar dissolving in tea","Water boiling into steam"],"Baking soda and vinegar fizzing","Gas bubbles = a new substance. The other three are changes of state or dissolving: physical."],
+ ["A calcium atom (group 2) becomes an ion. It…",["Loses 2 electrons and becomes Ca²⁺","Gains 2 electrons and becomes Ca²⁻","Loses 2 protons and becomes Ca²⁻","Gains 2 protons and becomes Ca²⁺"],"Loses 2 electrons and becomes Ca²⁺","Metals lose electrons → positive cations. Protons never change."],
+ ["What is the name of CaCl₂?",["Calcium chloride","Calcium dichloride","Monocalcium dichloride","Calcium chlorine"],"Calcium chloride","Calcium is a metal → ionic → no prefixes, and the non-metal ends in -ide."],
+ ["What is the formula for aluminium oxide (Al³⁺ and O²⁻)?",["Al₂O₃","Al₃O₂","AlO","Al₂O₂"],"Al₂O₃","Criss-cross the charges: Al gets 2, O gets 3."]
+];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let right=0,done=0;
+$("checks").innerHTML=QS.map(([q,opts],i)=>`<div class="q" data-i="${i}"><p class="s">${i+1}. ${esc(q)}</p><div class="opts">${shuffle(opts).map(o=>`<button>${esc(o)}</button>`).join("")}</div></div>`).join("");
+document.querySelectorAll(".q").forEach(box=>{const [, ,ans,why]=QS[box.dataset.i];
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;done++;
+    const ok=b.textContent===ans;if(ok)right++;b.classList.add(ok?"right":"wrong");
+    if(!ok)[...box.querySelectorAll("button")].find(x=>x.textContent===ans).classList.add("right");
+    box.insertAdjacentHTML("beforeend",`<p class="why">${ok?"Yes. ":"Not quite. "}${esc(why)}</p>`);
+    if(done===QS.length){markDone();$("score").textContent=`${right} of ${QS.length} right.`+(right===QS.length?" Nice work.":" Look at that picture once more.")}})});
+/* Today's list ticks this page off once every check is answered (this device only; not on a parent's device or in parent mode). */
+function markDone(){try{if(localStorage.getItem("parent.key"))return;
+  for(const g of ["biologySwipe","chemSwipe","electricitySwipe","spaceSwipe"])if(Number(localStorage.getItem(g+".parentUntil")||0)>Date.now())return;
+  const d=JSON.parse(localStorage.getItem("diagrams.v1")||"{}");d[KEY]=Date.now();d[KEY+"score"]=right+" of "+QS.length;localStorage.setItem("diagrams.v1",JSON.stringify(d))}catch(e){}}
+try{if(sessionStorage.getItem("fromToday")){const b=document.querySelector("a.back");b.href="/science-games/today/";b.textContent="← Back to Today's Science"}}catch(e){}
+/* tab pictures: <div class="tabs" data-for="X"> buttons with data-v; the svg #X gets data-v, the .say#X-say gets the button's data-say */
+document.querySelectorAll(".tabs").forEach(t=>{const bs=[...t.querySelectorAll("button")];
+  const pick=b=>{bs.forEach(x=>x.setAttribute("aria-selected",x===b));const f=t.dataset.for;$(f).dataset.v=b.dataset.v;const s=$(f+"-say");if(s)s.innerHTML=b.dataset.say||"";if(window.onTab)onTab(f,b.dataset.v)};
+  bs.forEach(b=>b.onclick=()=>pick(b));pick(bs.find(b=>b.getAttribute("aria-selected")==="true")||bs[0])});
+/* particles for the states picture, and the Bohr-Rutherford electrons */
+{const NS="http://www.w3.org/2000/svg",mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+ const S=document.querySelector("#st .S"),L=document.querySelector("#st .L"),G=document.querySelector("#st .G");
+ for(let r=0;r<5;r++)for(let c=0;c<6;c++){const e=mk("circle",{cx:108+c*25,cy:56+r*22,r:9,class:"vib"});e.style.animationDelay=(-(r*6+c)*.07)+"s";e.style.transformBox="fill-box";S.appendChild(e)}
+ for(let i=0;i<22;i++){const e=mk("circle",{r:9});const x=104+(i%7)*21,y=84+Math.floor(i/7)*21;
+  e.appendChild(mk("animateMotion",{dur:(3+i%4)+"s",repeatCount:"indefinite",path:`M${x} ${y} q8 -5 14 2 q-6 8 -14 -2`}));L.appendChild(e)}
+ L.insertBefore(mk("rect",{x:92,y:74,width:156,height:78,fill:"#1a3a5a",opacity:.5}),L.firstChild);
+ for(let i=0;i<8;i++){const e=mk("circle",{r:8});const x=110+(i*37)%120,y=40+(i*53)%100;
+  e.appendChild(mk("animateMotion",{dur:(1.2+(i%3)*.4)+"s",repeatCount:"indefinite",path:`M${x} ${y} L${240-((i*29)%120)} ${150-((i*41)%110)} L${x} ${y}`}));G.appendChild(e)}
+ const EL={Na:[11,12,[2,8,1]],O:[8,8,[2,6]],Cl:[17,18,[2,8,7]]};
+ window.onTab=(f,v)=>{if(f!=="br")return;const [p,n,sh]=EL[v];$("nuc1").textContent=p+" p⁺";$("nuc2").textContent=n+" n⁰";
+  const g=$("els");g.innerHTML="";$("r3").style.opacity=sh.length>2?1:.15;
+  sh.forEach((k,si)=>{const R=[40,62,84][si];for(let j=0;j<k;j++){const a=-Math.PI/2+j*2*Math.PI/k;
+   const e=mk("circle",{cx:120+R*Math.cos(a),cy:100+R*Math.sin(a),r:5,fill:"#ffd54a"});e.style.transformBox="fill-box";e.style.transformOrigin="center";e.style.animation="pin .35s ease-out "+(si*.4+j*.08)+"s both";g.appendChild(e)}})};
+ onTab("br",$("br").dataset.v||"Na");
+ const bt=document.querySelector('.tabs[data-for="st"] button[aria-selected="true"]');if(bt)bt.click()}
+</script>
+</body>
+</html>

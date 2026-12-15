@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Science: Earth & Space in pictures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Earth & Space Watch page (Unit 4). Leans on what he missed in the Dec 14 review: star life cycles, the Solar System's age, meteors, normal matter.
+   A Watch page: animated pictures of the unit's key ideas, then 6 quick checks. Facts follow the unit's Swipe deck.
+   Saves nothing but diagrams.v1["sci-space/"] (and its score) once every check is answered, so Today's Science list ticks it off. */
+:root{--bg:#f6f7f9;--grid:#e4e7ec;--card:#fff;--card2:#f1f3f6;--line:#d9dde4;--text:#14171f;--dim:#5b6472;--faint:#7a8390;
+  --accent:#5b3fd6;--good:#1f9d5b;--bad:#d93a2b;--good-bg:#dcf5e7;--bad-bg:#fde3df;
+  --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--text:#eef1f5;--dim:#9aa3b0;--faint:#6b7280;
+  --accent:#a99bff;--good:#4ade80;--bad:#ff6b6b;--good-bg:rgba(74,222,128,.12);--bad-bg:rgba(255,107,107,.1)}}
+:root[data-theme="dark"]{--bg:#0f1216;--grid:#1b2027;--card:#181c22;--card2:#20252d;--line:#2a3038;--text:#eef1f5;--dim:#9aa3b0;--faint:#6b7280;
+  --accent:#a99bff;--good:#4ade80;--bad:#ff6b6b;--good-bg:rgba(74,222,128,.12);--bad-bg:rgba(255,107,107,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;
+  color:var(--text);font:16px/1.5 var(--body);padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left))}
+.wrap{max-width:560px;margin:0 auto}
+a.back{color:var(--accent);text-decoration:none;font-weight:600;font-size:14px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:18px 0 0}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,10vw,46px);line-height:1.05;margin:8px 0 10px}
+.lede{color:var(--dim);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+.card .k{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.card h2{font-family:var(--display);font-size:22px;margin:2px 0 4px;line-height:1.2}
+.card p{margin:8px 0 0}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:3px 0}
+.rule{border-left:4px solid var(--accent);background:var(--card2);border-radius:10px;padding:9px 12px;margin:10px 0 0}
+.rule b{color:var(--accent)}
+h2.sec{font-family:var(--display);font-size:24px;margin:26px 0 10px}
+/* pictures: always on a dark panel so the colours read the same in light and dark mode */
+svg{display:block;width:100%;height:auto;border-radius:12px;background:#11161f;margin-top:10px}
+svg text{font:600 12px var(--body);fill:#e9edf3}
+svg .sm{font-size:10px;font-weight:500;fill:#b7c0cc}
+svg .big{font:700 15px var(--display)}
+.pop,.grow,.spin,.bob{transform-box:fill-box;transform-origin:center}
+.pop{animation:pop 6s ease-in-out infinite}
+@keyframes pop{0%,8%{opacity:0;transform:scale(.6)}18%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.d1{animation-delay:.6s}.d2{animation-delay:1.2s}.d3{animation-delay:1.8s}.d4{animation-delay:2.4s}.d5{animation-delay:3s}.d6{animation-delay:3.6s}
+.pop.d1,.pop.d2,.pop.d3,.pop.d4,.pop.d5,.pop.d6{opacity:0}
+.spin{animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.blink{animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
+.tabs{display:flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-top:10px}
+.tabs button{flex:1;font:600 13px/1.2 var(--body);color:var(--dim);background:transparent;border:0;border-radius:9px;padding:9px 2px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .tabs button[aria-selected="true"]{color:#14171f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button[aria-selected="true"]{color:#14171f}}
+.say{min-height:3em;margin:8px 2px 0;color:var(--dim);font-size:15px}
+.say b{color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.two>div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.two b{color:var(--accent)}
+.two>div>b:first-child{display:block;font-family:var(--display);font-size:17px}
+/* checks */
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.q p{margin:0 0 8px}.q p.s{font-weight:600}
+.opts{display:grid;grid-template-columns:1fr;gap:6px}
+.opts button{font:500 15px var(--body);text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
+.opts button.right{border-color:var(--good);color:var(--good);background:var(--good-bg);font-weight:600}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.why{margin:8px 0 0!important;color:var(--dim);font-size:14px}
+.score{color:var(--good);font-weight:600;font-size:17px}
+@media (prefers-reduced-motion:reduce){.pop,.spin,.bob,.blink{animation:none;opacity:1}}
+</style>
+<script>try{const t=localStorage.getItem("scienceTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/science-games/">← Science</a>
+<p class="eyebrow">Earth & Space · Unit 4</p>
+<h1>Space in pictures</h1>
+<p class="lede">Six pictures, about 8 minutes. Watch each one move, tap the buttons, then answer 6 quick questions at the bottom.</p>
+
+<div class="card">
+<p class="k">1 · Day, year, seasons</p>
+<h2>Spin = a day. Orbit = a year.</h2>
+<svg viewBox="0 0 340 200" role="img" aria-label="Earth spins on a tilted axis while it orbits the Sun">
+ <ellipse cx="170" cy="100" rx="140" ry="62" fill="none" stroke="#3a414d" stroke-dasharray="4 5"/>
+ <circle cx="170" cy="100" r="26" fill="#ffc83d" style="filter:drop-shadow(0 0 10px #ffc83d)"/><text x="157" y="105" style="fill:#14171f">Sun</text>
+ <g><animateMotion dur="12s" repeatCount="indefinite" path="M310 100 A140 62 0 1 1 30 100 A140 62 0 1 1 310 100"/>
+  <g transform="rotate(23.5)"><circle r="13" fill="#2a6fb0"/><path d="M0 -13 A13 13 0 0 1 0 13Z" fill="#11161f" opacity=".55"/><path d="M0 -22 V22" stroke="#e9edf3" stroke-width="1.5"/>
+   <path d="M-12 -4 Q0 -8 12 -4" stroke="#56e39f" stroke-width="3" fill="none"><animateTransform attributeName="transform" type="translate" values="-4 0;4 0;-4 0" dur="1s" repeatCount="indefinite"/></path></g></g>
+ <text class="sm" x="8" y="20">rotation (spin on its axis): ~24 h = 1 day</text>
+ <text class="sm" x="8" y="192">revolution (one orbit): ~365 days = 1 year</text>
+ <text class="sm" x="232" y="20" style="fill:#a99bff">axis tilted 23.5°</text>
+</svg>
+<div class="rule">Seasons come from the <b>tilt</b>, not distance. Tipped toward the Sun: higher Sun, more direct rays, longer days = summer. <b>June 21</b> longest day, <b>Dec 21</b> shortest, equinoxes (Mar 21, Sep 23) ≈ 12 h each.</div>
+</div>
+
+<div class="card">
+<p class="k">2 · The Moon</p>
+<h2>Phases and eclipses</h2>
+<div class="tabs" data-for="ecl">
+ <button data-v="ph" aria-selected="true" data-say="The Sun always lights <b>half</b> the Moon. As it orbits (<b>29.5 days</b>) we see more or less of that half. <b>Waxing</b> = growing, lit on the <b>right</b>. <b>Waning</b> = shrinking.">Phases</button>
+ <button data-v="sol" data-say="<b>Solar eclipse</b>: the <b>Moon</b> is in the middle, its shadow falls on Earth. Only at a <b>new moon</b>. Never look without eclipse glasses.">Solar eclipse</button>
+ <button data-v="lun" data-say="<b>Lunar eclipse</b>: <b>Earth</b> is in the middle, its shadow falls on the Moon. Only at a <b>full moon</b>. The Moon often turns red: a blood moon.">Lunar eclipse</button>
+</div>
+<svg id="ecl" viewBox="0 0 340 170" role="img" aria-label="Moon phases and eclipses">
+ <style>#ecl .PH,#ecl .SO,#ecl .LU{display:none}#ecl[data-v="ph"] .PH,#ecl[data-v="sol"] .SO,#ecl[data-v="lun"] .LU{display:inline}</style>
+ <g class="PH" id="phases"></g>
+ <g class="SO"><circle cx="30" cy="85" r="26" fill="#ffc83d"/><text x="18" y="130">Sun</text>
+  <path d="M190 80 L320 60 L320 110 L190 90Z" fill="#000" opacity=".6"/>
+  <circle cx="190" cy="85" r="10" fill="#8a96a8"/><text x="174" y="120">Moon</text>
+  <circle cx="300" cy="85" r="26" fill="#2a6fb0"/><circle cx="276" cy="85" r="5" fill="#000"/><text x="282" y="130">Earth</text>
+  <text class="sm" x="70" y="160">Sun → MOON → Earth: Moon's shadow on Earth</text></g>
+ <g class="LU"><circle cx="30" cy="85" r="26" fill="#ffc83d"/><text x="18" y="130">Sun</text>
+  <path d="M190 62 L320 72 L320 98 L190 108Z" fill="#000" opacity=".6"/>
+  <circle cx="190" cy="85" r="26" fill="#2a6fb0"/><text x="172" y="130">Earth</text>
+  <circle cx="300" cy="85" r="10" fill="#c2412d"><animate attributeName="fill" values="#c9ccd4;#c2412d;#c2412d;#c9ccd4" dur="5s" repeatCount="indefinite"/></circle><text x="284" y="120">Moon</text>
+  <text class="sm" x="70" y="160">Sun → EARTH → Moon: Earth's shadow on the Moon</text></g>
+</svg>
+<p class="say" id="ecl-say"></p>
+</div>
+
+<div class="card">
+<p class="k">3 · How the Solar System formed</p>
+<h2>4.6 billion years ago</h2>
+<svg viewBox="0 0 340 170" role="img" aria-label="A spinning cloud of gas flattens into a disc and forms the Sun and planets">
+ <style>.neb{animation:neb 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes neb{0%{transform:scale(1);opacity:.9}35%{transform:scale(.9,.25);opacity:.9}55%,100%{transform:scale(.9,.25);opacity:.25}}
+ .bornsun{animation:born 9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes born{0%,40%{transform:scale(.1);opacity:0}55%,100%{transform:scale(1);opacity:1}}
+ .pl{animation:pl 9s ease-in-out infinite}@keyframes pl{0%,60%{opacity:0}72%,100%{opacity:1}}</style>
+ <ellipse class="neb" cx="170" cy="80" rx="140" ry="60" fill="#5b3fd6"/>
+ <g class="spin" style="transform-origin:170px 80px"><circle cx="110" cy="60" r="3" fill="#a99bff"/><circle cx="230" cy="96" r="3" fill="#a99bff"/><circle cx="200" cy="50" r="2" fill="#a99bff"/></g>
+ <circle class="bornsun" cx="170" cy="80" r="16" fill="#ffc83d"/>
+ <g class="pl"><circle cx="196" cy="80" r="3" fill="#b7a58a"/><circle cx="210" cy="80" r="4" fill="#e0a45a"/><circle cx="226" cy="80" r="4" fill="#2a6fb0"/><circle cx="240" cy="80" r="3" fill="#c2412d"/>
+  <circle cx="270" cy="80" r="10" fill="#d4a373"/><circle cx="300" cy="80" r="8" fill="#e9c98a"/><circle cx="320" cy="80" r="6" fill="#6fd3e0"/><circle cx="334" cy="80" r="6" fill="#4a6fe0"/>
+  <text class="sm" x="196" y="104">rocky inside</text><text class="sm" x="270" y="104">gas giants outside</text></g>
+ <text class="sm" x="8" y="152">nebula spins, flattens → Sun in the middle → planets in the disc</text>
+</svg>
+<div class="two">
+ <div><b>Planets in order</b>My Very Excellent Mother Just Served Us Nachos. <b>Jupiter</b> is biggest, with the <b>Great Red Spot</b> (a storm bigger than Earth).</div>
+ <div><b>Meteor words</b><b>Meteoroid</b> = rock in space. <b>Meteor</b> = the streak of light. <b>Meteorite</b> = the piece that lands.</div>
+</div>
+<div class="rule">The Sun holds about <b>99.8%</b> of the Solar System's mass. 1 <b>AU</b> = Earth to Sun, about 150 million km. A <b>light year</b> is a <b>distance</b>.</div>
+</div>
+
+<div class="card">
+<p class="k">4 · Life of a star</p>
+<h2>Mass decides how it ends</h2>
+<div class="tabs" data-for="life">
+ <button data-v="sun" aria-selected="true" data-say="<b>Sun-like star</b> (1–10 solar masses, about 10 billion years): red giant → <b>planetary nebula</b> (a puffed-off shell, nothing to do with planets) → <b>white dwarf</b>, about the size of <b>Earth</b>.">Like the Sun</button>
+ <button data-v="ns" data-say="<b>Massive star</b> (10–20 solar masses): red supergiant → <b>supernova</b> (makes gold and silver and scatters them) → <b>neutron star</b>, only about <b>20 km</b> across but more mass than the Sun.">Massive</button>
+ <button data-v="bh" data-say="<b>Very massive star</b> (over 20 solar masses): red supergiant → supernova → <b>black hole</b>. Not even light escapes past the <b>event horizon</b>.">Huge</button>
+</div>
+<svg id="life" viewBox="0 0 340 196" role="img" aria-label="Life cycle of a star">
+ <style>#life .A,#life .B,#life .C{display:none}#life[data-v="sun"] .A,#life[data-v="ns"] .B,#life[data-v="bh"] .C{display:inline}
+ #life .st{animation:lpin .5s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes lpin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+ #life text{text-anchor:middle}</style>
+ <circle cx="50" cy="44" r="22" fill="#5b3fd6" opacity=".7"/><text class="sm" x="50" y="82">nebula</text>
+ <circle cx="150" cy="44" r="10" fill="#ff8a65"/><text class="sm" x="150" y="82">protostar</text>
+ <circle cx="260" cy="44" r="14" fill="#ffd54a"/><text class="sm" x="260" y="82">main sequence</text><text class="sm" x="260" y="95">fusion: H → He</text>
+ <path d="M74 44 H138 M162 44 H244" stroke="#5b6472" stroke-width="2"/>
+ <path d="M276 44 Q320 44 320 100 Q320 110 60 110 V116" stroke="#5b6472" stroke-width="2" fill="none"/>
+ <path d="M90 146 H150 M200 146 H262" stroke="#5b6472" stroke-width="2"/>
+ <g class="A"><circle class="st" cx="60" cy="146" r="24" fill="#e0503a" style="animation-delay:.1s"/><text class="sm" x="60" y="188">red giant</text>
+  <circle class="st" cx="175" cy="146" r="20" fill="none" stroke="#6fd3e0" stroke-width="3" style="animation-delay:.6s"/><circle class="st" cx="175" cy="146" r="4" fill="#fff" style="animation-delay:.6s"/><text class="sm" x="175" y="188">planetary nebula</text>
+  <circle class="st" cx="290" cy="146" r="5" fill="#fff" style="animation-delay:1.1s;filter:drop-shadow(0 0 4px #fff)"/><text class="sm" x="290" y="176">white dwarf</text><text class="sm" x="290" y="189">≈ Earth-sized</text></g>
+ <g class="B"><circle class="st" cx="60" cy="146" r="28" fill="#c2412d" style="animation-delay:.1s"/><text class="sm" x="60" y="188">red supergiant</text>
+  <path class="st" d="M175 126 l6 14 l14 -6 l-8 13 l14 6 l-15 3 l3 15 l-12 -9 l-10 11 l0 -15 l-15 -2 l13 -8 l-6 -14 l14 5z" fill="#ffd54a" style="animation-delay:.6s"/><text class="sm" x="175" y="188">supernova: makes gold</text>
+  <circle class="st" cx="290" cy="146" r="4" fill="#a99bff" style="animation-delay:1.1s;filter:drop-shadow(0 0 5px #a99bff)"/><text class="sm" x="290" y="176">neutron star</text><text class="sm" x="290" y="189">≈ 20 km across</text></g>
+ <g class="C"><circle class="st" cx="60" cy="146" r="30" fill="#c2412d" style="animation-delay:.1s"/><text class="sm" x="60" y="188">red supergiant</text>
+  <path class="st" d="M175 126 l6 14 l14 -6 l-8 13 l14 6 l-15 3 l3 15 l-12 -9 l-10 11 l0 -15 l-15 -2 l13 -8 l-6 -14 l14 5z" fill="#ffd54a" style="animation-delay:.6s"/><text class="sm" x="175" y="188">supernova</text>
+  <circle class="st" cx="290" cy="146" r="12" fill="#000" stroke="#ff8a65" stroke-width="2" style="animation-delay:1.1s"/><text class="sm" x="290" y="188">black hole</text></g>
+</svg>
+<p class="say" id="life-say"></p>
+<div class="rule">Star colour = temperature: <b style="color:#6fb8ff">blue</b> hottest → white → yellow (the Sun) → orange → <b style="color:#e0503a">red</b> coolest. Opposite of tap colours. Big stars burn fast and die young.</div>
+</div>
+
+<div class="card">
+<p class="k">5 · The universe</p>
+<h2>Expanding since the Big Bang</h2>
+<svg viewBox="0 0 340 180" role="img" aria-label="Galaxies move apart on an expanding balloon; most of the universe is dark energy and dark matter">
+ <g transform="translate(86 86)"><circle r="40" fill="#3a2a6a" stroke="#a99bff"><animate attributeName="r" values="30;60;30" dur="6s" repeatCount="indefinite"/></circle>
+  <g fill="#ffd54a"><circle r="3"><animateTransform attributeName="transform" type="translate" values="-12 -10;-26 -22;-12 -10" dur="6s" repeatCount="indefinite"/></circle>
+  <circle r="3"><animateTransform attributeName="transform" type="translate" values="14 -6;30 -14;14 -6" dur="6s" repeatCount="indefinite"/></circle>
+  <circle r="3"><animateTransform attributeName="transform" type="translate" values="2 16;4 36;2 16" dur="6s" repeatCount="indefinite"/></circle>
+  <circle r="3"><animateTransform attributeName="transform" type="translate" values="-16 10;-34 22;-16 10" dur="6s" repeatCount="indefinite"/></circle></g></g>
+ <text class="sm" x="30" y="166">space itself stretches</text>
+ <g transform="translate(250 80)">
+  <circle r="46" fill="none" stroke="#3a414d" stroke-width="22"/>
+  <circle r="46" fill="none" stroke="#5b3fd6" stroke-width="22" stroke-dasharray="196.5 289" transform="rotate(-90)"/>
+  <circle r="46" fill="none" stroke="#8a96a8" stroke-width="22" stroke-dasharray="78 289" stroke-dashoffset="-196.5" transform="rotate(-90)"/>
+  <circle r="46" fill="none" stroke="#ffd54a" stroke-width="22" stroke-dasharray="14.5 289" stroke-dashoffset="-274.5" transform="rotate(-90)" class="blink"/>
+ </g>
+ <text class="sm" x="196" y="150" style="fill:#a99bff">dark energy ~68%</text><text class="sm" x="196" y="163">dark matter ~27%</text><text class="sm" x="196" y="176" style="fill:#ffd54a">normal matter ~5%</text>
+</svg>
+<div class="rule">The <b>Big Bang</b>: 13.8 billion years ago from a hot, dense point. Two pieces of evidence: the <b>red shift</b> of galaxies (moving apart) and the <b>cosmic microwave background</b> (leftover heat from every direction).</div>
+<p>Everything we can see (stars, planets, gas, dust) is only about <b>5%</b>. Our Milky Way: over 200 billion stars, about 100 000 light years across.</p>
+</div>
+
+<h2 class="sec">Quick checks</h2>
+<p class="lede">Six questions. Tap an answer. Nothing is sent anywhere.</p>
+<div id="checks"></div>
+<p class="score" id="score"></p>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="sci-space/";
+/* [question, options, answer, why] */
+const QS=[
+ ["What happens to a Sun-like star after the main sequence?",["Red giant → planetary nebula → white dwarf","Red supergiant → supernova → black hole","Red supergiant → supernova → neutron star","Protostar → nebula → red dwarf star"],"Red giant → planetary nebula → white dwarf","The gentle ending. Only massive stars blow up as supernovas."],
+ ["A neutron star is about…",["20 km across, with more mass than the Sun","The size of Earth, hot but dim","The size of Jupiter, and very bright","As wide as the Sun, but very light"],"20 km across, with more mass than the Sun","City-sized. The Earth-sized one is the white dwarf."],
+ ["About how long ago did the Solar System form?",["4.6 billion years ago","13.8 billion years ago","4.6 million years ago","10 billion years ago"],"4.6 billion years ago","13.8 billion is the whole universe (the Big Bang)."],
+ ["The streak of light when a rock burns up in the atmosphere is a…",["Meteor","Meteoroid","Meteorite","Comet"],"Meteor","Meteoroid in space, meteor in the sky, meteorite on the ground."],
+ ["About how much of the universe is normal matter (stars, planets, gas, dust)?",["About 5%","About 27%","About 68%","About 99.8%"],"About 5%","Dark matter ~27%, dark energy ~68%. 99.8% is the Sun's share of the Solar System."],
+ ["A lunar eclipse can only happen at a…",["Full moon, with Earth in the middle","New moon, with the Moon in the middle","First quarter, with the Sun in the middle","Waxing crescent, with Earth in the middle"],"Full moon, with Earth in the middle","Earth's shadow falls on the full Moon. A solar eclipse is at a new moon."]
+];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let right=0,done=0;
+$("checks").innerHTML=QS.map(([q,opts],i)=>`<div class="q" data-i="${i}"><p class="s">${i+1}. ${esc(q)}</p><div class="opts">${shuffle(opts).map(o=>`<button>${esc(o)}</button>`).join("")}</div></div>`).join("");
+document.querySelectorAll(".q").forEach(box=>{const [, ,ans,why]=QS[box.dataset.i];
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;done++;
+    const ok=b.textContent===ans;if(ok)right++;b.classList.add(ok?"right":"wrong");
+    if(!ok)[...box.querySelectorAll("button")].find(x=>x.textContent===ans).classList.add("right");
+    box.insertAdjacentHTML("beforeend",`<p class="why">${ok?"Yes. ":"Not quite. "}${esc(why)}</p>`);
+    if(done===QS.length){markDone();$("score").textContent=`${right} of ${QS.length} right.`+(right===QS.length?" Nice work.":" Look at that picture once more.")}})});
+/* Today's list ticks this page off once every check is answered (this device only; not on a parent's device or in parent mode). */
+function markDone(){try{if(localStorage.getItem("parent.key"))return;
+  for(const g of ["biologySwipe","chemSwipe","electricitySwipe","spaceSwipe"])if(Number(localStorage.getItem(g+".parentUntil")||0)>Date.now())return;
+  const d=JSON.parse(localStorage.getItem("diagrams.v1")||"{}");d[KEY]=Date.now();d[KEY+"score"]=right+" of "+QS.length;localStorage.setItem("diagrams.v1",JSON.stringify(d))}catch(e){}}
+try{if(sessionStorage.getItem("fromToday")){const b=document.querySelector("a.back");b.href="/science-games/today/";b.textContent="← Back to Today's Science"}}catch(e){}
+/* tab pictures: <div class="tabs" data-for="X"> buttons with data-v; the svg #X gets data-v, the .say#X-say gets the button's data-say */
+document.querySelectorAll(".tabs").forEach(t=>{const bs=[...t.querySelectorAll("button")];
+  const pick=b=>{bs.forEach(x=>x.setAttribute("aria-selected",x===b));const f=t.dataset.for;$(f).dataset.v=b.dataset.v;const s=$(f+"-say");if(s)s.innerHTML=b.dataset.say||"";if(window.onTab)onTab(f,b.dataset.v)};
+  bs.forEach(b=>b.onclick=()=>pick(b));pick(bs.find(b=>b.getAttribute("aria-selected")==="true")||bs[0])});
+/* eight Moon phases, lit on the right while waxing (Northern Hemisphere) */
+{const g=$("phases"),NS="http://www.w3.org/2000/svg";
+ const names=["new","waxing crescent","first quarter","waxing gibbous","full","waning gibbous","third quarter","waning crescent"];
+ names.forEach((n,i)=>{const cx=24+i*41,cy=60,r=16,f=i/8;           /* f: 0 new → .5 full → 1 new */
+  const lit=(1-Math.cos(2*Math.PI*f))/2, k=r*(1-2*lit), right=f<.5;  /* terminator ellipse half-width */
+  const sx=right?1:0, ell=Math.abs(k), sweep2=(k>0)===right?0:1;
+  const d=lit<.02?"":lit>.98?`M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx} ${cy+r}A${r} ${r} 0 1 1 ${cx} ${cy-r}Z`
+    :`M${cx} ${cy-r}A${r} ${r} 0 0 ${sx} ${cx} ${cy+r}A${ell} ${r} 0 0 ${sweep2} ${cx} ${cy-r}Z`;
+  g.insertAdjacentHTML("beforeend",`<g style="opacity:0;animation:phin .4s ease-out ${i*.35}s forwards"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a2f3a" stroke="#4a5160"/>${d?`<path d="${d}" fill="#e9edf3"/>`:""}<text class="sm" x="${i===7?336:cx}" y="${cy+30+(i%2)*13}" text-anchor="${i===7?"end":"middle"}">${n}</text></g>`)});
+ g.insertAdjacentHTML("afterbegin",`<style>@keyframes phin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}</style><text class="sm" x="6" y="22" style="fill:#ffc83d">☀ Sun's light comes from the right →</text>`);
+ g.insertAdjacentHTML("beforeend",`<text class="sm" x="6" y="152">29.5 days from new moon to new moon</text>`)}
+</script>
+</body>
+</html>
