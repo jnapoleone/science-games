@@ -71,6 +71,13 @@ svg .big{font:700 15px var(--display)}
 .opts button.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
 .why{margin:8px 0 0!important;color:var(--dim);font-size:14px}
 .score{color:var(--good);font-weight:600;font-size:17px}
+/* the questions stay locked until every picture card has been looked at */
+.gate{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;font-weight:600;color:var(--dim)}
+.gate i{flex:0 0 72px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.gate i b{position:absolute;inset:0 auto 0 0;background:var(--accent);transition:width .5s linear}
+.gate.ok{color:var(--good)}.gate.ok i{display:none}
+.lock{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:14px;color:var(--dim)}
+.lock b{color:var(--text)}
 @media (prefers-reduced-motion:reduce){.pop,.spin,.bob,.blink{animation:none;opacity:1}}
 </style>
 <script>try{const t=localStorage.getItem("scienceTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -80,7 +87,7 @@ svg .big{font:700 15px var(--display)}
 <a class="back" href="/science-games/">← Science</a>
 <p class="eyebrow">Chemistry · Unit 1</p>
 <h1>Chemistry in pictures</h1>
-<p class="lede">Six pictures, about 8 minutes. Watch the particles and electrons move, tap the buttons, then answer 6 quick questions at the bottom.</p>
+<p class="lede">Six pictures, about 8 minutes. Look at each picture and tap every button. When every picture has a ✓, the 6 questions at the bottom open.</p>
 
 <div class="card">
 <p class="k">1 · Particle theory</p>
@@ -199,9 +206,9 @@ svg .big{font:700 15px var(--display)}
 <div class="rule">Rutherford's <b>gold foil</b> experiment showed a tiny, dense, positive nucleus: the atom is mostly <b>empty space</b>.</div>
 </div>
 
-<h2 class="sec">Quick checks</h2>
-<p class="lede">Six questions. Tap an answer. Nothing is sent anywhere.</p>
-<div id="checks"></div>
+<h2 class="sec" id="qs">Quick checks</h2>
+<div id="lock" class="lock"></div>
+<div id="checks" hidden></div>
 <p class="score" id="score"></p>
 </div>
 <script>
@@ -246,6 +253,7 @@ window.StudyManifest={subject:"Science",app:"watch",title:document.title.replace
   decks:[{id:PAGE,name:"6 quick checks",checks:QS.length,quiz:true,qids:QS.map((_,i)=>PAGE+"-"+(i+1))}],
   items:Object.fromEntries(QS.map((q,i)=>[PAGE+"-"+(i+1),q[0]]))};
 let right=0,done=0;
+function renderChecks(){
 $("checks").innerHTML=QS.map(([q,opts],i)=>`<div class="q" data-i="${i}"><p class="s">${i+1}. ${esc(q)}</p><div class="opts">${shuffle(opts).map(o=>`<button>${esc(o)}</button>`).join("")}</div></div>`).join("");
 document.querySelectorAll(".q").forEach(box=>{const [, ,ans,why]=QS[box.dataset.i];
   box.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;done++;
@@ -253,7 +261,35 @@ document.querySelectorAll(".q").forEach(box=>{const [, ,ans,why]=QS[box.dataset.
     SYNC.log("answer",PAGE+"-"+(+box.dataset.i+1),ok?"right":"wrong","first");
     if(!ok)[...box.querySelectorAll("button")].find(x=>x.textContent===ans).classList.add("right");
     box.insertAdjacentHTML("beforeend",`<p class="why">${ok?"Yes. ":"Not quite. "}${esc(why)}</p>`);
-    if(done===QS.length){markDone();SYNC.log("finish",PAGE,"",right+"of"+QS.length);$("score").textContent=`${right} of ${QS.length} right.`+(right===QS.length?" Nice work.":" Look at that picture once more.")}})});
+    if(done===QS.length){markDone();SYNC.log("finish",PAGE,"",right+"of"+QS.length);$("score").textContent=`${right} of ${QS.length} right.`+(right===QS.length?" Nice work.":" Look at that picture once more.")}})})}
+/* Picture gate: each card counts as watched once it has been on screen (most of it, page in front) for NEED ms
+   and, if it has buttons, every button has been tapped. Then the questions appear. Kept in sessionStorage so a
+   reload in the same tab doesn't start over. A parent's device skips the gate. The sheet gets "unlock" with the
+   seconds from opening the page to unlocking. */
+const NEED=15000,CARDS=[...document.querySelectorAll(".wrap > .card")],GK="watchSeen."+PAGE,T0=Date.now();
+let G={};try{G=JSON.parse(sessionStorage.getItem(GK))||{}}catch(e){}
+const gs=i=>G[i]||(G[i]={ms:0,tabs:[]});
+const tabsOf=c=>[...c.querySelectorAll(".tabs button")].map(b=>b.dataset.v);
+const cardDone=i=>{const g=gs(i),t=tabsOf(CARDS[i]);return g.ms>=NEED&&t.every(v=>g.tabs.includes(v))};
+let unlocked=false;
+function paint(){
+  CARDS.forEach((c,i)=>{const g=gs(i),t=tabsOf(c),el=c.querySelector(".gate"),left=t.filter(v=>!g.tabs.includes(v)).length;
+    if(cardDone(i)){el.className="gate ok";el.querySelector("span").textContent="✓ Watched";return}
+    el.className="gate";el.querySelector("b").style.width=Math.min(100,g.ms/NEED*100)+"%";
+    el.querySelector("span").textContent=g.ms<NEED?"Keep looking at this picture…":`Now tap the other button${left>1?"s":""} too (${left} left)`});
+  const n=CARDS.filter((_,i)=>cardDone(i)).length;
+  if(!unlocked&&(n===CARDS.length||isParent())){unlocked=true;$("lock").remove();$("checks").hidden=false;renderChecks();
+    if(!isParent())SYNC.log("unlock",PAGE,"",Math.round((Date.now()-T0)/1000)+"s")}
+  else if(!unlocked)$("lock").innerHTML=`🔒 <b>The questions open when every picture above has a ✓.</b> Done: ${n} of ${CARDS.length}. Look at each one, and tap every button.`;
+  try{sessionStorage.setItem(GK,JSON.stringify(G))}catch(e){}}
+CARDS.forEach((c,i)=>{c.insertAdjacentHTML("beforeend",`<div class="gate"><i><b></b></i><span></span></div>`);
+  const sel=c.querySelector('.tabs button[aria-selected="true"]')||c.querySelector(".tabs button");if(sel&&!gs(i).tabs.includes(sel.dataset.v))gs(i).tabs.push(sel.dataset.v);
+  c.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{const g=gs(i);if(!g.tabs.includes(b.dataset.v))g.tabs.push(b.dataset.v);paint()}))});
+const vis=new Map();
+const io=new IntersectionObserver(es=>es.forEach(e=>{const h=Math.min(e.boundingClientRect.height,innerHeight);vis.set(e.target,e.isIntersecting&&e.intersectionRect.height>=.6*h)}),{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
+CARDS.forEach(c=>io.observe(c));
+setInterval(()=>{if(document.hidden||unlocked)return;let ch=false;CARDS.forEach((c,i)=>{if(vis.get(c)&&gs(i).ms<NEED){gs(i).ms+=500;ch=true}});if(ch)paint()},500);
+paint();
 /* Today's list ticks this page off once every check is answered (this device only; not on a parent's device or in parent mode). */
 function isParent(){try{if(localStorage.getItem("parent.key")||localStorage.getItem("scienceParent.key"))return true;
   for(const g of ["biologySwipe","chemSwipe","electricitySwipe","spaceSwipe"])if(Number(localStorage.getItem(g+".parentUntil")||0)>Date.now())return true}catch(e){return true}return false}
