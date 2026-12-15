@@ -11,7 +11,10 @@
 <style>
 /* Chemistry Watch page (Unit 1).
    A Watch page: animated pictures of the unit's key ideas, then 6 quick checks. Facts follow the unit's Swipe deck.
-   Saves nothing but diagrams.v1["sci-chemistry/"] (and its score) once every check is answered, so Today's Science list ticks it off. */
+   Once every check is answered it saves diagrams.v1["sci-chemistry/"] (and its score) so Today's Science list ticks it off.
+   It also reports to the Science progress sheet like the games do (app "watch"): open, each answer (right/wrong), and
+   finish "Nof6". Only the shared random device id, item ids, right/wrong and times are sent. Nothing is sent or saved
+   on a parent's device (parent.key) or while any Science game's parent mode is on. */
 :root{--bg:#f6f7f9;--grid:#e4e7ec;--card:#fff;--card2:#f1f3f6;--line:#d9dde4;--text:#14171f;--dim:#5b6472;--faint:#7a8390;
   --accent:#c94a24;--good:#1f9d5b;--bad:#d93a2b;--good-bg:#dcf5e7;--bad-bg:#fde3df;
   --display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -216,17 +219,45 @@ const QS=[
 ];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Science progress sheet: same endpoint, device id and queue as the Science games. */
+const SYNC_URL="https://script.google.com/macros/s/AKfycbyfIdk8HRTSDfdA7hsgoI2300RxOVMcJEwDwO5XCWy9UzwEuO-qoDtfjjCl3mnFQDtc5A/exec";
+const PAGE=KEY.replace("/","");   /* item id for the sheet: "sci-biology" (no slash allowed there) */
+const SYNC={
+  dev:(()=>{try{let d=localStorage.getItem("scienceDevice");if(!d){d=[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem("scienceDevice",d)}return d}catch(e){return "nostorage000"}})(),
+  n:0,t:null,
+  q(){try{return JSON.parse(localStorage.getItem("scienceSyncQueue"))||[]}catch(e){return[]}},
+  setq(a){try{localStorage.setItem("scienceSyncQueue",JSON.stringify(a.slice(-2000)))}catch(e){}},
+  log(kind,item,result,value){
+    if(!SYNC_URL||isParent())return;
+    const a=this.q();a.push({at:new Date().toISOString(),device:this.dev,app:"watch",kind,item:item||"",result:result||"",value:value==null?"":String(value),event_id:this.dev+"-"+Date.now().toString(36)+"-w"+(this.n++)});
+    this.setq(a);clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),1500)},
+  flush(){
+    if(!SYNC_URL||this.busy||isParent())return;const a=this.q();if(!a.length)return;
+    const batch=a.slice(0,200);this.busy=true;
+    fetch(SYNC_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({events:batch}),keepalive:true})
+      .then(()=>{const ids=new Set(batch.map(e=>e.event_id));this.setq(this.q().filter(e=>!ids.has(e.event_id)));try{localStorage.setItem("scienceSyncLast",Date.now())}catch(e){}})
+      .catch(()=>{}).finally(()=>{this.busy=false})}
+};
+if(isParent()){try{localStorage.removeItem("scienceSyncQueue")}catch(e){}}
+SYNC.log("open",PAGE);SYNC.flush();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)SYNC.flush()});
+/* For the combined parents page (geography-games/parents/), same shape as the games' manifests. */
+window.StudyManifest={subject:"Science",app:"watch",title:document.title.replace(/^Science: /,"Watch: "),
+  decks:[{id:PAGE,name:"6 quick checks",checks:QS.length,quiz:true,qids:QS.map((_,i)=>PAGE+"-"+(i+1))}],
+  items:Object.fromEntries(QS.map((q,i)=>[PAGE+"-"+(i+1),q[0]]))};
 let right=0,done=0;
 $("checks").innerHTML=QS.map(([q,opts],i)=>`<div class="q" data-i="${i}"><p class="s">${i+1}. ${esc(q)}</p><div class="opts">${shuffle(opts).map(o=>`<button>${esc(o)}</button>`).join("")}</div></div>`).join("");
 document.querySelectorAll(".q").forEach(box=>{const [, ,ans,why]=QS[box.dataset.i];
   box.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;done++;
     const ok=b.textContent===ans;if(ok)right++;b.classList.add(ok?"right":"wrong");
+    SYNC.log("answer",PAGE+"-"+(+box.dataset.i+1),ok?"right":"wrong","first");
     if(!ok)[...box.querySelectorAll("button")].find(x=>x.textContent===ans).classList.add("right");
     box.insertAdjacentHTML("beforeend",`<p class="why">${ok?"Yes. ":"Not quite. "}${esc(why)}</p>`);
-    if(done===QS.length){markDone();$("score").textContent=`${right} of ${QS.length} right.`+(right===QS.length?" Nice work.":" Look at that picture once more.")}})});
+    if(done===QS.length){markDone();SYNC.log("finish",PAGE,"",right+"of"+QS.length);$("score").textContent=`${right} of ${QS.length} right.`+(right===QS.length?" Nice work.":" Look at that picture once more.")}})});
 /* Today's list ticks this page off once every check is answered (this device only; not on a parent's device or in parent mode). */
-function markDone(){try{if(localStorage.getItem("parent.key"))return;
-  for(const g of ["biologySwipe","chemSwipe","electricitySwipe","spaceSwipe"])if(Number(localStorage.getItem(g+".parentUntil")||0)>Date.now())return;
+function isParent(){try{if(localStorage.getItem("parent.key")||localStorage.getItem("scienceParent.key"))return true;
+  for(const g of ["biologySwipe","chemSwipe","electricitySwipe","spaceSwipe"])if(Number(localStorage.getItem(g+".parentUntil")||0)>Date.now())return true}catch(e){return true}return false}
+function markDone(){try{if(isParent())return;
   const d=JSON.parse(localStorage.getItem("diagrams.v1")||"{}");d[KEY]=Date.now();d[KEY+"score"]=right+" of "+QS.length;localStorage.setItem("diagrams.v1",JSON.stringify(d))}catch(e){}}
 try{if(sessionStorage.getItem("fromToday")){const b=document.querySelector("a.back");b.href="/science-games/today/";b.textContent="← Back to Today's Science"}}catch(e){}
 /* tab pictures: <div class="tabs" data-for="X"> buttons with data-v; the svg #X gets data-v, the .say#X-say gets the button's data-say */
