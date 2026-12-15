@@ -266,7 +266,7 @@ document.querySelectorAll(".q").forEach(box=>{const [, ,ans,why]=QS[box.dataset.
    and, if it has buttons, every button has been tapped. Then the questions appear. Kept in sessionStorage so a
    reload in the same tab doesn't start over. A parent's device skips the gate. The sheet gets "unlock" with the
    seconds from opening the page to unlocking. */
-const NEED=15000,CARDS=[...document.querySelectorAll(".wrap > .card")],GK="watchSeen."+PAGE,T0=Date.now();
+const NEED=15000,CARDS=[...document.querySelectorAll(".wrap > .card")],GK="watchSeen."+PAGE+"."+new Date().toLocaleDateString("en-CA",{timeZone:"America/Toronto"}),T0=Date.now();
 let G={};try{G=JSON.parse(sessionStorage.getItem(GK))||{}}catch(e){}
 const gs=i=>G[i]||(G[i]={ms:0,tabs:[]});
 const tabsOf=c=>[...c.querySelectorAll(".tabs button")].map(b=>b.dataset.v);
