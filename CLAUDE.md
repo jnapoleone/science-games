@@ -90,3 +90,7 @@ The live site deploys from `main`. The parent has given standing permission: aft
 ## Today's Science (exam week)
 
 `today/index.html` is the exam-week checklist for this subject only. The same file lives in geography-games/today/ and the other subject repo, differing only in `SUBJECT`; keep the copies identical otherwise. See geography-games' CLAUDE.md. The day-by-day exam plan on this site is hidden in favour of it.
+
+## Teacher's sample exam (`diagrams/sci-sample/`)
+
+The teacher's "SNC1W Sample Exam Questions": the multiple-choice questions as written, then the written ones turned into checks (drawing questions show a model drawing after he draws his own on paper). One unit per hash: `#chem`, `#bio`, `#elec`, `#space`. Answers persist in localStorage `sciSample.v1`; finishing a unit saves `diagrams.v1["sci-sample/#<unit>"]` and its score, so Today's steps use deck `sci-sample/#<unit>`. Sheet app `sample`, items `sci-sample-<unit>-<n>` (positional: append only). Nothing saved or sent on a parent's device.
