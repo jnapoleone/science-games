@@ -153,6 +153,12 @@ h2{font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,38px);lin
 .opt{border-width:1.5px}
 body.pm .sheet .p{padding-bottom:80px}
 #pmbadge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:9999;background:#ffd84a;color:#14161b;border:0;border-radius:999px;padding:8px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap}
+
+/* Pictures on lesson cards (VIZ): drawn on a dark panel so they read the same in light and dark mode. SMIL animations only. */
+.viz{display:block;width:100%;height:auto;border-radius:14px;background:#11161f;margin:12px 0 8px;flex:none}
+.viz text{font:600 12px Inter,system-ui,sans-serif;fill:#e9edf3}
+.viz .sm{font-size:10px;font-weight:500;fill:#b7c0cc}
+.viz .big{font:700 16px 'Space Grotesk',system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -685,12 +691,70 @@ const byId=id=>STAGES.find(s=>s.id===id);
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
+/* Pictures for lesson cards: animated SVG shown on the explanation cards named by viz. */
+const VIZ={
+  ohmA:`<svg class="viz" viewBox="0 0 340 170" role="img" aria-label="Ohm's law triangle: cover the letter you want">
+<path d="M80 14 L150 146 H10 Z" fill="#2b2612" stroke="#ffc83d" stroke-width="3"/>
+<path d="M36 98 H124 M80 98 V146" stroke="#ffc83d" stroke-width="2"/>
+<text x="69" y="84" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px;fill:#ffc83d">V</text>
+<text x="42" y="134" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px">I</text><text x="96" y="134" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px">R</text>
+<circle r="21" fill="#11161f" fill-opacity=".8" stroke="#56e39f" stroke-width="3" stroke-dasharray="5 4">
+ <animateTransform attributeName="transform" type="translate" values="80 74;47 124;103 124" keyTimes="0;.3333;.6667" dur="9s" calcMode="discrete" repeatCount="indefinite"/></circle>
+<g style="font-family:'Space Grotesk',sans-serif;font-weight:700">
+ <g><animate attributeName="opacity" values="1;0;0" keyTimes="0.0000;0.3333;0.6667" dur="9s" calcMode="discrete" repeatCount="indefinite"/><text x="172" y="46" style="fill:#b7c0cc;font-size:13px">Want V? Cover V:</text><text x="172" y="78" style="font-size:24px;fill:#56e39f">V = I × R</text><text class="sm" x="172" y="104">I and R side by side = multiply</text><text x="172" y="134" style="font-size:14px">2 A × 6 Ω = 12 V</text></g>
+ <g><animate attributeName="opacity" values="0;1;0" keyTimes="0.0000;0.3333;0.6667" dur="9s" calcMode="discrete" repeatCount="indefinite"/><text x="172" y="46" style="fill:#b7c0cc;font-size:13px">Want I? Cover I:</text><text x="172" y="78" style="font-size:24px;fill:#56e39f">I = V ÷ R</text><text class="sm" x="172" y="104">V over R = divide</text><text x="172" y="134" style="font-size:14px">120 V ÷ 48 Ω = 2.5 A</text></g>
+ <g><animate attributeName="opacity" values="0;0;1" keyTimes="0.0000;0.3333;0.6667" dur="9s" calcMode="discrete" repeatCount="indefinite"/><text x="172" y="46" style="fill:#b7c0cc;font-size:13px">Want R? Cover R:</text><text x="172" y="78" style="font-size:24px;fill:#56e39f">R = V ÷ I</text><text class="sm" x="172" y="104">V over I = divide</text><text x="172" y="134" style="font-size:14px">9 V ÷ 3 A = 3 Ω</text></g>
+</g>
+<text class="sm" x="10" y="164">volts · amps · ohms</text>
+</svg>`,
+  ohmB:`<svg class="viz" viewBox="0 0 340 180" role="img" aria-label="Voltage against current: the steeper line has the higher resistance">
+<path d="M40 150 H330 M40 150 V12" stroke="#6b7280" stroke-width="2"/>
+<text class="sm" x="270" y="170">current I (A)</text><text class="sm" x="44" y="14">voltage V</text>
+<path d="M40 150 L170 20" stroke="#ff8a65" stroke-width="4" stroke-dasharray="190" stroke-dashoffset="190"><animate attributeName="stroke-dashoffset" values="190;0;0" keyTimes="0;.3;1" dur="7s" repeatCount="indefinite"/></path>
+<path d="M40 150 L320 80" stroke="#6fb8ff" stroke-width="4" stroke-dasharray="290" stroke-dashoffset="290"><animate attributeName="stroke-dashoffset" values="290;290;0;0" keyTimes="0;.3;.6;1" dur="7s" repeatCount="indefinite"/></path>
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.3;0.330;1" dur="7s" repeatCount="indefinite"/><text x="178" y="28" style="fill:#ff8a65">(b) steep = HIGH R</text></g>
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.6;0.630;1" dur="7s" repeatCount="indefinite"/><text x="210" y="72" style="fill:#6fb8ff">(a) flat = low R</text></g>
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.72;0.750;1" dur="7s" repeatCount="indefinite"/><path d="M90 100 H130 V60" stroke="#ffd54a" stroke-width="2" stroke-dasharray="4 3" fill="none"/><text class="sm" x="96" y="114" style="fill:#ffd54a">run</text><text class="sm" x="134" y="84" style="fill:#ffd54a">rise</text>
+ <text x="190" y="128" style="fill:#ffd54a">slope = rise ÷ run = V ÷ I = R</text></g>
+</svg>`,
+  resistanceA:`<svg class="viz" viewBox="0 0 340 200" role="img" aria-label="Thick short wires have low resistance; thin long wires have high resistance; series resistors add">
+<rect x="14" y="18" width="150" height="20" rx="4" fill="#b87333"/><circle r="3.5" fill="#6fb8ff"><animateMotion dur="1.6s" begin="0.00s" repeatCount="indefinite" path="M18 28 H160"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="1.6s" begin="-0.32s" repeatCount="indefinite" path="M18 28 H160"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="1.6s" begin="-0.64s" repeatCount="indefinite" path="M18 28 H160"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="1.6s" begin="-0.96s" repeatCount="indefinite" path="M18 28 H160"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="1.6s" begin="-1.28s" repeatCount="indefinite" path="M18 28 H160"/></circle>
+<text class="sm" x="14" y="54">thick, short: LOW R</text>
+<path d="M180 28 h20 l6 -10 l10 20 l10 -20 l10 20 l10 -20 l10 20 l10 -20 l10 20 l6 -10 h24" stroke="#b87333" stroke-width="3" fill="none"/><circle r="3.5" fill="#6fb8ff"><animateMotion dur="6s" begin="0.00s" repeatCount="indefinite" path="M180 28 h20 l6 -10 l10 20 l10 -20 l10 20 l10 -20 l10 20 l10 -20 l10 20 l6 -10 h24"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="6s" begin="-2.00s" repeatCount="indefinite" path="M180 28 h20 l6 -10 l10 20 l10 -20 l10 20 l10 -20 l10 20 l10 -20 l10 20 l6 -10 h24"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="6s" begin="-4.00s" repeatCount="indefinite" path="M180 28 h20 l6 -10 l10 20 l10 -20 l10 20 l10 -20 l10 20 l10 -20 l10 20 l6 -10 h24"/></circle>
+<text class="sm" x="180" y="54">thin, long, hot: HIGH R</text>
+<path d="M10 72 H330" stroke="#2a3038"/>
+<text x="14" y="92" style="fill:#ffc83d">Series: one path, just ADD</text>
+<path d="M14 130 H330" stroke="#8a96a8" stroke-width="3"/>
+<g style="font-family:'Space Grotesk',sans-serif;font-weight:700"><rect x="50" y="116" width="48" height="28" rx="5" fill="#3a414d" stroke="#ffc83d"/><text x="62" y="135">2 Ω</text>
+<rect x="146" y="116" width="48" height="28" rx="5" fill="#3a414d" stroke="#ffc83d"/><text x="158" y="135">3 Ω</text>
+<rect x="242" y="116" width="48" height="28" rx="5" fill="#3a414d" stroke="#ffc83d"/><text x="254" y="135">5 Ω</text></g>
+<circle r="3.5" fill="#6fb8ff"><animateMotion dur="4s" begin="0.00s" repeatCount="indefinite" path="M14 130 H330"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="4s" begin="-1.00s" repeatCount="indefinite" path="M14 130 H330"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="4s" begin="-2.00s" repeatCount="indefinite" path="M14 130 H330"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="4s" begin="-3.00s" repeatCount="indefinite" path="M14 130 H330"/></circle>
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.35;0.380;1" dur="8s" repeatCount="indefinite"/><text class="big" x="64" y="180" style="fill:#56e39f">2 + 3 + 5 = 10 Ω total</text></g>
+</svg>`,
+  resistanceB:`<svg class="viz" viewBox="0 0 340 210" role="img" aria-label="Three 6 ohm resistors in parallel make 2 ohms">
+<text x="14" y="20" style="fill:#ffc83d">Parallel: side by side, use 1/R, then FLIP</text>
+<path d="M30 40 V130 M150 40 V130 M30 40 H150 M30 85 H150 M30 130 H150" stroke="#8a96a8" stroke-width="3" fill="none"/>
+<g style="font-family:'Space Grotesk',sans-serif;font-weight:700">
+<rect x="66" y="28" width="48" height="24" rx="5" fill="#3a414d" stroke="#6fb8ff"/><text x="78" y="45">6 Ω</text>
+<rect x="66" y="73" width="48" height="24" rx="5" fill="#3a414d" stroke="#6fb8ff"/><text x="78" y="90">6 Ω</text>
+<rect x="66" y="118" width="48" height="24" rx="5" fill="#3a414d" stroke="#6fb8ff"/><text x="78" y="135">6 Ω</text></g>
+<circle r="3.5" fill="#6fb8ff"><animateMotion dur="2.4s" begin="0.00s" repeatCount="indefinite" path="M30 40 H150"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="2.4s" begin="-1.20s" repeatCount="indefinite" path="M30 40 H150"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="2.4s" begin="0.00s" repeatCount="indefinite" path="M30 85 H150"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="2.4s" begin="-1.20s" repeatCount="indefinite" path="M30 85 H150"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="2.4s" begin="0.00s" repeatCount="indefinite" path="M30 130 H150"/></circle><circle r="3.5" fill="#6fb8ff"><animateMotion dur="2.4s" begin="-1.20s" repeatCount="indefinite" path="M30 130 H150"/></circle>
+<text class="sm" x="22" y="152">3 paths = easier to get through</text>
+<g style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px">
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.1;0.130;1" dur="9s" repeatCount="indefinite"/><text x="168" y="50">1/R = 1/6 + 1/6 + 1/6</text></g>
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.3;0.330;1" dur="9s" repeatCount="indefinite"/><text x="168" y="76">1/R = 3/6 = 0.5</text></g>
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5;0.530;1" dur="9s" repeatCount="indefinite"/><text x="168" y="104" style="fill:#56e39f">R = 1 ÷ 0.5 = 2 Ω</text><text class="sm" x="168" y="120" style="fill:#ff8a65">← don't forget to flip!</text></g>
+<g><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.7;0.730;1" dur="9s" repeatCount="indefinite"/><text x="168" y="150" style="fill:#ffd54a">2 Ω &lt; 6 Ω ✓</text><text class="sm" x="168" y="166">always smaller than</text><text class="sm" x="168" y="179">the smallest resistor</text></g>
+</g>
+<text class="sm" x="14" y="200">Check: the total is ALWAYS smaller than each resistor.</text>
+</svg>`
+};
 const CARDS=[];
 STAGES.forEach(st=>{
   const topic=st.boss?"Unit Review":"Lesson "+st.lesson;
   const pts=st.power.pts, half=Math.ceil(pts.length/2), qh=Math.ceil(st.qs.length/2);
   const exHTML=st.power.ex?`<div class="ex"><b>${esc(st.power.ex[0])}</b>${st.power.ex[1].replace(/<b>/g,'<b class="k">')}</div>`:"";
-  const learn=(h,list,extra)=>({t:"learn",stage:st.id,topic,h,b:`<ul>${list.map(p=>`<li>${p}</li>`).join("")}</ul>${extra||""}`});
+  const learn=(h,list,extra,viz)=>({t:"learn",stage:st.id,topic,h,b:`${viz||""}<ul>${list.map(p=>`<li>${p}</li>`).join("")}</ul>${extra||""}`});
   if(st.notes){
     CARDS.push({t:"learn",stage:st.id,topic:"Your notes",h:st.power.title,b:`<p>${st.power.pts[0]}</p>`});
     st.notes.forEach(n=>{CARDS.push({t:"learn",stage:st.id,topic:"",note:true,h:n.h,b:n.b});
@@ -701,9 +765,9 @@ STAGES.forEach(st=>{
     CARDS.push(learn(st.power.title,pts,exHTML));
     st.qs.forEach(q=>CARDS.push({t:"check",stage:st.id,topic,...q,test:true}));
   }else{
-    CARDS.push(learn(st.name,pts.slice(0,half)));
+    CARDS.push(learn(st.name,pts.slice(0,half),"",VIZ[st.id+"A"]));
     st.qs.slice(0,qh).forEach(q=>CARDS.push({t:"check",stage:st.id,topic,...q}));
-    CARDS.push(learn(st.power.title,pts.slice(half),exHTML));
+    CARDS.push(learn(st.power.title,pts.slice(half),exHTML,VIZ[st.id+"B"]));
     st.qs.slice(qh).forEach(q=>CARDS.push({t:"check",stage:st.id,topic,...q}));
   }
 });
